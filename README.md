@@ -11,6 +11,12 @@ These are research plans, not completed experiments or performance claims. The i
 | [Personalized browser-based models](browser-model-personalization/README.md) · [Experiments](browser-model-personalization/EXPERIMENTS.md) | What is the cheapest adaptation mechanism that learns feature-specific user behavior and generalizes? | Micro-networks and sub-1B feature-scoped models, consumer laptops |
 | [Tiny text-to-SQL](tiny-text-to-sql/README.md) · [Experiments](tiny-text-to-sql/EXPERIMENTS.md) | How small can a schema-conditioned English-to-SQL model be while meeting a specified correctness target? | 5M–300M size ladder; begin around 30–60M |
 
+| [Composable small-model systems](composable-small-models/README.md) · [Experiments](composable-small-models/EXPERIMENTS.md) | Which combinations of specialization, conditional memory, verified weight edits and personalization improve small-model quality/resource trade-offs? | Cumulative follow-up; start with independently validated pairs and add components only when justified |
+
+### Cumulative integration
+
+The fifth project is a synthesis, not a dependency of the four foundational projects. It can start with tiny text-to-SQL + Engram or browser personalization + weight-space editing, then add the remaining validated components in stages. See the [integration roadmap](composable-small-models/EXPERIMENTS.md).
+
 ## Research conventions
 
 - Start with a falsifiable question and a simple baseline; keep scope narrow before adding architecture complexity.
