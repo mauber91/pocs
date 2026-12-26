@@ -1,0 +1,83 @@
+# Tiny schema-conditioned English-to-SQL models
+
+**Status:** research proposal · **Last revised:** 2026-12-26  
+[Experimental plan](EXPERIMENTS.md)
+
+## Central research question
+
+How small can a specialized model be while reliably converting English into executable SQL **given a database schema**?
+
+The objective is to identify the accuracy–size frontier for a constrained semantic parser, not to produce another general-purpose chat model. Measure the smallest checkpoint that meets an explicitly defined quality floor for a supported SQL subset and distinguish performance on familiar schemas from generalization to unseen databases.
+
+The original idea was a super-tiny natural-language-to-SQL model with local/browser execution as a potential deployment target. Prior discussion suggested starting around 30–60M parameters and iterating downward through 10M and 5M if feasible, with a ladder through 100M and 300M for comparison. Model architecture is open. A reliable solution may delegate deterministic SQL construction to a compiler rather than learning SQL token syntax.
+
+## Proposed pipeline
+
+```mermaid
+flowchart TD
+    Q[English question] --> M[Tiny schema-aware model]
+    S[Tables, columns, types, keys] --> M
+    M --> I[Constrained SQL or structured query IR]
+    I --> V[Schema/type/grammar and policy validation]
+    V --> C[Deterministic SQL compiler or validated SQL]
+    C --> E[Read-only sandbox execution]
+    E --> G[Result-set and test-suite grading]
+```
+
+Example input:
+- Schema: orders(id, customer_id, created_at, total); customers(id, region)
+- Request: "Show the three customers with the largest total order amounts."
+
+Possible output IR (illustrative, to define precisely during implementation):
+```json
+{
+  "from": "orders",
+  "select": [{"column": "customer_id"}, {"aggregate": "SUM", "column": "total", "alias": "amount"}],
+  "group_by": ["customer_id"],
+  "order_by": [{"alias": "amount", "direction": "desc"}, {"column": "customer_id", "direction": "asc"}],
+  "limit": 3
+}
+```
+
+A deterministic compiler validates identifiers and allowed operators and produces the equivalent SQL (SQLite dialect):
+```sql
+SELECT customer_id, SUM(total) AS amount
+FROM orders
+GROUP BY customer_id
+ORDER BY amount DESC, customer_id ASC
+LIMIT 3;
+```
+
+For conditions involving literal values, bind them as typed parameters. The model must select the correct tables, columns, operators, values, joins and aggregation; grammar validity does not guarantee semantic correctness.
+
+## Research questions
+
+1. What is the smallest trainable architecture meeting a defined execution/test-suite accuracy floor under a fixed task distribution?
+2. How does the minimum size change with schema difficulty, query complexity, ambiguity, and unseen databases or query skeletons?
+3. Does generating schema-indexed structured IR beat generating SQL tokens directly for very small models?
+4. How much of the gain comes from grammar constraints, schema linking, parameterized compilation, or model capacity?
+5. Do pretrained small models outperform task-specific compact encoder-decoders or discriminative prediction heads at the same parameter/storage/compute budget?
+6. Can n-gram conditional memory further shrink the required neural backbone? This is an optional follow-up linked to the [Engram project](../engram-memory/README.md); not a dependency of the primary minimum-size study.
+7. What latency, RAM and download size can the best configurations attain on a consumer CPU/browser?
+
+## Hypotheses (untested)
+
+- H1: a schema-conditioned representation and deterministic compiler yield a better size/accuracy trade-off than unconstrained SQL text generation for a narrow supported grammar.
+- H2: a small encoder-decoder or schema-aware structured predictor will be more parameter-efficient than a general decoder-only chat model on sufficiently constrained tasks.
+- H3: very small models can reach high accuracy on simple and medium-complexity queries, but unseen-schema and compositional tests reveal a larger minimum capacity.
+- H4: n-gram conditional memory may help recurring language/SQL patterns but should not substitute for actual schema grounding or compositional reasoning.
+
+## Scope
+
+Start with English, SQLite-compatible, read-only SELECT queries: projection, typed filters, boolean conjunction, sorting, limit, basic aggregations, GROUP BY, and simple key-based joins. Progressively add disjunction, HAVING, nested queries and more complex joins; explicitly label unsupported out-of-scope tasks rather than suppressing all difficult cases.
+
+Provide table names, columns, data types, primary/foreign keys; initially no row contents or value retrieval. Questions needing information unavailable in English + schema must be rejected or marked ambiguous. A later evidence-assisted condition may retrieve value candidates to cover harder benchmarks such as BIRD; report that separately.
+
+No production database access. A query is executed only in an isolated read-only SQLite database with enforced schema policy, complexity/time/row limits and a validated single statement. Server-side authorization remains independent from the model or browser when deployed elsewhere.
+
+## Starting references
+
+- Yu et al., [Spider: cross-domain text-to-SQL](https://aclanthology.org/D18-1425/), [official benchmark/evaluation](https://github.com/taoyds/spider).
+- Scholak et al., [PICARD: constrained decoding](https://aclanthology.org/2021.emnlp-main.779/).
+- Li et al., [BIRD: database-grounded text-to-SQL](https://arxiv.org/abs/2305.03111) — optional harder setting with value grounding.
+- [SQLite SQL syntax](https://www.sqlite.org/lang.html).
