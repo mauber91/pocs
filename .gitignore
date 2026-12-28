@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# Model checkpoints and exported binaries
+**/checkpoints/
+
+# Local caches and downloaded raw datasets (keep PROVENANCE.json)
+**/data/hf_cache/
+tiny-text-to-sql/data/raw/spider/*.json
+!tiny-text-to-sql/data/raw/spider/PROVENANCE.json
+
+# OS artifacts
+.DS_Store
+Thumbs.db

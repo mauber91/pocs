@@ -1,0 +1,201 @@
+{
+  "dataset": "tiny-text-to-sql-synthetic-v1",
+  "fixtures_per_schema": 3,
+  "held_out_skeletons": [
+    "S07_groupby_top_k",
+    "S10_join3_multihop"
+  ],
+  "held_out_styles": [
+    "style_C_synonym"
+  ],
+  "sealed_splits": [
+    "test_sealed"
+  ],
+  "seed": 20261226,
+  "sha256": {
+    "fixtures.json": "9a34234b93287b18c301fb961ff27440d54dcc4e8774435eb337a83ac9ea506b",
+    "schemas.json": "ce9c95c0cae59386f703ed3567354076c4a1895695adc95a6c46d6a84b7ae5c0",
+    "test_sealed.jsonl": "0fc97f27ae58dd377f49a0a47ef97246a45e552802acc2e9de2801859becc376",
+    "train.jsonl": "bcc8e84ab9f19a7bfc09cae03c503da910ed8473b0bbd07e87ec55b24d5705ba",
+    "val_iid.jsonl": "66f550d1c7739687ce3433c2a43d5616cd3b93fe03dafa824f2dd5cfebfa0579",
+    "val_unseen_paraphrase.jsonl": "15f35f9d525ded2bfec698739b54cea4d8372526b62f339f4e3365c659988a56",
+    "val_unseen_schema.jsonl": "657674806f57f45d3cb07a42490cb6f61a3f0247cff64058060ccde58a49dee7",
+    "val_unseen_skeleton.jsonl": "5dcb3c62ad15b523bcc9f5bdc728bb325a2b81040da795f5bc0e2253dd4f0cd3"
+  },
+  "splits": {
+    "test_sealed": {
+      "abstain": 18,
+      "count": 108,
+      "executable": 90,
+      "schemas": [
+        "agriculture",
+        "conference",
+        "sports_league"
+      ],
+      "skeletons": [
+        "S01_simple_distinct",
+        "S02_single_filter_eq",
+        "S03_multi_filter_and",
+        "S04_like_and_bool",
+        "S05_global_agg_notnull",
+        "S06_groupby_sum",
+        "S07_groupby_top_k",
+        "S08_join1_in_list",
+        "S09_join2_groupby_agg",
+        "S10_join3_multihop",
+        "S11_abstain_oos",
+        "S12_abstain_ambig"
+      ],
+      "styles": [
+        "style_A_formal",
+        "style_B_conversational",
+        "style_C_synonym"
+      ]
+    },
+    "train": {
+      "abstain": 40,
+      "count": 200,
+      "executable": 160,
+      "schemas": [
+        "cinema",
+        "ecommerce",
+        "fitness",
+        "hospital",
+        "hr_payroll",
+        "library",
+        "logistics",
+        "music_store",
+        "real_estate",
+        "university"
+      ],
+      "skeletons": [
+        "S01_simple_distinct",
+        "S02_single_filter_eq",
+        "S03_multi_filter_and",
+        "S04_like_and_bool",
+        "S05_global_agg_notnull",
+        "S06_groupby_sum",
+        "S08_join1_in_list",
+        "S09_join2_groupby_agg",
+        "S11_abstain_oos",
+        "S12_abstain_ambig"
+      ],
+      "styles": [
+        "style_A_formal",
+        "style_B_conversational"
+      ]
+    },
+    "val_iid": {
+      "abstain": 6,
+      "count": 36,
+      "executable": 30,
+      "schemas": [
+        "cinema",
+        "ecommerce",
+        "fitness",
+        "hospital",
+        "hr_payroll",
+        "library",
+        "logistics",
+        "music_store",
+        "real_estate",
+        "university"
+      ],
+      "skeletons": [
+        "S03_multi_filter_and",
+        "S09_join2_groupby_agg",
+        "S11_abstain_oos"
+      ],
+      "styles": [
+        "style_A_formal",
+        "style_B_conversational"
+      ]
+    },
+    "val_unseen_paraphrase": {
+      "abstain": 20,
+      "count": 100,
+      "executable": 80,
+      "schemas": [
+        "cinema",
+        "ecommerce",
+        "fitness",
+        "hospital",
+        "hr_payroll",
+        "library",
+        "logistics",
+        "music_store",
+        "real_estate",
+        "university"
+      ],
+      "skeletons": [
+        "S01_simple_distinct",
+        "S02_single_filter_eq",
+        "S03_multi_filter_and",
+        "S04_like_and_bool",
+        "S05_global_agg_notnull",
+        "S06_groupby_sum",
+        "S08_join1_in_list",
+        "S09_join2_groupby_agg",
+        "S11_abstain_oos",
+        "S12_abstain_ambig"
+      ],
+      "styles": [
+        "style_C_synonym"
+      ]
+    },
+    "val_unseen_schema": {
+      "abstain": 18,
+      "count": 108,
+      "executable": 90,
+      "schemas": [
+        "aviation",
+        "banking",
+        "saas_billing"
+      ],
+      "skeletons": [
+        "S01_simple_distinct",
+        "S02_single_filter_eq",
+        "S03_multi_filter_and",
+        "S04_like_and_bool",
+        "S05_global_agg_notnull",
+        "S06_groupby_sum",
+        "S07_groupby_top_k",
+        "S08_join1_in_list",
+        "S09_join2_groupby_agg",
+        "S10_join3_multihop",
+        "S11_abstain_oos",
+        "S12_abstain_ambig"
+      ],
+      "styles": [
+        "style_A_formal",
+        "style_B_conversational",
+        "style_C_synonym"
+      ]
+    },
+    "val_unseen_skeleton": {
+      "abstain": 0,
+      "count": 40,
+      "executable": 40,
+      "schemas": [
+        "cinema",
+        "ecommerce",
+        "fitness",
+        "hospital",
+        "hr_payroll",
+        "library",
+        "logistics",
+        "music_store",
+        "real_estate",
+        "university"
+      ],
+      "skeletons": [
+        "S07_groupby_top_k",
+        "S10_join3_multihop"
+      ],
+      "styles": [
+        "style_A_formal",
+        "style_B_conversational"
+      ]
+    }
+  }
+}

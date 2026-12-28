@@ -1,0 +1,2374 @@
+{
+  "diagnosis": {
+    "beam_comparison": {
+      "spider_dev_tier1": {
+        "beam4_compile_pct": 97.6,
+        "beam4_exact": 345,
+        "beam4_exact_pct": 59.18,
+        "beam4_p50_ms": 101.73,
+        "beam4_rerank_compile_pct": 98.63,
+        "beam4_rerank_exact": 346,
+        "beam4_rerank_exact_pct": 59.35,
+        "greedy_compile_pct": 97.26,
+        "greedy_exact": 339,
+        "greedy_exact_pct": 58.15,
+        "greedy_p50_ms": 37.39,
+        "total": 583
+      },
+      "spider_syn_dev_tier1": {
+        "beam4_compile_pct": 95.44,
+        "beam4_exact": 244,
+        "beam4_exact_pct": 42.81,
+        "beam4_p50_ms": 103.67,
+        "beam4_rerank_compile_pct": 98.25,
+        "beam4_rerank_exact": 246,
+        "beam4_rerank_exact_pct": 43.16,
+        "greedy_compile_pct": 95.26,
+        "greedy_exact": 240,
+        "greedy_exact_pct": 42.11,
+        "greedy_p50_ms": 37.33,
+        "total": 570
+      }
+    },
+    "calibration_sweep": {
+      "val_unseen_paraphrase": [
+        {
+          "abstain_acc_pct": 81.67,
+          "coverage_on_answerable_pct": 69.96,
+          "exec_acc_pct": 26.61,
+          "exec_correct": 62,
+          "exec_total": 233,
+          "false_abstain": 70,
+          "false_confident": 11,
+          "overall_acc_pct": 37.88,
+          "selective_exec_acc_pct": 38.04,
+          "tau": 0.5
+        },
+        {
+          "abstain_acc_pct": 76.67,
+          "coverage_on_answerable_pct": 75.97,
+          "exec_acc_pct": 29.18,
+          "exec_correct": 68,
+          "exec_total": 233,
+          "false_abstain": 56,
+          "false_confident": 14,
+          "overall_acc_pct": 38.91,
+          "selective_exec_acc_pct": 38.42,
+          "tau": 0.7
+        },
+        {
+          "abstain_acc_pct": 55.0,
+          "coverage_on_answerable_pct": 80.69,
+          "exec_acc_pct": 32.19,
+          "exec_correct": 75,
+          "exec_total": 233,
+          "false_abstain": 45,
+          "false_confident": 27,
+          "overall_acc_pct": 36.86,
+          "selective_exec_acc_pct": 39.89,
+          "tau": 0.85
+        },
+        {
+          "abstain_acc_pct": 35.0,
+          "coverage_on_answerable_pct": 89.27,
+          "exec_acc_pct": 35.19,
+          "exec_correct": 82,
+          "exec_total": 233,
+          "false_abstain": 25,
+          "false_confident": 39,
+          "overall_acc_pct": 35.15,
+          "selective_exec_acc_pct": 39.42,
+          "tau": 0.95
+        },
+        {
+          "abstain_acc_pct": 6.67,
+          "coverage_on_answerable_pct": 97.0,
+          "exec_acc_pct": 39.06,
+          "exec_correct": 91,
+          "exec_total": 233,
+          "false_abstain": 7,
+          "false_confident": 56,
+          "overall_acc_pct": 32.42,
+          "selective_exec_acc_pct": 40.27,
+          "tau": 0.99
+        },
+        {
+          "abstain_acc_pct": 0.0,
+          "coverage_on_answerable_pct": 100.0,
+          "exec_acc_pct": 40.77,
+          "exec_correct": 95,
+          "exec_total": 233,
+          "false_abstain": 0,
+          "false_confident": 60,
+          "overall_acc_pct": 32.42,
+          "selective_exec_acc_pct": 40.77,
+          "tau": 1.01
+        }
+      ],
+      "val_unseen_schema": [
+        {
+          "abstain_acc_pct": 94.44,
+          "coverage_on_answerable_pct": 91.46,
+          "exec_acc_pct": 64.63,
+          "exec_correct": 159,
+          "exec_total": 246,
+          "false_abstain": 21,
+          "false_confident": 3,
+          "overall_acc_pct": 70.0,
+          "selective_exec_acc_pct": 70.67,
+          "tau": 0.5
+        },
+        {
+          "abstain_acc_pct": 88.89,
+          "coverage_on_answerable_pct": 93.09,
+          "exec_acc_pct": 64.63,
+          "exec_correct": 159,
+          "exec_total": 246,
+          "false_abstain": 17,
+          "false_confident": 6,
+          "overall_acc_pct": 69.0,
+          "selective_exec_acc_pct": 69.43,
+          "tau": 0.7
+        },
+        {
+          "abstain_acc_pct": 83.33,
+          "coverage_on_answerable_pct": 95.12,
+          "exec_acc_pct": 65.45,
+          "exec_correct": 161,
+          "exec_total": 246,
+          "false_abstain": 12,
+          "false_confident": 9,
+          "overall_acc_pct": 68.67,
+          "selective_exec_acc_pct": 68.8,
+          "tau": 0.85
+        },
+        {
+          "abstain_acc_pct": 74.07,
+          "coverage_on_answerable_pct": 98.37,
+          "exec_acc_pct": 67.48,
+          "exec_correct": 166,
+          "exec_total": 246,
+          "false_abstain": 4,
+          "false_confident": 14,
+          "overall_acc_pct": 68.67,
+          "selective_exec_acc_pct": 68.6,
+          "tau": 0.95
+        },
+        {
+          "abstain_acc_pct": 66.67,
+          "coverage_on_answerable_pct": 100.0,
+          "exec_acc_pct": 67.89,
+          "exec_correct": 167,
+          "exec_total": 246,
+          "false_abstain": 0,
+          "false_confident": 18,
+          "overall_acc_pct": 67.67,
+          "selective_exec_acc_pct": 67.89,
+          "tau": 0.99
+        },
+        {
+          "abstain_acc_pct": 0.0,
+          "coverage_on_answerable_pct": 100.0,
+          "exec_acc_pct": 67.89,
+          "exec_correct": 167,
+          "exec_total": 246,
+          "false_abstain": 0,
+          "false_confident": 54,
+          "overall_acc_pct": 55.67,
+          "selective_exec_acc_pct": 67.89,
+          "tau": 1.01
+        }
+      ]
+    },
+    "error_taxonomy": {
+      "spider_dev_tier1": {
+        "counts": {
+          "AGG_OR_DISTINCT_ERROR": 45,
+          "COMPILER_REJECT:AMBIGUOUS_JOIN_PATH": 6,
+          "COMPILER_REJECT:INVALID_LITERAL": 10,
+          "EXACT_MATCH": 339,
+          "MISSING_OR_EXTRA_WHERE": 3,
+          "ORDER_OR_LIMIT_ERROR": 30,
+          "SCHEMA_LINK_SELECT_COL": 63,
+          "SCHEMA_LINK_TABLE_OR_JOIN": 59,
+          "SELECT_COL_ORDER_ONLY": 4,
+          "WHERE_COL_LINK_ERROR": 14,
+          "WHERE_LITERAL_SPAN_ERROR": 6,
+          "WHERE_OP_ERROR": 4
+        },
+        "sample_errors": {
+          "AGG_OR_DISTINCT_ERROR": [
+            {
+              "db_id": "concert_singer",
+              "detail": "gold=[<AggOp.AVG: 'AVG'>, <AggOp.MIN: 'MIN'>, <AggOp.MAX: 'MAX'>]/dist=False vs pred=[<AggOp.AVG: 'AVG'>, <AggOp.MAX: 'MAX'>]/dist=False",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "AVG",
+                "@C12",
+                "MIN",
+                "@C12",
+                "MAX",
+                "@C12",
+                "WHERE",
+                "@C9",
+                "EQ",
+                "LIT_SPAN",
+                "12",
+                "12",
+                "<EOS>"
+              ],
+              "id": "spider_4",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "AVG",
+                "@C12",
+                "MAX",
+                "@C12",
+                "WHERE",
+                "@C9",
+                "EQ",
+                "LIT_SPAN",
+                "12",
+                "12",
+                "<EOS>"
+              ],
+              "question": "What is the average, minimum, and maximum age of all singers from France?"
+            },
+            {
+              "db_id": "concert_singer",
+              "detail": "gold=[<AggOp.MAX: 'MAX'>, <AggOp.NONE: 'NONE'>]/dist=False vs pred=[<AggOp.MAX: 'MAX'>, <AggOp.MIN: 'MIN'>]/dist=False",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "MAX",
+                "@C3",
+                "NONE",
+                "@C6",
+                "<EOS>"
+              ],
+              "id": "spider_16",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "MAX",
+                "@C3",
+                "MIN",
+                "@C6",
+                "<EOS>"
+              ],
+              "question": "What is the maximum capacity and the average of all stadiums ?"
+            },
+            {
+              "db_id": "pets_1",
+              "detail": "gold=[<AggOp.NONE: 'NONE'>, <AggOp.NONE: 'NONE'>]/dist=True vs pred=[<AggOp.NONE: 'NONE'>, <AggOp.NONE: 'NONE'>]/dist=False",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT_DISTINCT",
+                "NONE",
+                "@C2",
+                "NONE",
+                "@C3",
+                "<EOS>"
+              ],
+              "id": "spider_75",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C2",
+                "NONE",
+                "@C3",
+                "<EOS>"
+              ],
+              "question": "Find the first name and age of students who have a pet."
+            }
+          ],
+          "COMPILER_REJECT:AMBIGUOUS_JOIN_PATH": [
+            {
+              "db_id": "flight_2",
+              "detail": "Multiple minimum-length FK join paths connect tables ['airports', 'flights']; disambiguate with VIA @T* or @FK*.",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C10",
+                "WHERE",
+                "@C11",
+                "EQ",
+                "LIT_SPAN",
+                "9",
+                "9",
+                "<EOS>"
+              ],
+              "id": "spider_247",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C10",
+                "WHERE",
+                "@C6",
+                "EQ",
+                "LIT_SPAN",
+                "9",
+                "9",
+                "<EOS>"
+              ],
+              "question": "What are flight numbers of flights departing from Airport \"APG\"?"
+            },
+            {
+              "db_id": "flight_2",
+              "detail": "Multiple minimum-length FK join paths connect tables ['airports', 'flights']; disambiguate with VIA @T* or @FK*.",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C10",
+                "WHERE",
+                "@C11",
+                "EQ",
+                "LIT_SPAN",
+                "8",
+                "8",
+                "<EOS>"
+              ],
+              "id": "spider_248",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C10",
+                "WHERE",
+                "@C7",
+                "EQ",
+                "LIT_SPAN",
+                "8",
+                "8",
+                "<EOS>"
+              ],
+              "question": "Give the flight numbers of flights leaving from APG."
+            },
+            {
+              "db_id": "flight_2",
+              "detail": "Multiple minimum-length FK join paths connect tables ['airports', 'flights']; disambiguate with VIA @T* or @FK*.",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C10",
+                "WHERE",
+                "@C12",
+                "EQ",
+                "LIT_SPAN",
+                "9",
+                "9",
+                "<EOS>"
+              ],
+              "id": "spider_249",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C10",
+                "WHERE",
+                "@C6",
+                "EQ",
+                "LIT_SPAN",
+                "9",
+                "9",
+                "<EOS>"
+              ],
+              "question": "What are flight numbers of flights arriving at Airport \"APG\"?"
+            }
+          ],
+          "COMPILER_REJECT:INVALID_LITERAL": [
+            {
+              "db_id": "car_1",
+              "detail": "Cannot parse real number from literal 'volvo'.",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C17",
+                "WHERE",
+                "@C13",
+                "EQ",
+                "LIT_SPAN",
+                "2",
+                "2",
+                "ORDER",
+                "@C21",
+                "ASC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "id": "spider_157",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C17",
+                "WHERE",
+                "@C21",
+                "EQ",
+                "LIT_SPAN",
+                "2",
+                "2",
+                "ORDER",
+                "@C21",
+                "DESC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "question": "For model volvo, how many cylinders does the car with the least accelerate have?"
+            },
+            {
+              "db_id": "car_1",
+              "detail": "Cannot parse real number from literal 'volvo'.",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C17",
+                "WHERE",
+                "@C13",
+                "EQ",
+                "LIT_SPAN",
+                "2",
+                "2",
+                "ORDER",
+                "@C21",
+                "ASC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "id": "spider_158",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C17",
+                "WHERE",
+                "@C21",
+                "EQ",
+                "LIT_SPAN",
+                "2",
+                "2",
+                "ORDER",
+                "@C17",
+                "DESC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "question": "For a volvo model, how many cylinders does the version with least accelerate have?"
+            },
+            {
+              "db_id": "car_1",
+              "detail": "could not convert string to float: 'Ford'",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT_DISTINCT",
+                "NONE",
+                "@C11",
+                "WHERE",
+                "@C20",
+                "LT",
+                "LIT_SPAN",
+                "5",
+                "5",
+                "@C7",
+                "NEQ",
+                "LIT_SPAN",
+                "11",
+                "13",
+                "<EOS>"
+              ],
+              "id": "spider_171",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C11",
+                "WHERE",
+                "@C22",
+                "EQ",
+                "LIT_SPAN",
+                "11",
+                "11",
+                "@C20",
+                "GT",
+                "LIT_SPAN",
+                "5",
+                "5",
+                "<EOS>"
+              ],
+              "question": "Which models are lighter than 3500 but not built by the 'Ford Motor Company'?"
+            }
+          ],
+          "MISSING_OR_EXTRA_WHERE": [
+            {
+              "db_id": "battle_death",
+              "detail": "gold_n=1 vs pred_n=0",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "COUNT_ALL",
+                "WHERE",
+                "@C12",
+                "EQ",
+                "LIT_SPAN",
+                "6",
+                "6",
+                "<EOS>"
+              ],
+              "id": "spider_491",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "COUNT_ALL",
+                "VIA",
+                "@T1",
+                "<EOS>"
+              ],
+              "question": "How many ships ended up being 'Captured'?"
+            },
+            {
+              "db_id": "world_1",
+              "detail": "gold_n=1 vs pred_n=0",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C8",
+                "WHERE",
+                "@C9",
+                "EQ",
+                "LIT_SPAN",
+                "7",
+                "7",
+                "ORDER",
+                "@C14",
+                "ASC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "id": "spider_721",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C8",
+                "ORDER",
+                "@C14",
+                "DESC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "question": "Give the name of the country in Asia with the lowest life expectancy."
+            },
+            {
+              "db_id": "network_1",
+              "detail": "gold_n=0 vs pred_n=1",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C2",
+                "<EOS>"
+              ],
+              "id": "spider_866",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C2",
+                "WHERE",
+                "@C1",
+                "EQ",
+                "LIT_SPAN",
+                "6",
+                "7",
+                "<EOS>"
+              ],
+              "question": "Show all the grades of the high schoolers."
+            }
+          ],
+          "ORDER_OR_LIMIT_ERROR": [
+            {
+              "db_id": "pets_1",
+              "detail": "gold_ord=(OrderItem(direction=<SortDir.ASC: 'ASC'>, col_index=12, select_index=None),)/lim=ConstLiteral(value=1) vs pred_ord=(OrderItem(direction=<SortDir.ASC: 'ASC'>, col_index=13, select_index=None),)/lim=ConstLiteral(value=1)",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C11",
+                "NONE",
+                "@C13",
+                "ORDER",
+                "@C12",
+                "ASC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "id": "spider_67",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C11",
+                "NONE",
+                "@C13",
+                "ORDER",
+                "@C13",
+                "ASC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "question": "Find the type and weight of the youngest pet."
+            },
+            {
+              "db_id": "car_1",
+              "detail": "gold_ord=(OrderItem(direction=<SortDir.DESC: 'DESC'>, col_index=16, select_index=None),)/lim=ConstLiteral(value=1) vs pred_ord=(OrderItem(direction=<SortDir.DESC: 'DESC'>, col_index=17, select_index=None),)/lim=ConstLiteral(value=1)",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C13",
+                "ORDER",
+                "@C16",
+                "DESC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "id": "spider_133",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C13",
+                "ORDER",
+                "@C17",
+                "DESC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "question": "Which model saves the most gasoline? That is to say, have the maximum miles per gallon."
+            },
+            {
+              "db_id": "car_1",
+              "detail": "gold_ord=(OrderItem(direction=<SortDir.DESC: 'DESC'>, col_index=16, select_index=None),)/lim=ConstLiteral(value=1) vs pred_ord=(OrderItem(direction=<SortDir.ASC: 'ASC'>, col_index=16, select_index=None),)/lim=ConstLiteral(value=1)",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C13",
+                "ORDER",
+                "@C16",
+                "DESC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "id": "spider_134",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C13",
+                "ORDER",
+                "@C16",
+                "ASC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "question": "What is the car model with the highest mpg ?"
+            }
+          ],
+          "SCHEMA_LINK_SELECT_COL": [
+            {
+              "db_id": "concert_singer",
+              "detail": "gold_cols=[8, 9, 12] vs pred_cols=[8]",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C8",
+                "NONE",
+                "@C9",
+                "NONE",
+                "@C12",
+                "ORDER",
+                "@C12",
+                "DESC",
+                "<EOS>"
+              ],
+              "id": "spider_2",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C8",
+                "ORDER",
+                "@C12",
+                "ASC",
+                "<EOS>"
+              ],
+              "question": "Show name, country, age for all singers ordered by age from the oldest to the youngest."
+            },
+            {
+              "db_id": "concert_singer",
+              "detail": "gold_cols=[8, 9, 12] vs pred_cols=[8, 9]",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C8",
+                "NONE",
+                "@C9",
+                "NONE",
+                "@C12",
+                "ORDER",
+                "@C12",
+                "DESC",
+                "<EOS>"
+              ],
+              "id": "spider_3",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C8",
+                "NONE",
+                "@C9",
+                "ORDER",
+                "@C12",
+                "DESC",
+                "<EOS>"
+              ],
+              "question": "What are the names, countries, and ages for every singer in descending order of age?"
+            },
+            {
+              "db_id": "concert_singer",
+              "detail": "gold_cols=[10, 11] vs pred_cols=[8, 11]",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C10",
+                "NONE",
+                "@C11",
+                "ORDER",
+                "@C12",
+                "ASC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "id": "spider_6",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C8",
+                "NONE",
+                "@C11",
+                "ORDER",
+                "@C12",
+                "DESC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "question": "Show the name and the release year of the song by the youngest singer."
+            }
+          ],
+          "SCHEMA_LINK_TABLE_OR_JOIN": [
+            {
+              "db_id": "pets_1",
+              "detail": "gold_tbls=('Pets',) vs pred_tbls=('Student', 'Has_Pet', 'Pets')",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C13",
+                "ORDER",
+                "@C12",
+                "ASC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "id": "spider_47",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C13",
+                "ORDER",
+                "@C3",
+                "DESC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "question": "Find the weight of the youngest dog."
+            },
+            {
+              "db_id": "pets_1",
+              "detail": "gold_tbls=('Student', 'Has_Pet', 'Pets') vs pred_tbls=('Student',)",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "COUNT_ALL",
+                "WHERE",
+                "@C4",
+                "EQ",
+                "LIT_SPAN",
+                "14",
+                "14",
+                "@C11",
+                "EQ",
+                "LIT_SPAN",
+                "4",
+                "4",
+                "<EOS>"
+              ],
+              "id": "spider_53",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "COUNT_ALL",
+                "WHERE",
+                "@C4",
+                "EQ",
+                "LIT_SPAN",
+                "10",
+                "10",
+                "@C4",
+                "EQ",
+                "LIT_SPAN",
+                "14",
+                "14",
+                "<EOS>"
+              ],
+              "question": "Find the number of dog pets that are raised by female students (with sex F)."
+            },
+            {
+              "db_id": "pets_1",
+              "detail": "gold_tbls=('Pets',) vs pred_tbls=('Has_Pet',)",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "COUNT_DISTINCT",
+                "@C11",
+                "<EOS>"
+              ],
+              "id": "spider_56",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "COUNT_DISTINCT",
+                "@C9",
+                "<EOS>"
+              ],
+              "question": "How many different types of pet are there?"
+            }
+          ],
+          "SELECT_COL_ORDER_ONLY": [
+            {
+              "db_id": "museum_visit",
+              "detail": "Same SELECT columns in different order",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C2",
+                "NONE",
+                "@C3",
+                "WHERE",
+                "@C1",
+                "EQ",
+                "LIT_SPAN",
+                "12",
+                "13",
+                "<EOS>"
+              ],
+              "id": "spider_417",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C3",
+                "NONE",
+                "@C2",
+                "WHERE",
+                "@C1",
+                "EQ",
+                "LIT_SPAN",
+                "12",
+                "13",
+                "<EOS>"
+              ],
+              "question": "What are the opening year and staff number of the museum named Plaza Museum?"
+            },
+            {
+              "db_id": "wta_1",
+              "detail": "Same SELECT columns in different order",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C5",
+                "NONE",
+                "@C1",
+                "ORDER",
+                "@C42",
+                "DESC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "id": "spider_459",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C1",
+                "NONE",
+                "@C5",
+                "ORDER",
+                "@C42",
+                "DESC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "question": "Find the first name and country code of the player who did the most number of tours."
+            },
+            {
+              "db_id": "wta_1",
+              "detail": "Same SELECT columns in different order",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C5",
+                "NONE",
+                "@C1",
+                "ORDER",
+                "@C42",
+                "DESC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "id": "spider_460",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C1",
+                "NONE",
+                "@C5",
+                "ORDER",
+                "@C42",
+                "DESC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "question": "What is the first name and country code of the player with the most tours?"
+            }
+          ],
+          "WHERE_COL_LINK_ERROR": [
+            {
+              "db_id": "car_1",
+              "detail": "gold_wcols={7} vs pred_wcols={6}",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "COUNT_ALL",
+                "WHERE",
+                "@C7",
+                "EQ",
+                "LIT_SPAN",
+                "12",
+                "14",
+                "<EOS>"
+              ],
+              "id": "spider_148",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "COUNT_ALL",
+                "WHERE",
+                "@C6",
+                "EQ",
+                "LIT_SPAN",
+                "12",
+                "14",
+                "<EOS>"
+              ],
+              "question": "What is the number of car models created by the car maker American Motor Company?"
+            },
+            {
+              "db_id": "flight_2",
+              "detail": "gold_wcols={1} vs pred_wcols={2}",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C2",
+                "WHERE",
+                "@C1",
+                "EQ",
+                "LIT_SPAN",
+                "4",
+                "5",
+                "<EOS>"
+              ],
+              "id": "spider_182",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C2",
+                "WHERE",
+                "@C2",
+                "EQ",
+                "LIT_SPAN",
+                "4",
+                "5",
+                "<EOS>"
+              ],
+              "question": "Which abbreviation corresponds to Jetblue Airways?"
+            },
+            {
+              "db_id": "flight_2",
+              "detail": "gold_wcols={4} vs pred_wcols={7}",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C6",
+                "WHERE",
+                "@C4",
+                "EQ",
+                "LIT_SPAN",
+                "7",
+                "7",
+                "<EOS>"
+              ],
+              "id": "spider_202",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C6",
+                "WHERE",
+                "@C7",
+                "EQ",
+                "LIT_SPAN",
+                "7",
+                "7",
+                "<EOS>"
+              ],
+              "question": "What are the names of airports in Aberdeen?"
+            }
+          ],
+          "WHERE_LITERAL_SPAN_ERROR": [
+            {
+              "db_id": "car_1",
+              "detail": "gold=(Predicate(col_index=14, op=<CompOp.EQ: 'EQ'>, values=(SpanLiteral(start=8, end=11),)),) vs pred=(Predicate(col_index=14, op=<CompOp.EQ: 'EQ'>, values=(SpanLiteral(start=8, end=9),)),)",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C21",
+                "WHERE",
+                "@C14",
+                "EQ",
+                "LIT_SPAN",
+                "8",
+                "11",
+                "<EOS>"
+              ],
+              "id": "spider_111",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C21",
+                "WHERE",
+                "@C14",
+                "EQ",
+                "LIT_SPAN",
+                "8",
+                "9",
+                "<EOS>"
+              ],
+              "question": "What is the accelerate of the car make amc hornet sportabout (sw)?"
+            },
+            {
+              "db_id": "cre_Doc_Template_Mgt",
+              "detail": "gold=(Predicate(col_index=10, op=<CompOp.EQ: 'EQ'>, values=(SpanLiteral(start=8, end=9),)),) vs pred=(Predicate(col_index=10, op=<CompOp.EQ: 'EQ'>, values=(SpanLiteral(start=8, end=8),)),)",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "COUNT_ALL",
+                "WHERE",
+                "@C10",
+                "EQ",
+                "LIT_SPAN",
+                "8",
+                "9",
+                "<EOS>"
+              ],
+              "id": "spider_359",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "COUNT_ALL",
+                "WHERE",
+                "@C10",
+                "EQ",
+                "LIT_SPAN",
+                "8",
+                "8",
+                "<EOS>"
+              ],
+              "question": "How many paragraphs for the document with name 'Summer Show'?"
+            },
+            {
+              "db_id": "cre_Doc_Template_Mgt",
+              "detail": "gold=(Predicate(col_index=10, op=<CompOp.EQ: 'EQ'>, values=(SpanLiteral(start=9, end=10),)),) vs pred=(Predicate(col_index=10, op=<CompOp.EQ: 'EQ'>, values=(SpanLiteral(start=9, end=9),)),)",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "COUNT_ALL",
+                "WHERE",
+                "@C10",
+                "EQ",
+                "LIT_SPAN",
+                "9",
+                "10",
+                "<EOS>"
+              ],
+              "id": "spider_360",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "COUNT_ALL",
+                "WHERE",
+                "@C10",
+                "EQ",
+                "LIT_SPAN",
+                "9",
+                "9",
+                "<EOS>"
+              ],
+              "question": "Count the number of paragraphs in the document named 'Summer Show'."
+            }
+          ],
+          "WHERE_OP_ERROR": [
+            {
+              "db_id": "cre_Doc_Template_Mgt",
+              "detail": "gold_ops=[<CompOp.LIKE_CONTAINS: 'LIKE_CONTAINS'>] vs pred_ops=[<CompOp.LIKE_PREFIX: 'LIKE_PREFIX'>]",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C10",
+                "NONE",
+                "@C9",
+                "WHERE",
+                "@C11",
+                "LIKE_CONTAINS",
+                "LIT_SPAN",
+                "15",
+                "15",
+                "<EOS>"
+              ],
+              "id": "spider_301",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C10",
+                "NONE",
+                "@C9",
+                "WHERE",
+                "@C11",
+                "LIKE_PREFIX",
+                "LIT_SPAN",
+                "15",
+                "15",
+                "<EOS>"
+              ],
+              "question": "What is the document name and template id for document with description with the letter 'w' in it?"
+            },
+            {
+              "db_id": "museum_visit",
+              "detail": "gold_ops=[<CompOp.LTE: 'LTE'>] vs pred_ops=[<CompOp.GT: 'GT'>]",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "AVG",
+                "@C7",
+                "WHERE",
+                "@C6",
+                "LTE",
+                "LIT_SPAN",
+                "15",
+                "15",
+                "<EOS>"
+              ],
+              "id": "spider_413",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "AVG",
+                "@C7",
+                "WHERE",
+                "@C6",
+                "GT",
+                "LIT_SPAN",
+                "15",
+                "15",
+                "<EOS>"
+              ],
+              "question": "What is the average age of the visitors whose membership level is not higher than 4?"
+            },
+            {
+              "db_id": "poker_player",
+              "detail": "gold_ops=[<CompOp.LT: 'LT'>] vs pred_ops=[<CompOp.GT: 'GT'>]",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "MAX",
+                "@C2",
+                "WHERE",
+                "@C5",
+                "LT",
+                "LIT_SPAN",
+                "14",
+                "14",
+                "<EOS>"
+              ],
+              "id": "spider_658",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "MAX",
+                "@C2",
+                "WHERE",
+                "@C5",
+                "GT",
+                "LIT_SPAN",
+                "14",
+                "14",
+                "<EOS>"
+              ],
+              "question": "Return the maximum final tables made across all poker players who have earnings below 200000."
+            }
+          ]
+        },
+        "total": 583
+      },
+      "spider_syn_dev_tier1": {
+        "counts": {
+          "AGG_OR_DISTINCT_ERROR": 28,
+          "COMPILER_REJECT:AMBIGUOUS_JOIN_PATH": 14,
+          "COMPILER_REJECT:INVALID_LITERAL": 12,
+          "COMPILER_REJECT:NO_JOIN_PATH": 1,
+          "EXACT_MATCH": 240,
+          "MISSING_OR_EXTRA_WHERE": 6,
+          "ORDER_OR_LIMIT_ERROR": 21,
+          "SCHEMA_LINK_SELECT_COL": 77,
+          "SCHEMA_LINK_TABLE_OR_JOIN": 147,
+          "SELECT_COL_ORDER_ONLY": 1,
+          "WHERE_COL_LINK_ERROR": 18,
+          "WHERE_LITERAL_SPAN_ERROR": 3,
+          "WHERE_OP_ERROR": 2
+        },
+        "sample_errors": {
+          "AGG_OR_DISTINCT_ERROR": [
+            {
+              "db_id": "concert_singer",
+              "detail": "gold=[<AggOp.AVG: 'AVG'>, <AggOp.MIN: 'MIN'>, <AggOp.MAX: 'MAX'>]/dist=False vs pred=[<AggOp.AVG: 'AVG'>, <AggOp.MAX: 'MAX'>]/dist=False",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "AVG",
+                "@C12",
+                "MIN",
+                "@C12",
+                "MAX",
+                "@C12",
+                "WHERE",
+                "@C9",
+                "EQ",
+                "LIT_SPAN",
+                "12",
+                "12",
+                "<EOS>"
+              ],
+              "id": "spider_4",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "AVG",
+                "@C12",
+                "MAX",
+                "@C12",
+                "WHERE",
+                "@C9",
+                "EQ",
+                "LIT_SPAN",
+                "12",
+                "12",
+                "<EOS>"
+              ],
+              "question": "What is the average, minimum, and maximum age of all vocalists from France?"
+            },
+            {
+              "db_id": "pets_1",
+              "detail": "gold=[<AggOp.MAX: 'MAX'>, <AggOp.NONE: 'NONE'>]/dist=False vs pred=[<AggOp.MAX: 'MAX'>, <AggOp.MIN: 'MIN'>, <AggOp.NONE: 'NONE'>]/dist=False",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "MAX",
+                "@C13",
+                "NONE",
+                "@C11",
+                "<EOS>"
+              ],
+              "id": "spider_50",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "MAX",
+                "@C13",
+                "MIN",
+                "@C13",
+                "NONE",
+                "@C11",
+                "<EOS>"
+              ],
+              "question": "List the maximum weight and category for each species of domestic animals."
+            },
+            {
+              "db_id": "pets_1",
+              "detail": "gold=[<AggOp.NONE: 'NONE'>, <AggOp.NONE: 'NONE'>]/dist=True vs pred=[<AggOp.NONE: 'NONE'>, <AggOp.NONE: 'NONE'>]/dist=False",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT_DISTINCT",
+                "NONE",
+                "@C2",
+                "NONE",
+                "@C3",
+                "<EOS>"
+              ],
+              "id": "spider_75",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C2",
+                "NONE",
+                "@C3",
+                "<EOS>"
+              ],
+              "question": "Find the given name and age of students who have a pet."
+            }
+          ],
+          "COMPILER_REJECT:AMBIGUOUS_JOIN_PATH": [
+            {
+              "db_id": "flight_2",
+              "detail": "Multiple minimum-length FK join paths connect tables ['airports', 'flights']; disambiguate with VIA @T* or @FK*.",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C10",
+                "WHERE",
+                "@C11",
+                "EQ",
+                "LIT_SPAN",
+                "9",
+                "9",
+                "<EOS>"
+              ],
+              "id": "spider_247",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C10",
+                "WHERE",
+                "@C5",
+                "EQ",
+                "LIT_SPAN",
+                "9",
+                "9",
+                "<EOS>"
+              ],
+              "question": "What are flight codes of flights departing from Airport \"APG\"?"
+            },
+            {
+              "db_id": "flight_2",
+              "detail": "Multiple minimum-length FK join paths connect tables ['airports', 'flights']; disambiguate with VIA @T* or @FK*.",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C10",
+                "WHERE",
+                "@C11",
+                "EQ",
+                "LIT_SPAN",
+                "8",
+                "8",
+                "<EOS>"
+              ],
+              "id": "spider_248",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C10",
+                "WHERE",
+                "@C7",
+                "EQ",
+                "LIT_SPAN",
+                "8",
+                "8",
+                "<EOS>"
+              ],
+              "question": "Give the flight codes of flights leaving from APG."
+            },
+            {
+              "db_id": "flight_2",
+              "detail": "Multiple minimum-length FK join paths connect tables ['airports', 'flights']; disambiguate with VIA @T* or @FK*.",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C10",
+                "WHERE",
+                "@C12",
+                "EQ",
+                "LIT_SPAN",
+                "9",
+                "9",
+                "<EOS>"
+              ],
+              "id": "spider_249",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C10",
+                "WHERE",
+                "@C6",
+                "EQ",
+                "LIT_SPAN",
+                "9",
+                "9",
+                "<EOS>"
+              ],
+              "question": "What are flight codes of flights arriving at Airport \"APG\"?"
+            }
+          ],
+          "COMPILER_REJECT:INVALID_LITERAL": [
+            {
+              "db_id": "car_1",
+              "detail": "could not convert string to float: 'Ford'",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT_DISTINCT",
+                "NONE",
+                "@C11",
+                "WHERE",
+                "@C20",
+                "LT",
+                "LIT_SPAN",
+                "5",
+                "5",
+                "@C7",
+                "NEQ",
+                "LIT_SPAN",
+                "11",
+                "13",
+                "<EOS>"
+              ],
+              "id": "spider_171",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C11",
+                "WHERE",
+                "@C22",
+                "EQ",
+                "LIT_SPAN",
+                "11",
+                "11",
+                "@C20",
+                "GT",
+                "LIT_SPAN",
+                "5",
+                "5",
+                "<EOS>"
+              ],
+              "question": "Which models are lighter than 3500 but not built by the 'Ford Motor Company'?"
+            },
+            {
+              "db_id": "car_1",
+              "detail": "Cannot parse real number from literal 'Ford'.",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT_DISTINCT",
+                "NONE",
+                "@C11",
+                "WHERE",
+                "@C20",
+                "LT",
+                "LIT_SPAN",
+                "9",
+                "9",
+                "@C7",
+                "NEQ",
+                "LIT_SPAN",
+                "16",
+                "18",
+                "<EOS>"
+              ],
+              "id": "spider_172",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C11",
+                "WHERE",
+                "@C20",
+                "GT",
+                "LIT_SPAN",
+                "16",
+                "16",
+                "@C20",
+                "GT",
+                "LIT_SPAN",
+                "9",
+                "9",
+                "<EOS>"
+              ],
+              "question": "What are the different models wthat are lighter than 3500 but were not built by the Ford Motor Company?"
+            },
+            {
+              "db_id": "flight_2",
+              "detail": "Cannot parse real number from literal 'UAL'.",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C1",
+                "WHERE",
+                "@C2",
+                "EQ",
+                "LIT_SPAN",
+                "7",
+                "7",
+                "<EOS>"
+              ],
+              "id": "spider_193",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C11",
+                "WHERE",
+                "@C9",
+                "EQ",
+                "LIT_SPAN",
+                "7",
+                "7",
+                "<EOS>"
+              ],
+              "question": "Which airway can be shortened as word 'UAL'?"
+            }
+          ],
+          "COMPILER_REJECT:NO_JOIN_PATH": [
+            {
+              "db_id": "flight_2",
+              "detail": "No foreign-key join path connects tables ['airlines', 'airports'].",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C1",
+                "NONE",
+                "@C2",
+                "WHERE",
+                "@C3",
+                "EQ",
+                "LIT_SPAN",
+                "12",
+                "12",
+                "<EOS>"
+              ],
+              "id": "spider_184",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C6",
+                "NONE",
+                "@C2",
+                "WHERE",
+                "@C3",
+                "EQ",
+                "LIT_SPAN",
+                "12",
+                "12",
+                "<EOS>"
+              ],
+              "question": "What are the airway names and shortened words for airways in the USA?"
+            }
+          ],
+          "MISSING_OR_EXTRA_WHERE": [
+            {
+              "db_id": "battle_death",
+              "detail": "gold_n=1 vs pred_n=0",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "COUNT_ALL",
+                "WHERE",
+                "@C12",
+                "EQ",
+                "LIT_SPAN",
+                "6",
+                "6",
+                "<EOS>"
+              ],
+              "id": "spider_491",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "COUNT_ALL",
+                "VIA",
+                "@T1",
+                "<EOS>"
+              ],
+              "question": "How many vessels ended up being 'Captured'?"
+            },
+            {
+              "db_id": "poker_player",
+              "detail": "gold_n=0 vs pred_n=1",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C8",
+                "<EOS>"
+              ],
+              "id": "spider_659",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C8",
+                "WHERE",
+                "@C7",
+                "EQ",
+                "LIT_SPAN",
+                "5",
+                "5",
+                "<EOS>"
+              ],
+              "question": "What are the names of car gamers?"
+            },
+            {
+              "db_id": "poker_player",
+              "detail": "gold_n=0 vs pred_n=1",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C8",
+                "<EOS>"
+              ],
+              "id": "spider_660",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C8",
+                "WHERE",
+                "@C7",
+                "EQ",
+                "LIT_SPAN",
+                "6",
+                "6",
+                "<EOS>"
+              ],
+              "question": "Return the names of all the car gamers."
+            }
+          ],
+          "ORDER_OR_LIMIT_ERROR": [
+            {
+              "db_id": "pets_1",
+              "detail": "gold_ord=(OrderItem(direction=<SortDir.ASC: 'ASC'>, col_index=12, select_index=None),)/lim=ConstLiteral(value=1) vs pred_ord=(OrderItem(direction=<SortDir.ASC: 'ASC'>, col_index=13, select_index=None),)/lim=ConstLiteral(value=1)",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C11",
+                "NONE",
+                "@C13",
+                "ORDER",
+                "@C12",
+                "ASC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "id": "spider_67",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C11",
+                "NONE",
+                "@C13",
+                "ORDER",
+                "@C13",
+                "ASC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "question": "Find the category and weight of the youngest pet."
+            },
+            {
+              "db_id": "car_1",
+              "detail": "gold_ord=(OrderItem(direction=<SortDir.DESC: 'DESC'>, col_index=16, select_index=None),)/lim=ConstLiteral(value=1) vs pred_ord=(OrderItem(direction=<SortDir.DESC: 'DESC'>, col_index=17, select_index=None),)/lim=ConstLiteral(value=1)",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C13",
+                "ORDER",
+                "@C16",
+                "DESC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "id": "spider_133",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C13",
+                "ORDER",
+                "@C17",
+                "DESC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "question": "Which model saves the most gasoline? That is to say, have the maximum miles per gallon."
+            },
+            {
+              "db_id": "car_1",
+              "detail": "gold_ord=(OrderItem(direction=<SortDir.DESC: 'DESC'>, col_index=16, select_index=None),)/lim=ConstLiteral(value=1) vs pred_ord=(OrderItem(direction=<SortDir.ASC: 'ASC'>, col_index=16, select_index=None),)/lim=ConstLiteral(value=1)",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C13",
+                "ORDER",
+                "@C16",
+                "DESC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "id": "spider_134",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C13",
+                "ORDER",
+                "@C16",
+                "ASC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "question": "What is the automobile model with the highest mpg?"
+            }
+          ],
+          "SCHEMA_LINK_SELECT_COL": [
+            {
+              "db_id": "concert_singer",
+              "detail": "gold_cols=[8, 9, 12] vs pred_cols=[8]",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C8",
+                "NONE",
+                "@C9",
+                "NONE",
+                "@C12",
+                "ORDER",
+                "@C12",
+                "DESC",
+                "<EOS>"
+              ],
+              "id": "spider_2",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C8",
+                "ORDER",
+                "@C12",
+                "ASC",
+                "<EOS>"
+              ],
+              "question": "Show name, nationality, age for all vocalists ordered by age from the oldest to the youngest."
+            },
+            {
+              "db_id": "concert_singer",
+              "detail": "gold_cols=[8, 9, 12] vs pred_cols=[8, 9]",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C8",
+                "NONE",
+                "@C9",
+                "NONE",
+                "@C12",
+                "ORDER",
+                "@C12",
+                "DESC",
+                "<EOS>"
+              ],
+              "id": "spider_3",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C8",
+                "NONE",
+                "@C9",
+                "ORDER",
+                "@C12",
+                "DESC",
+                "<EOS>"
+              ],
+              "question": "What are the names, nationalities, and ages for every musicians in descending order of age?"
+            },
+            {
+              "db_id": "concert_singer",
+              "detail": "gold_cols=[10, 11] vs pred_cols=[8, 11]",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C10",
+                "NONE",
+                "@C11",
+                "ORDER",
+                "@C12",
+                "ASC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "id": "spider_6",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C8",
+                "NONE",
+                "@C11",
+                "ORDER",
+                "@C12",
+                "DESC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "question": "Show the name and the publish year of the song by the youngest vocalists."
+            }
+          ],
+          "SCHEMA_LINK_TABLE_OR_JOIN": [
+            {
+              "db_id": "concert_singer",
+              "detail": "gold_tbls=('singer',) vs pred_tbls=('stadium',)",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "COUNT_ALL",
+                "VIA",
+                "@T1",
+                "<EOS>"
+              ],
+              "id": "spider_1",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "COUNT_ALL",
+                "VIA",
+                "@T0",
+                "<EOS>"
+              ],
+              "question": "What is the total number of musicians?"
+            },
+            {
+              "db_id": "concert_singer",
+              "detail": "gold_tbls=('singer',) vs pred_tbls=('concert',)",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C9",
+                "COUNT_ALL",
+                "<EOS>"
+              ],
+              "id": "spider_11",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "COUNT_ALL",
+                "NONE",
+                "@C18",
+                "<EOS>"
+              ],
+              "question": "How many musicians are from each State?"
+            },
+            {
+              "db_id": "pets_1",
+              "detail": "gold_tbls=('Pets',) vs pred_tbls=('Student', 'Has_Pet', 'Pets')",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C13",
+                "ORDER",
+                "@C12",
+                "ASC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "id": "spider_47",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C13",
+                "ORDER",
+                "@C3",
+                "DESC",
+                "LIMIT",
+                "LIT_NUM_1",
+                "<EOS>"
+              ],
+              "question": "Find the weight of the youngest puppy."
+            }
+          ],
+          "SELECT_COL_ORDER_ONLY": [
+            {
+              "db_id": "museum_visit",
+              "detail": "Same SELECT columns in different order",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C2",
+                "NONE",
+                "@C3",
+                "WHERE",
+                "@C1",
+                "EQ",
+                "LIT_SPAN",
+                "12",
+                "13",
+                "<EOS>"
+              ],
+              "id": "spider_417",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C3",
+                "NONE",
+                "@C2",
+                "WHERE",
+                "@C1",
+                "EQ",
+                "LIT_SPAN",
+                "12",
+                "13",
+                "<EOS>"
+              ],
+              "question": "What are the opening year and worker number of the museum named Plaza Museum?"
+            }
+          ],
+          "WHERE_COL_LINK_ERROR": [
+            {
+              "db_id": "concert_singer",
+              "detail": "gold_wcols={10} vs pred_wcols={9}",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C8",
+                "NONE",
+                "@C9",
+                "WHERE",
+                "@C10",
+                "LIKE_CONTAINS",
+                "LIT_SPAN",
+                "18",
+                "18",
+                "<EOS>"
+              ],
+              "id": "spider_40",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C8",
+                "NONE",
+                "@C9",
+                "WHERE",
+                "@C9",
+                "LIKE_CONTAINS",
+                "LIT_SPAN",
+                "18",
+                "18",
+                "<EOS>"
+              ],
+              "question": "What is the name and nationality of origin of every musicians who has a song with the word 'Hey' in its title?"
+            },
+            {
+              "db_id": "car_1",
+              "detail": "gold_wcols={7} vs pred_wcols={6}",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "COUNT_ALL",
+                "WHERE",
+                "@C7",
+                "EQ",
+                "LIT_SPAN",
+                "12",
+                "14",
+                "<EOS>"
+              ],
+              "id": "spider_148",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "COUNT_ALL",
+                "WHERE",
+                "@C6",
+                "EQ",
+                "LIT_SPAN",
+                "12",
+                "14",
+                "<EOS>"
+              ],
+              "question": "What is the number of automobile models created by the car manufacturer American Motor Company?"
+            },
+            {
+              "db_id": "flight_2",
+              "detail": "gold_wcols={1} vs pred_wcols={3}",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C3",
+                "WHERE",
+                "@C1",
+                "EQ",
+                "LIT_SPAN",
+                "3",
+                "4",
+                "<EOS>"
+              ],
+              "id": "spider_180",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C3",
+                "WHERE",
+                "@C3",
+                "EQ",
+                "LIT_SPAN",
+                "3",
+                "4",
+                "@C3",
+                "EQ",
+                "LIT_SPAN",
+                "3",
+                "3",
+                "<EOS>"
+              ],
+              "question": "What State is Jetblue Airways affiliated with?"
+            }
+          ],
+          "WHERE_LITERAL_SPAN_ERROR": [
+            {
+              "db_id": "car_1",
+              "detail": "gold=(Predicate(col_index=14, op=<CompOp.EQ: 'EQ'>, values=(SpanLiteral(start=9, end=12),)),) vs pred=(Predicate(col_index=14, op=<CompOp.EQ: 'EQ'>, values=(SpanLiteral(start=9, end=10),)),)",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C21",
+                "WHERE",
+                "@C14",
+                "EQ",
+                "LIT_SPAN",
+                "9",
+                "12",
+                "<EOS>"
+              ],
+              "id": "spider_112",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C21",
+                "WHERE",
+                "@C14",
+                "EQ",
+                "LIT_SPAN",
+                "9",
+                "10",
+                "<EOS>"
+              ],
+              "question": "How much does the vehicle accelerate that makes out amc hornet sportabout (sw)?"
+            },
+            {
+              "db_id": "cre_Doc_Template_Mgt",
+              "detail": "gold=(Predicate(col_index=1, op=<CompOp.EQ: 'EQ'>, values=(SpanLiteral(start=10, end=10),)),) vs pred=(Predicate(col_index=1, op=<CompOp.EQ: 'EQ'>, values=(SpanLiteral(start=9, end=10),)),)",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C2",
+                "WHERE",
+                "@C1",
+                "EQ",
+                "LIT_SPAN",
+                "10",
+                "10",
+                "<EOS>"
+              ],
+              "id": "spider_356",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C2",
+                "WHERE",
+                "@C1",
+                "EQ",
+                "LIT_SPAN",
+                "9",
+                "10",
+                "<EOS>"
+              ],
+              "question": "Return the ids corresponding to layouts with the describing content 'Presentation'."
+            },
+            {
+              "db_id": "dog_kennels",
+              "detail": "gold=(Predicate(col_index=21, op=<CompOp.EQ: 'EQ'>, values=(SpanLiteral(start=14, end=14),)),) vs pred=(Predicate(col_index=21, op=<CompOp.EQ: 'EQ'>, values=(SpanLiteral(start=14, end=19),)),)",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C24",
+                "NONE",
+                "@C25",
+                "NONE",
+                "@C28",
+                "WHERE",
+                "@C21",
+                "EQ",
+                "LIT_SPAN",
+                "14",
+                "14",
+                "<EOS>"
+              ],
+              "id": "spider_984",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C24",
+                "NONE",
+                "@C25",
+                "NONE",
+                "@C28",
+                "WHERE",
+                "@C21",
+                "EQ",
+                "LIT_SPAN",
+                "14",
+                "19",
+                "<EOS>"
+              ],
+              "question": "List the puppy name, age and weight of the puppies who have been abandoned? 1 stands for yes, and 0 stands for no."
+            }
+          ],
+          "WHERE_OP_ERROR": [
+            {
+              "db_id": "cre_Doc_Template_Mgt",
+              "detail": "gold_ops=[<CompOp.LIKE_CONTAINS: 'LIKE_CONTAINS'>] vs pred_ops=[<CompOp.LIKE_PREFIX: 'LIKE_PREFIX'>]",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C10",
+                "NONE",
+                "@C9",
+                "WHERE",
+                "@C11",
+                "LIKE_CONTAINS",
+                "LIT_SPAN",
+                "15",
+                "15",
+                "<EOS>"
+              ],
+              "id": "spider_301",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "NONE",
+                "@C10",
+                "NONE",
+                "@C9",
+                "WHERE",
+                "@C11",
+                "LIKE_PREFIX",
+                "LIT_SPAN",
+                "15",
+                "15",
+                "<EOS>"
+              ],
+              "question": "What is the document name and layout id for document with description with the letter 'w' in it?"
+            },
+            {
+              "db_id": "museum_visit",
+              "detail": "gold_ops=[<CompOp.LTE: 'LTE'>] vs pred_ops=[<CompOp.GT: 'GT'>]",
+              "gold_ir": [
+                "<BOS>",
+                "SELECT",
+                "AVG",
+                "@C7",
+                "WHERE",
+                "@C6",
+                "LTE",
+                "LIT_SPAN",
+                "15",
+                "15",
+                "<EOS>"
+              ],
+              "id": "spider_413",
+              "pred_ir": [
+                "<BOS>",
+                "SELECT",
+                "AVG",
+                "@C7",
+                "WHERE",
+                "@C6",
+                "GT",
+                "LIT_SPAN",
+                "15",
+                "15",
+                "<EOS>"
+              ],
+              "question": "What is the average age of the guests whose membership level is not higher than 4?"
+            }
+          ]
+        },
+        "total": 570
+      }
+    }
+  },
+  "model": "P3a_PointerIR_19M_ELECTRA",
+  "quantization_study": {
+    "fp16": {
+      "est_packed_weights_mb": 35.97,
+      "spider_dev_compile_pct": 96.91,
+      "spider_dev_exact_pct": 57.98,
+      "spider_syn_exact_pct": 42.28,
+      "val_iid_exec_pct": 100.0,
+      "val_unseen_schema_exec_pct": 62.6,
+      "val_unseen_schema_overall_pct": 67.67
+    },
+    "fp32": {
+      "est_packed_weights_mb": 71.95,
+      "spider_dev_compile_pct": 97.26,
+      "spider_dev_exact_pct": 58.15,
+      "spider_syn_exact_pct": 42.11,
+      "val_iid_exec_pct": 100.0,
+      "val_unseen_schema_exec_pct": 62.2,
+      "val_unseen_schema_overall_pct": 67.33
+    },
+    "w4_g64_all": {
+      "est_packed_weights_mb": 9.65,
+      "spider_dev_compile_pct": 97.08,
+      "spider_dev_exact_pct": 53.86,
+      "spider_syn_exact_pct": 37.37,
+      "val_iid_exec_pct": 99.35,
+      "val_unseen_schema_exec_pct": 63.41,
+      "val_unseen_schema_overall_pct": 66.0
+    },
+    "w4_g64_mixed_emb8": {
+      "est_packed_weights_mb": 11.51,
+      "spider_dev_compile_pct": 96.74,
+      "spider_dev_exact_pct": 53.86,
+      "spider_syn_exact_pct": 37.19,
+      "val_iid_exec_pct": 99.35,
+      "val_unseen_schema_exec_pct": 62.2,
+      "val_unseen_schema_overall_pct": 65.0
+    },
+    "w8_all": {
+      "est_packed_weights_mb": 18.19,
+      "spider_dev_compile_pct": 96.57,
+      "spider_dev_exact_pct": 58.66,
+      "spider_syn_exact_pct": 42.28,
+      "val_iid_exec_pct": 100.0,
+      "val_unseen_schema_exec_pct": 61.79,
+      "val_unseen_schema_overall_pct": 67.0
+    }
+  }
+}

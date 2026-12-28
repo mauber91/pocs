@@ -1,0 +1,51 @@
+{
+  "spider_dev": {
+    "breakdown": {
+      "EXCLUDED_COL_TO_COL_PRED": 2,
+      "EXCLUDED_COMPILER_REJECT": 28,
+      "EXCLUDED_EXPLICIT_GROUPBY": 25,
+      "EXCLUDED_OOS_SET_OP": 76,
+      "EXCLUDED_SELF_JOIN": 4,
+      "EXCLUDED_TIER2_BETWEEN_OR_NOT": 6,
+      "EXCLUDED_TIER2_HAVING": 71,
+      "EXCLUDED_TIER2_OR": 34,
+      "EXCLUDED_TIER2_SUBQUERY": 83,
+      "EXCLUDED_UNPROJECTED_ORDER_AGG": 93,
+      "SUPPORTED_TIER1": 583,
+      "SUPPORTED_TIER1_UNALIGNED_LIT": 29
+    },
+    "exec_checked": 0,
+    "exec_matched": 0,
+    "source_file": "dev.json",
+    "supported_tier1": 583,
+    "supported_tier1_including_unaligned_lit": 612,
+    "supported_tier1_including_unaligned_lit_pct": 59.19,
+    "supported_tier1_pct": 56.38,
+    "total_examples": 1034
+  },
+  "spider_syn_dev": {
+    "breakdown": {
+      "EXCLUDED_COL_TO_COL_PRED": 2,
+      "EXCLUDED_COMPILER_REJECT": 28,
+      "EXCLUDED_EXPLICIT_GROUPBY": 23,
+      "EXCLUDED_OOS_SET_OP": 75,
+      "EXCLUDED_REVISION_SQL_DRIFT": 32,
+      "EXCLUDED_SELF_JOIN": 4,
+      "EXCLUDED_TIER2_BETWEEN_OR_NOT": 4,
+      "EXCLUDED_TIER2_HAVING": 67,
+      "EXCLUDED_TIER2_OR": 30,
+      "EXCLUDED_TIER2_SUBQUERY": 74,
+      "EXCLUDED_UNPROJECTED_ORDER_AGG": 92,
+      "SUPPORTED_TIER1": 570,
+      "SUPPORTED_TIER1_UNALIGNED_LIT": 33
+    },
+    "exec_checked": 0,
+    "exec_matched": 0,
+    "source_file": "dev_syn.json",
+    "supported_tier1": 570,
+    "supported_tier1_including_unaligned_lit": 603,
+    "supported_tier1_including_unaligned_lit_pct": 58.32,
+    "supported_tier1_pct": 55.13,
+    "total_examples": 1034
+  }
+}

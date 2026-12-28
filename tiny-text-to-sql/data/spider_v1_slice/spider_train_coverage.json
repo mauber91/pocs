@@ -1,0 +1,26 @@
+{
+  "breakdown": {
+    "EXCLUDED_COL_TO_COL_PRED": 11,
+    "EXCLUDED_COMPILER_REJECT": 231,
+    "EXCLUDED_ENVELOPE": 645,
+    "EXCLUDED_EXPLICIT_GROUPBY": 121,
+    "EXCLUDED_OOS_SET_OP": 452,
+    "EXCLUDED_SELF_JOIN": 16,
+    "EXCLUDED_TIER2_ARITHMETIC": 18,
+    "EXCLUDED_TIER2_BETWEEN_OR_NOT": 52,
+    "EXCLUDED_TIER2_HAVING": 351,
+    "EXCLUDED_TIER2_OR": 169,
+    "EXCLUDED_TIER2_SUBQUERY": 467,
+    "EXCLUDED_UNPROJECTED_ORDER_AGG": 512,
+    "SUPPORTED_TIER1": 3804,
+    "SUPPORTED_TIER1_UNALIGNED_LIT": 151
+  },
+  "exec_checked": 0,
+  "exec_matched": 0,
+  "source_file": "train_spider.json",
+  "supported_tier1": 3804,
+  "supported_tier1_including_unaligned_lit": 3955,
+  "supported_tier1_including_unaligned_lit_pct": 56.5,
+  "supported_tier1_pct": 54.34,
+  "total_examples": 7000
+}

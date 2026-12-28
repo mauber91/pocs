@@ -1,0 +1,90 @@
+{
+  "artifact_sizes": {
+    "fp32_bundle": {
+      "decoder_mb": 12.35,
+      "encoder_mb": 59.37,
+      "heads_mb": 2.37,
+      "total_with_tokenizer_mb": 74.77
+    },
+    "int8_bundle": {
+      "decoder_mb": 3.29,
+      "encoder_mb": 16.23,
+      "heads_fp16_mb": 1.19,
+      "total_with_tokenizer_mb": 21.39
+    },
+    "tokenizer_dir_mb": 0.68
+  },
+  "checkpoint": "checkpoints\\pilot\\P3a_PointerIR_19M_ELECTRA.pt",
+  "cpu_benchmarks": {
+    "onnx_fp32_cpu": {
+      "spider_dev_tier1": {
+        "compile_ok_pct": 97.08,
+        "enc_p50_ms": 9.91,
+        "ir_exact": 340,
+        "ir_exact_pct": 58.32,
+        "total": 583,
+        "total_p50_ms": 18.56,
+        "total_p95_ms": 39.8
+      },
+      "val_iid": {
+        "compile_ok_pct": 100.0,
+        "enc_p50_ms": 8.44,
+        "exec_acc_pct": 100.0,
+        "exec_correct": 154,
+        "exec_total": 154,
+        "overall_acc_pct": 100.0,
+        "total_p50_ms": 15.56,
+        "total_p95_ms": 25.24
+      },
+      "val_unseen_schema": {
+        "compile_ok_pct": 99.67,
+        "enc_p50_ms": 8.17,
+        "exec_acc_pct": 62.2,
+        "exec_correct": 153,
+        "exec_total": 246,
+        "overall_acc_pct": 67.33,
+        "total_p50_ms": 14.58,
+        "total_p95_ms": 23.82
+      }
+    },
+    "onnx_int8_cpu": {
+      "spider_dev_tier1": {
+        "compile_ok_pct": 96.23,
+        "enc_p50_ms": 9.52,
+        "ir_exact": 342,
+        "ir_exact_pct": 58.66,
+        "total": 583,
+        "total_p50_ms": 17.6,
+        "total_p95_ms": 40.87
+      },
+      "val_iid": {
+        "compile_ok_pct": 100.0,
+        "enc_p50_ms": 7.83,
+        "exec_acc_pct": 100.0,
+        "exec_correct": 154,
+        "exec_total": 154,
+        "overall_acc_pct": 100.0,
+        "total_p50_ms": 15.21,
+        "total_p95_ms": 26.13
+      },
+      "val_unseen_schema": {
+        "compile_ok_pct": 99.33,
+        "enc_p50_ms": 7.4,
+        "exec_acc_pct": 62.2,
+        "exec_correct": 153,
+        "exec_total": 246,
+        "overall_acc_pct": 68.0,
+        "total_p50_ms": 13.25,
+        "total_p95_ms": 22.0
+      }
+    }
+  },
+  "model": "P3a_PointerIR_19M_ELECTRA_PreSplit",
+  "onnx_version": "1.24.0",
+  "onnxruntime_version": "1.32.0",
+  "parity": {
+    "decoder_max_abs_diff": 9.5367431640625e-07,
+    "encoder_max_abs_diff": 1.0967254638671875e-05
+  },
+  "presplit_decoder_qkv": true
+}

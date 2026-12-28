@@ -1,0 +1,29 @@
+{
+  "files": {
+    "dev.json": {
+      "bytes": 3629512,
+      "entries": 1034,
+      "sha256": "30d64a3fccde493226df79687aed9e4a1c0129525baf44f29c0573d914d758a4",
+      "url": "https://raw.githubusercontent.com/taoyds/spider/master/evaluation_examples/examples/dev.json"
+    },
+    "dev_syn.json": {
+      "bytes": 364993,
+      "entries": 1034,
+      "sha256": "c70b19cd000376d46331dce518c2bc5a672950c9bf2ee6ade7de519e373ee38d",
+      "url": "https://raw.githubusercontent.com/ygan/Spider-Syn/main/Spider-Syn/dev.json"
+    },
+    "tables.json": {
+      "bytes": 810971,
+      "entries": 166,
+      "sha256": "61bb20aa401f03164e2d7f3b16509b7b5f79cc9c943ca7bd159046df1159e2ed",
+      "url": "https://raw.githubusercontent.com/taoyds/spider/master/evaluation_examples/examples/tables.json"
+    },
+    "train_spider.json": {
+      "bytes": 24928884,
+      "entries": 7000,
+      "sha256": "c43d0d72e59e1a9e1a60837da9bf70d5a6277226bdb7f634d544f380646f527a",
+      "url": "https://raw.githubusercontent.com/taoyds/spider/master/evaluation_examples/examples/train_spider.json"
+    }
+  },
+  "license_note": "Spider (Yu et al., EMNLP 2018) and Spider-Syn (Gan et al., ACL 2021) are distributed under CC BY-SA 4.0."
+}

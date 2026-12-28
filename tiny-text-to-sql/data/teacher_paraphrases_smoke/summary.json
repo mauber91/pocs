@@ -1,0 +1,16 @@
+{
+  "base_url": "http://100.82.97.34:8001",
+  "concurrency": 4,
+  "elapsed_seconds": 151.4,
+  "parents_processed_this_run": 25,
+  "stats": {
+    "accepted": 6,
+    "api_err": 23,
+    "rejected_compile": 0,
+    "rejected_dup": 0,
+    "rejected_lit": 0,
+    "requested": 6
+  },
+  "teacher_model": "inkling-2-mini-thinkingless",
+  "temperature": 0.85
+}

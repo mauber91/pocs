@@ -1,0 +1,257 @@
+{
+  "dataset": "tiny-text-to-sql-synthetic-v2",
+  "fixtures_per_schema": 3,
+  "held_out_skeletons": [
+    "S07_groupby_top_k",
+    "S10_join3_multihop"
+  ],
+  "held_out_styles": [
+    "style_C_synonym"
+  ],
+  "sealed_splits": [
+    "test_sealed"
+  ],
+  "seed": 20261227,
+  "sha256": {
+    "fixtures.json": "805dc8537e5cdf8b5444023b19fa4830de6fd5008b0fb1a701f8960f7c10b379",
+    "schemas.json": "fff0d24daf27ed23e96fcbb212d3a8f3e9a0e74418e1f5a40d3d64aa9d2bbe0a",
+    "test_sealed.jsonl": "bfacb77218ced6183e95104ecff69525e19443fb3a253d4afe6193b94d572f04",
+    "train.jsonl": "fea34f7996f737e1da068af6a8a7647b227973a0b78c4aa9d91c97821c61fff1",
+    "val_iid.jsonl": "6ce23763081d99833a9e14c228a7d6506e82aa869f70c30d3c74ffabffd01c5e",
+    "val_unseen_paraphrase.jsonl": "ecf174acbf87e383906588eccb1454afc10b5f07ff3c5825ba3870635bac4f11",
+    "val_unseen_schema.jsonl": "ceb3b9cc24ae3039f148397c9e7f9d13c6a8277b0c8e724ca5556cbf99a70e25",
+    "val_unseen_skeleton.jsonl": "e7f60605a8bc979a42438a19c71cdd2e35bebd3a17a697709649b2be34c5faa7"
+  },
+  "slot_permuted": true,
+  "splits": {
+    "test_sealed": {
+      "abstain": 54,
+      "base_domains": [
+        "agriculture",
+        "conference",
+        "sports_league"
+      ],
+      "count": 306,
+      "executable": 252,
+      "schema_variants": 9,
+      "skeletons": [
+        "S01_simple_distinct",
+        "S02_single_filter_eq",
+        "S03_multi_filter_and",
+        "S04_like_and_bool",
+        "S05_global_agg_notnull",
+        "S06_groupby_sum",
+        "S07_groupby_top_k",
+        "S08_join1_filter",
+        "S09_join_groupby_agg",
+        "S10_join3_multihop",
+        "S11_abstain_oos",
+        "S12_abstain_ambig"
+      ],
+      "styles": [
+        "style_A_formal",
+        "style_B_conversational",
+        "style_C_synonym"
+      ],
+      "topologies": [
+        "chain_3",
+        "chain_4",
+        "pair_2",
+        "star_4"
+      ]
+    },
+    "train": {
+      "abstain": 280,
+      "base_domains": [
+        "cinema",
+        "ecommerce",
+        "fitness",
+        "hospital",
+        "hr_payroll",
+        "library",
+        "logistics",
+        "music_store",
+        "real_estate",
+        "university"
+      ],
+      "count": 1366,
+      "executable": 1086,
+      "schema_variants": 70,
+      "skeletons": [
+        "S01_simple_distinct",
+        "S02_single_filter_eq",
+        "S03_multi_filter_and",
+        "S04_like_and_bool",
+        "S05_global_agg_notnull",
+        "S06_groupby_sum",
+        "S08_join1_filter",
+        "S09_join_groupby_agg",
+        "S11_abstain_oos",
+        "S12_abstain_ambig"
+      ],
+      "styles": [
+        "style_A_formal",
+        "style_B_conversational"
+      ],
+      "topologies": [
+        "chain_3",
+        "chain_4",
+        "pair_2",
+        "star_4"
+      ]
+    },
+    "val_iid": {
+      "abstain": 40,
+      "base_domains": [
+        "cinema",
+        "ecommerce",
+        "fitness",
+        "hospital",
+        "hr_payroll",
+        "library",
+        "logistics",
+        "music_store",
+        "real_estate",
+        "university"
+      ],
+      "count": 194,
+      "executable": 154,
+      "schema_variants": 10,
+      "skeletons": [
+        "S01_simple_distinct",
+        "S02_single_filter_eq",
+        "S03_multi_filter_and",
+        "S04_like_and_bool",
+        "S05_global_agg_notnull",
+        "S06_groupby_sum",
+        "S08_join1_filter",
+        "S09_join_groupby_agg",
+        "S11_abstain_oos",
+        "S12_abstain_ambig"
+      ],
+      "styles": [
+        "style_A_formal",
+        "style_B_conversational"
+      ],
+      "topologies": [
+        "chain_3",
+        "chain_4",
+        "pair_2",
+        "star_4"
+      ]
+    },
+    "val_unseen_paraphrase": {
+      "abstain": 60,
+      "base_domains": [
+        "cinema",
+        "ecommerce",
+        "fitness",
+        "hospital",
+        "hr_payroll",
+        "library",
+        "logistics",
+        "music_store",
+        "real_estate",
+        "university"
+      ],
+      "count": 293,
+      "executable": 233,
+      "schema_variants": 30,
+      "skeletons": [
+        "S01_simple_distinct",
+        "S02_single_filter_eq",
+        "S03_multi_filter_and",
+        "S04_like_and_bool",
+        "S05_global_agg_notnull",
+        "S06_groupby_sum",
+        "S08_join1_filter",
+        "S09_join_groupby_agg",
+        "S11_abstain_oos",
+        "S12_abstain_ambig"
+      ],
+      "styles": [
+        "style_C_synonym"
+      ],
+      "topologies": [
+        "chain_3",
+        "chain_4",
+        "pair_2",
+        "star_4"
+      ]
+    },
+    "val_unseen_schema": {
+      "abstain": 54,
+      "base_domains": [
+        "aviation",
+        "banking",
+        "saas_billing"
+      ],
+      "count": 300,
+      "executable": 246,
+      "schema_variants": 9,
+      "skeletons": [
+        "S01_simple_distinct",
+        "S02_single_filter_eq",
+        "S03_multi_filter_and",
+        "S04_like_and_bool",
+        "S05_global_agg_notnull",
+        "S06_groupby_sum",
+        "S07_groupby_top_k",
+        "S08_join1_filter",
+        "S09_join_groupby_agg",
+        "S10_join3_multihop",
+        "S11_abstain_oos",
+        "S12_abstain_ambig"
+      ],
+      "styles": [
+        "style_A_formal",
+        "style_B_conversational",
+        "style_C_synonym"
+      ],
+      "topologies": [
+        "chain_3",
+        "chain_4",
+        "pair_2",
+        "star_4"
+      ]
+    },
+    "val_unseen_skeleton": {
+      "abstain": 0,
+      "base_domains": [
+        "cinema",
+        "ecommerce",
+        "fitness",
+        "hospital",
+        "hr_payroll",
+        "library",
+        "logistics",
+        "music_store",
+        "real_estate",
+        "university"
+      ],
+      "count": 90,
+      "executable": 90,
+      "schema_variants": 30,
+      "skeletons": [
+        "S07_groupby_top_k",
+        "S10_join3_multihop"
+      ],
+      "styles": [
+        "style_A_formal",
+        "style_B_conversational"
+      ],
+      "topologies": [
+        "chain_3",
+        "chain_4",
+        "pair_2",
+        "star_4"
+      ]
+    }
+  },
+  "topologies": [
+    "pair_2",
+    "chain_3",
+    "chain_4",
+    "star_4"
+  ]
+}

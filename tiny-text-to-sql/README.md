@@ -1,7 +1,7 @@
 # Tiny schema-conditioned English-to-SQL models
 
 **Status:** research proposal · **Last revised:** 2026-12-26  
-[Experimental plan](EXPERIMENTS.md)
+[Experimental plan](EXPERIMENTS.md) · [Version 2 (Episode 2)](v2/README.md) · [Lab journal](journal/README.md)
 
 ## Central research question
 
