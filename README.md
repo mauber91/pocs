@@ -8,6 +8,7 @@ These are research plans, not completed experiments or performance claims. The i
 | --- | --- | --- |
 | [Engram-style conditional memory](engram-memory/README.md) · [Experiments](engram-memory/EXPERIMENTS.md) | When is learned n-gram memory more useful than additional model computation? | Small backbones, preferably under 5B; hard initial backbone ceiling under 10B |
 | [Weight-space mapping and programming](weight-space-mapping/README.md) · [Experiments](weight-space-mapping/EXPERIMENTS.md) | Can causal localization support precise, reusable and verifiable weight interventions? | Toy transformers first, then small open-weight models |
+| [Evaluating WSP for small models](wsp-small-model-eval/README.md) · [Experiments](wsp-small-model-eval/EXPERIMENTS.md) | What can Weight-Space Programming reliably do on small models, and how does it compare to LoRA, SFT, prompting, and analytic edits? | Synthetic I/O-vs-circuit grammar first (≥ 3 seeds), then 0.5B–3B open-weight LLM pilot |
 | [Personalized browser-based models](browser-model-personalization/README.md) · [Experiments](browser-model-personalization/EXPERIMENTS.md) | What is the cheapest adaptation mechanism that learns feature-specific user behavior and generalizes? | Micro-networks and sub-1B feature-scoped models, consumer laptops |
 | [Tiny text-to-SQL](tiny-text-to-sql/README.md) · [Experiments](tiny-text-to-sql/EXPERIMENTS.md) | How small can a schema-conditioned English-to-SQL model be while meeting a specified correctness target? | 5M–300M size ladder; begin around 30–60M |
 
