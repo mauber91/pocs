@@ -154,4 +154,23 @@ Set-Location web-demo; node serve.mjs
   - `08_h7_ceiling_breakthrough.png` — Phase 4 (`H7`) triple ceiling breakthrough (`P3a_H7` & `S4_H7`)
   - `09_sealed_test_capstone.png` — One-shot `test_sealed.jsonl` (`n=306`) capstone with 95% bootstrap CIs
 - **Key Result JSONs (`data/results/`):** [`sealed_test_capstone_results.json`](../data/results/sealed_test_capstone_results.json), [`spider_real_exec_results.json`](../data/results/spider_real_exec_results.json), [`h7_upgrade_results.json`](../data/results/h7_upgrade_results.json), [`p3a_h7_onnx_report.json`](../data/results/p3a_h7_onnx_report.json), [`s4_h7_onnx_report.json`](../data/results/s4_h7_onnx_report.json), [`size_frontier_results.json`](../data/results/size_frontier_results.json).
-- **Lab Journal:** Entries [`001`](../journal/001-phase1-pointer-ir-compiler-and-decision-gate-1.md) through [`014`](../journal/014-final-sealed-test-capstone-evaluation.md) indexed in [`journal/README.md`](../journal/README.md).
+- **Lab Journal:** Entries [`001`](../journal/001-phase1-pointer-ir-compiler-and-decision-gate-1.md) through [`015`](../journal/015-phase5-h8-value-grounding-and-execution-verified-grpo.md) indexed in [`journal/README.md`](../journal/README.md).
+
+---
+
+## Addendum — Phase 5 (`H8`): Live SQLite Value Grounding + Execution-Verified GRPO (`RLVR`) (`2026-12-30`)
+
+*Added post-capstone without touching `test_sealed.jsonl` (which remains frozen as the v2 capstone benchmark).*
+
+Testing whether a `<25 MB` model can close the remaining gap toward `75–85%` on **real unseen official Spider Dev DBs** with **`0.00 MB` extra model weight size**, we extracted all **`131` Spider Train `.sqlite` databases** (strictly disjoint from the `20` Spider Dev DBs), built a `<2 ms` SQLite Value Grounding engine (`tiny_text_to_sql/value_grounding.py` + `web-demo/engine/value_grounding.js`, injecting matched DB cell values, enum hints, and 2 RAT-SQL value-match edges `+64 bytes`), and trained a 3-stage pipeline (`scripts/train_h8_value_rlvr.py`):
+
+| Model (All `0.00 MB` Size Increase) | Disk Bundle (INT8 CPU) | Spider Dev EX (`n=583`) Greedy / B4 / EG-B4 | Spider-Syn EX (`n=570`) Greedy / B4 / EG-B4 | Unseen `H3` Skeletons | Unseen Schemas (`val`) | Cross-Schema Safety (`xSynth`/`xSpider`) |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `P3a_H7` (v2 baseline) | `21.39 MB` | `65.4%` CPU / `65.9%` B4 / `68.1%` EG | `51.4%` CPU / `55.1%` B4 / `57.9%` EG | `58.9%` | `75.0%` (`69.9%` ex) | `94% / 92%` |
+| `P3a_H8_SFT` (+Value Grounding) | `21.39 MB` | `68.1%` / `69.0%` / `70.2%` *(Orac4 `84.7%`)* | `56.3%` / `58.1%` / `60.4%` *(Orac4 `73.3%`)* | `67.8%` | `75.3%` (`71.1%` ex) | `92% / 87%` |
+| **`P3a_H8_GRPO` (+RLVR)** | **`21.39 MB`** (`20.1 ms` CPU) | **`71.7%` CPU (`71.9%` GPU) / `73.4%` / `73.6%`** | **`56.0%` CPU (`56.5%` GPU) / `59.0%` / `61.4%`** | **`95.6%`** | **`76.3%`** (`71.1%` ex) | **`99% / 94%`** |
+| **`S4_H8_13M_KD` (Distilled)** | **`14.95 MB`** (`11.4 ms` CPU) | **`62.3%` CPU (`62.8%` GPU) / `64.7%` / `66.9%`** | **`52.6%` CPU (`52.1%` GPU) / `54.2%` / `55.8%`** | **`90.0%`** | **`77.3%`** (`72.4%` ex) | **`99% / 92%`** |
+
+![Phase 5 H8 Value Grounding and Execution-Verified GRPO](../results/charts/10_h8_value_grounding_rlvr.png)
+
+- **Key Result:** Combining live SQLite Value Grounding with **Execution-Verified GRPO (`RLVR`)** pushed our **`21.39 MB`** pure-CPU/browser model to **`71.70%` Greedy INT8 CPU (`20.1 ms`) / `73.58%` EG-Beam-4** on official Spider Dev (`68.67%` paired-150 = **`88.0%` of `26.4B` `Inkling-2-Mini`**, with `83.4–84.7%` Beam-4 Oracle!), **`61.40%`** EG-Beam-4 on Spider-Syn, **`94–99%`** cross-schema refusal, and **`95.6%`** on unseen `H3` compositional skeletons (**beating `26.4B` `Inkling-2-Mini`'s `77.8%` by `+17.8 pp`**). Full audit in [Journal Entry `#015`](../journal/015-phase5-h8-value-grounding-and-execution-verified-grpo.md).

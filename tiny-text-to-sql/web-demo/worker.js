@@ -17,7 +17,7 @@ import {
 import { PointerIRGrammarMask } from './engine/grammar_mask.js';
 import { compileIR, float16ToFloat32Array, parseIR } from './engine/compiler.js';
 
-const CACHE_NAME = 'tiny-text-to-sql-weights-v4';
+const CACHE_NAME = 'tiny-text-to-sql-weights-v5';
 
 // Configure ONNX Runtime Web WASM paths & thread count safely
 ort.env.wasm.wasmPaths = new URL('./node_modules/onnxruntime-web/dist/', import.meta.url).href;
@@ -216,7 +216,7 @@ async function loadModel(modelInfo) {
   return entry;
 }
 
-async function runQuery({ modelInfo, schema, question, abstainThreshold }) {
+async function runQuery({ modelInfo, schema, question, abstainThreshold, valueGrounding = null }) {
   const model = await loadModel(modelInfo);
   const tok = await ensureTokenizer();
   const D = model.dModel;
@@ -228,7 +228,7 @@ async function runQuery({ modelInfo, schema, question, abstainThreshold }) {
     throw new Error('Please enter a non-empty English question.');
   }
 
-  const encoded = encodeExample(qTokens, schema, tok, model.maxSeqLen);
+  const encoded = encodeExample(qTokens, schema, tok, model.maxSeqLen, valueGrounding);
   const S = encoded.inputIds.length;
 
   // Build BigInt64Array inputs for ONNX encoder

@@ -44,6 +44,7 @@ class PointerIRModelConfig:
     freeze_encoder: bool = False
     use_aux_linking: bool = False  # training-only auxiliary table/column linking heads (0 inference params)
     pretrained_num_layers: Optional[int] = None  # optional structured layer pruning for pretrained backbone
+    num_rat_relations: int = 16  # 16 for v1..H7 legacy checkpoints; 18 for H8 value-grounded checkpoints
 
 
 class RATMultiHeadAttention(nn.Module):
@@ -88,10 +89,17 @@ class RATMultiHeadAttention(nn.Module):
 
 
 class RATEncoderLayer(nn.Module):
-    def __init__(self, d_model: int, d_ff: int, n_heads: int, dropout: float = 0.1) -> None:
+    def __init__(
+        self,
+        d_model: int,
+        d_ff: int,
+        n_heads: int,
+        dropout: float = 0.1,
+        num_rels: int = NUM_RAT_RELATIONS,
+    ) -> None:
         super().__init__()
         self.ln1 = nn.LayerNorm(d_model)
-        self.attn = RATMultiHeadAttention(d_model, n_heads, dropout=dropout)
+        self.attn = RATMultiHeadAttention(d_model, n_heads, dropout=dropout, num_rels=num_rels)
         self.ln2 = nn.LayerNorm(d_model)
         self.ffn = nn.Sequential(
             nn.Linear(d_model, d_ff),
@@ -123,7 +131,10 @@ class FactorizedRATEncoder(nn.Module):
         self.pos_emb = nn.Embedding(cfg.max_seq_len, cfg.d_model)
         self.drop = nn.Dropout(cfg.dropout)
         self.layers = nn.ModuleList(
-            [RATEncoderLayer(cfg.d_model, cfg.d_ff, cfg.n_heads, cfg.dropout) for _ in range(cfg.n_enc_layers)]
+            [
+                RATEncoderLayer(cfg.d_model, cfg.d_ff, cfg.n_heads, cfg.dropout, num_rels=cfg.num_rat_relations)
+                for _ in range(cfg.n_enc_layers)
+            ]
         )
         self.final_ln = nn.LayerNorm(cfg.d_model)
 
@@ -172,7 +183,10 @@ class PretrainedRATEncoder(nn.Module):
                 p.requires_grad = False
         self.proj = nn.Linear(enc_hidden, cfg.d_model) if enc_hidden != cfg.d_model else nn.Identity()
         self.rat_layers = nn.ModuleList(
-            [RATEncoderLayer(cfg.d_model, cfg.d_ff, cfg.n_heads, cfg.dropout) for _ in range(cfg.n_rat_adapter_layers)]
+            [
+                RATEncoderLayer(cfg.d_model, cfg.d_ff, cfg.n_heads, cfg.dropout, num_rels=cfg.num_rat_relations)
+                for _ in range(cfg.n_rat_adapter_layers)
+            ]
         )
         self.final_ln = nn.LayerNorm(cfg.d_model)
 

@@ -4,16 +4,20 @@
  * read-only SQLite queries client-side via `sql.js`.
  */
 
+import { tokenizeQuestion } from './engine/encoding.js';
+import { buildDbValueIndexFromSqlJs, matchQuestionToDb } from './engine/value_grounding.js';
+
 const el = (id) => document.getElementById(id);
 
 const state = {
   models: [],
   dbs: [],
-  selectedModelId: 's4_13m',
+  selectedModelId: 'p3a_h6',
   loadedModels: new Set(),
   selectedDbId: 'concert_singer',
   sqlJs: null,
   dbInstances: new Map(), // dbId -> SQL.Database
+  dbValueIndexes: new Map(), // dbId -> DBValueIndex
   busy: false,
   lastSql: '',
   lastParams: [],
@@ -349,10 +353,24 @@ async function executeUserQuery(questionText) {
   );
 
   try {
-    const [inferRes, db] = await Promise.all([
-      callWorker({ type: 'infer', modelInfo, schema: dbInfo.schema, question, abstainThreshold }),
-      ensureDbLoaded(dbInfo),
-    ]);
+    const db = await ensureDbLoaded(dbInfo);
+    let valueGrounding = null;
+    if (modelInfo.value_grounded) {
+      let dbValIdx = state.dbValueIndexes.get(dbInfo.id);
+      if (!dbValIdx) {
+        dbValIdx = buildDbValueIndexFromSqlJs(dbInfo.id, db, dbInfo.schema);
+        state.dbValueIndexes.set(dbInfo.id, dbValIdx);
+      }
+      valueGrounding = matchQuestionToDb(tokenizeQuestion(question), dbInfo.schema, dbValIdx);
+    }
+    const inferRes = await callWorker({
+      type: 'infer',
+      modelInfo,
+      schema: dbInfo.schema,
+      question,
+      abstainThreshold,
+      valueGrounding,
+    });
 
     const r = inferRes.result;
     state.loadedModels.add(r.modelId);

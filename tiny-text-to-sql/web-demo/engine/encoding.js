@@ -115,9 +115,9 @@ function identStems(name) {
 }
 
 /**
- * Matches Python `encode_example(question_tokens, schema, tokenizer, max_seq_len=384)`.
+ * Matches Python `encode_example(question_tokens, schema, tokenizer, max_seq_len=384, value_grounding=None)`.
  */
-export function encodeExample(questionTokens, schema, tokenizer, maxSeqLen = 384) {
+export function encodeExample(questionTokens, schema, tokenizer, maxSeqLen = 384, valueGrounding = null) {
   const inputIds = [tokenizer.clsTokenId];
   const qAnchorPos = [];
   const tAnchorPos = [];
@@ -160,7 +160,19 @@ export function encodeExample(questionTokens, schema, tokenizer, maxSeqLen = 384
         cAnchorPos.push(inputIds.length - 1);
       } else {
         cAnchorPos.push(cPos);
-        const colText = `${col.col_type.toLowerCase()} ${col.name.replace(/_/g, ' ')}`;
+        let colText = `${col.col_type.toLowerCase()} ${col.name.replace(/_/g, ' ')}`;
+        if (valueGrounding) {
+          let hints = valueGrounding.colMatchedValues?.[col.index];
+          if (!hints || !hints.length) hints = valueGrounding.colEnumHints?.[col.index];
+          if (hints && hints.length) {
+            const remainingCols = Math.max(1, schema.columns.length - col.index);
+            const budgetLeft = maxSeqLen - 4 - inputIds.length;
+            if (budgetLeft > remainingCols * 4 + 8) {
+              const cleanHints = hints.slice(0, 3).map((h) => String(h).slice(0, 24));
+              colText = `${colText} : ${cleanHints.join(' , ')}`;
+            }
+          }
+        }
         let cSub = tokenizer.encodeWord(colText);
         if (!cSub.length) cSub = [tokenizer.sepTokenId];
         const keep = Math.max(1, Math.min(cSub.length, maxSeqLen - inputIds.length - 1));
@@ -248,6 +260,23 @@ export function encodeExample(questionTokens, schema, tokenizer, maxSeqLen = 384
         if (partial && rel[qp][cp] === 0) {
           rel[qp][cp] = 11;
           rel[cp][qp] = 12;
+        }
+      }
+    }
+  }
+
+  // 4. Optional DB cell-value match edges (RAT-SQL v3 / Phase 5 H8: rel 16 = q->col VAL, 17 = col->q VAL)
+  if (valueGrounding && valueGrounding.qToColMatches && valueGrounding.qToColMatches.length) {
+    for (const [qi, ci] of valueGrounding.qToColMatches) {
+      if (qi >= 0 && qi < qAnchorPos.length && ci >= 0 && ci < cAnchorPos.length) {
+        const qp = qAnchorPos[qi];
+        const cp = cAnchorPos[ci];
+        rel[qp][cp] = 16;
+        rel[cp][qp] = 17;
+        const tp = tAnchorPos[schema.columns[ci].table_index];
+        if (rel[qp][tp] === 0) {
+          rel[qp][tp] = 16;
+          rel[tp][qp] = 17;
         }
       }
     }

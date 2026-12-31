@@ -26,6 +26,14 @@
     }
   },
   "license_note": "Spider (Yu et al., EMNLP 2018) and Spider-Syn (Gan et al., ACL 2021) are distributed under CC BY-SA 4.0.",
+  "sqlite_all_databases": {
+    "archive_sha256": "00636695dabed6b5f4b8328a16b13e069a2f16591d5efcce57660669c85b121b",
+    "dev_dbs_covered": 20,
+    "extracted_total_bytes": 473346048,
+    "extracted_total_dbs_count": 166,
+    "source_repo": "HAL-9001/spider-databases",
+    "train_dbs_covered": 131
+  },
   "sqlite_dev_databases": {
     "archive_sha256": "00636695dabed6b5f4b8328a16b13e069a2f16591d5efcce57660669c85b121b",
     "archive_url": "https://huggingface.co/datasets/HAL-9001/spider-databases/resolve/4a01bbac6520cd35b216db9e1724e5e1ada60aa4/spider_data.zip",

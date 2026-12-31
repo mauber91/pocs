@@ -4,9 +4,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import re
-from typing import Dict, List, Protocol, Sequence, Tuple
+from typing import Dict, List, Optional, Protocol, Sequence, Tuple, TYPE_CHECKING
 
 from ..schema import Schema
+
+if TYPE_CHECKING:
+    from ..value_grounding import ValueGroundingResult
 
 
 # Closed fixed Pointer-IR vocabulary (54 tokens <= 64 spec budget)
@@ -68,7 +71,7 @@ FIXED_IR_VOCAB: Tuple[str, ...] = (
 )
 FIXED_IR_TO_ID: Dict[str, int] = {tok: i for i, tok in enumerate(FIXED_IR_VOCAB)}
 
-NUM_RAT_RELATIONS = 16
+NUM_RAT_RELATIONS = 18  # 0..15 core schema/lexical relations; 16=q->col VAL_MATCH, 17=col->q VAL_MATCH
 
 
 class SubwordTokenizer(Protocol):
@@ -184,10 +187,12 @@ def encode_example(
     schema: Schema,
     tokenizer: SubwordTokenizer,
     max_seq_len: int = 384,
+    value_grounding: Optional["ValueGroundingResult"] = None,
 ) -> EncodedInput:
     """
     Serialize `[CLS] q_0 ... q_{L-1} [SEP] t_0 : type col_0 , ... [SEP]` and construct
-    exact anchor positions and RAT-SQL schema-graph + lexical-match relation matrix.
+    exact anchor positions and RAT-SQL schema-graph + lexical-match + optional DB value-match
+    relation matrix. When `value_grounding is None`, output is bit-for-bit identical to v1.
     """
     input_ids: List[int] = [tokenizer.cls_token_id]
     q_anchor_pos: List[int] = []
@@ -229,6 +234,17 @@ def encode_example(
             else:
                 c_anchor_pos.append(c_pos)
                 col_text = f"{col.col_type.value.lower()} {col.name.replace('_', ' ')}"
+                if value_grounding is not None:
+                    hints = value_grounding.col_matched_values.get(col.index)
+                    if not hints:
+                        hints = value_grounding.col_enum_hints.get(col.index)
+                    if hints:
+                        # Keep cell-value hints concise so wide schemas never truncate columns
+                        remaining_cols = max(1, schema.num_columns - col.index)
+                        budget_left = (max_seq_len - 4) - len(input_ids)
+                        if budget_left > remaining_cols * 4 + 8:
+                            clean_hints = [h[:24] for h in hints[:3]]
+                            col_text = f"{col_text} : {' , '.join(clean_hints)}"
                 c_sub = tokenizer.encode_word(col_text) or [tokenizer.sep_token_id]
                 input_ids.extend(c_sub[: max(1, min(len(c_sub), max_seq_len - len(input_ids) - 1))])
             col_to_tbl_idx.append(t_idx)
@@ -297,6 +313,19 @@ def encode_example(
                 if rel[qp][cp] == 0:
                     rel[qp][cp] = 11
                     rel[cp][qp] = 12
+
+    # 4. Optional DB cell-value match edges (RAT-SQL v3 / Phase 5 H8: rel 16 = q->col VAL, 17 = col->q VAL)
+    if value_grounding is not None and value_grounding.q_to_col_matches:
+        for qi, ci in value_grounding.q_to_col_matches:
+            if 0 <= qi < len(q_anchor_pos) and 0 <= ci < len(c_anchor_pos):
+                qp = q_anchor_pos[qi]
+                cp = c_anchor_pos[ci]
+                rel[qp][cp] = 16
+                rel[cp][qp] = 17
+                tp = t_anchor_pos[schema.indexed_columns[ci].table_index]
+                if rel[qp][tp] == 0:
+                    rel[qp][tp] = 16
+                    rel[tp][qp] = 17
 
     return EncodedInput(
         input_ids=input_ids,

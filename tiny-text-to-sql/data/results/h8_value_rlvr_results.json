@@ -1,0 +1,600 @@
+{
+  "models": {
+    "P3a_H8_GRPO_19M": {
+      "best_round": 1,
+      "checkpoint": "C:\\Users\\mauri\\dev\\pocs\\tiny-text-to-sql\\checkpoints\\h8\\P3a_H8_GRPO_19M.pt",
+      "cross_schema_abstain_tau085": {
+        "probes": {
+          "delete_on_concert_singer": {
+            "abstain_reason": "ABSTAIN_OOS",
+            "abstained": true,
+            "db_id": "concert_singer",
+            "p_abstain": 0.9996,
+            "params": [],
+            "question": "Delete all singers older than 50.",
+            "sql": null
+          },
+          "pets_12kg_on_pets_1": {
+            "abstain_reason": null,
+            "abstained": false,
+            "db_id": "pets_1",
+            "p_abstain": 0.0002,
+            "params": [
+              12.0
+            ],
+            "question": "pets that are over 12kg",
+            "sql": "SELECT \"Pets\".\"PetType\"\nFROM \"Pets\"\nWHERE \"Pets\".\"weight\" > ?;"
+          },
+          "pets_5kg_on_pets_1": {
+            "abstain_reason": null,
+            "abstained": false,
+            "db_id": "pets_1",
+            "p_abstain": 0.0002,
+            "params": [
+              5.0
+            ],
+            "question": "pets that are over 5kg",
+            "sql": "SELECT \"Pets\".\"PetType\"\nFROM \"Pets\"\nWHERE \"Pets\".\"weight\" > ?;"
+          },
+          "pets_on_concert_singer": {
+            "abstain_reason": "ABSTAIN_AMBIG",
+            "abstained": true,
+            "db_id": "concert_singer",
+            "p_abstain": 0.9998,
+            "params": [],
+            "question": "pets that are over 5kg",
+            "sql": null
+          },
+          "singers_france_concert_singer": {
+            "abstain_reason": null,
+            "abstained": false,
+            "db_id": "concert_singer",
+            "p_abstain": 0.0002,
+            "params": [
+              "France"
+            ],
+            "question": "Find the average age of singers from France.",
+            "sql": "SELECT AVG(\"singer\".\"Age\") AS \"agg_0\"\nFROM \"singer\"\nWHERE \"singer\".\"Country\" = ? COLLATE NOCASE;"
+          }
+        },
+        "spider_dev_100": {
+          "mean_p_abstain": 0.9519,
+          "refused_ambig_pct": 93.0,
+          "refused_any_pct": 94.0,
+          "total": 100
+        },
+        "unseen_synth_100": {
+          "mean_p_abstain": 0.9938,
+          "refused_ambig_pct": 99.0,
+          "refused_any_pct": 99.0,
+          "total": 100
+        }
+      },
+      "grpo_logs": [
+        {
+          "anchor_loss": 0.1988,
+          "epoch": 1,
+          "kl_k3": 0.0762,
+          "pg_loss": -0.0537,
+          "rollout_stats": {
+            "contrastive_groups": 4425,
+            "queries_rolled_out": 4710,
+            "rollout_seconds": 862.2,
+            "train_oracle_ex_pct": 99.11,
+            "train_top1_ex_pct": 95.12
+          },
+          "round": 1,
+          "val_cross_synth_refused_pct": 98.0,
+          "val_unseen_schema_overall_pct": 76.0
+        },
+        {
+          "anchor_loss": 0.1979,
+          "epoch": 2,
+          "kl_k3": 0.0949,
+          "pg_loss": -0.0732,
+          "rollout_stats": {
+            "contrastive_groups": 4425,
+            "queries_rolled_out": 4710,
+            "rollout_seconds": 862.2,
+            "train_oracle_ex_pct": 99.11,
+            "train_top1_ex_pct": 95.12
+          },
+          "round": 1,
+          "val_cross_synth_refused_pct": 99.0,
+          "val_unseen_schema_overall_pct": 76.33
+        },
+        {
+          "anchor_loss": 0.2021,
+          "epoch": 1,
+          "kl_k3": 0.1283,
+          "pg_loss": -0.0442,
+          "rollout_stats": {
+            "contrastive_groups": 2476,
+            "queries_rolled_out": 4715,
+            "rollout_seconds": 882.4,
+            "train_oracle_ex_pct": 99.05,
+            "train_top1_ex_pct": 97.12
+          },
+          "round": 2,
+          "val_cross_synth_refused_pct": 100.0,
+          "val_unseen_schema_overall_pct": 74.67
+        },
+        {
+          "anchor_loss": 0.2007,
+          "epoch": 2,
+          "kl_k3": 0.1424,
+          "pg_loss": -0.0654,
+          "rollout_stats": {
+            "contrastive_groups": 2476,
+            "queries_rolled_out": 4715,
+            "rollout_seconds": 882.4,
+            "train_oracle_ex_pct": 99.05,
+            "train_top1_ex_pct": 97.12
+          },
+          "round": 2,
+          "val_cross_synth_refused_pct": 100.0,
+          "val_unseen_schema_overall_pct": 75.0
+        }
+      ],
+      "params": {
+        "decoder_body": 3160832,
+        "embeddings": 4022272,
+        "encoder_body": 11057296,
+        "heads": 619574,
+        "total": 18859974,
+        "trainable": 18859974
+      },
+      "spider_v1_1_exec": {
+        "spider_dev": {
+          "beam4_em_pct": 65.01,
+          "beam4_exec_ir_pct": 73.76,
+          "beam4_exec_raw_pct": 73.41,
+          "eg_beam4_exec_ir_pct": 73.41,
+          "eg_beam4_exec_raw_pct": 73.58,
+          "eg_beam4_snapped_count": 5,
+          "greedy_em_pct": 63.81,
+          "greedy_exec_ir_pct": 72.04,
+          "greedy_exec_raw_pct": 71.87,
+          "oracle_beam4_exec_raw_pct": 83.36,
+          "paired_150": {
+            "beam4_exec_raw_pct": 69.33,
+            "eg_beam4_exec_raw_pct": 68.67,
+            "greedy_exec_raw_pct": 66.0,
+            "total": 150
+          },
+          "total": 583
+        },
+        "spider_syn": {
+          "beam4_em_pct": 50.18,
+          "beam4_exec_ir_pct": 59.3,
+          "beam4_exec_raw_pct": 58.95,
+          "eg_beam4_exec_ir_pct": 61.23,
+          "eg_beam4_exec_raw_pct": 61.4,
+          "eg_beam4_snapped_count": 7,
+          "greedy_em_pct": 48.42,
+          "greedy_exec_ir_pct": 56.67,
+          "greedy_exec_raw_pct": 56.49,
+          "oracle_beam4_exec_raw_pct": 71.05,
+          "paired_150": {
+            "beam4_exec_raw_pct": 54.0,
+            "eg_beam4_exec_raw_pct": 54.67,
+            "greedy_exec_raw_pct": 51.33,
+            "total": 150
+          },
+          "total": 570
+        }
+      },
+      "synthetic_v2_validation": {
+        "val_iid": {
+          "abstain_acc_pct": 100.0,
+          "abstain_correct": 40,
+          "abstain_total": 40,
+          "exec_acc_pct": 100.0,
+          "exec_correct": 154,
+          "exec_total": 154,
+          "false_abstain": 0,
+          "false_confident": 0,
+          "overall_acc_pct": 100.0,
+          "total": 194
+        },
+        "val_unseen_paraphrase": {
+          "abstain_acc_pct": 95.0,
+          "abstain_correct": 57,
+          "abstain_total": 60,
+          "exec_acc_pct": 56.65,
+          "exec_correct": 132,
+          "exec_total": 233,
+          "false_abstain": 63,
+          "false_confident": 3,
+          "overall_acc_pct": 64.51,
+          "total": 293
+        },
+        "val_unseen_schema": {
+          "abstain_acc_pct": 100.0,
+          "abstain_correct": 54,
+          "abstain_total": 54,
+          "exec_acc_pct": 71.14,
+          "exec_correct": 175,
+          "exec_total": 246,
+          "false_abstain": 55,
+          "false_confident": 0,
+          "overall_acc_pct": 76.33,
+          "total": 300
+        },
+        "val_unseen_skeleton": {
+          "abstain_acc_pct": null,
+          "abstain_correct": 0,
+          "abstain_total": 0,
+          "exec_acc_pct": 95.56,
+          "exec_correct": 86,
+          "exec_total": 90,
+          "false_abstain": 0,
+          "false_confident": 0,
+          "overall_acc_pct": 95.56,
+          "total": 90
+        }
+      },
+      "train_seconds": 2702.7
+    },
+    "P3a_H8_SFT_19M": {
+      "best_epoch": 3,
+      "best_sel_loss": 0.2148,
+      "checkpoint": "C:\\Users\\mauri\\dev\\pocs\\tiny-text-to-sql\\checkpoints\\h8\\P3a_H8_SFT_19M.pt",
+      "cross_schema_abstain_tau085": {
+        "probes": {
+          "delete_on_concert_singer": {
+            "abstain_reason": "ABSTAIN_OOS",
+            "abstained": true,
+            "db_id": "concert_singer",
+            "p_abstain": 0.9995,
+            "params": [],
+            "question": "Delete all singers older than 50.",
+            "sql": null
+          },
+          "pets_12kg_on_pets_1": {
+            "abstain_reason": null,
+            "abstained": false,
+            "db_id": "pets_1",
+            "p_abstain": 0.0005,
+            "params": [
+              12.0
+            ],
+            "question": "pets that are over 12kg",
+            "sql": "SELECT COUNT(*) AS \"agg_0\"\nFROM \"Pets\"\nWHERE \"Pets\".\"weight\" > ?;"
+          },
+          "pets_5kg_on_pets_1": {
+            "abstain_reason": null,
+            "abstained": false,
+            "db_id": "pets_1",
+            "p_abstain": 0.0005,
+            "params": [
+              5.0
+            ],
+            "question": "pets that are over 5kg",
+            "sql": "SELECT \"Pets\".\"PetType\"\nFROM \"Pets\"\nWHERE \"Pets\".\"weight\" > ?;"
+          },
+          "pets_on_concert_singer": {
+            "abstain_reason": "ABSTAIN_AMBIG",
+            "abstained": true,
+            "db_id": "concert_singer",
+            "p_abstain": 0.9985,
+            "params": [],
+            "question": "pets that are over 5kg",
+            "sql": null
+          },
+          "singers_france_concert_singer": {
+            "abstain_reason": null,
+            "abstained": false,
+            "db_id": "concert_singer",
+            "p_abstain": 0.0006,
+            "params": [
+              "France"
+            ],
+            "question": "Find the average age of singers from France.",
+            "sql": "SELECT AVG(\"singer\".\"Age\") AS \"agg_0\"\nFROM \"singer\"\nWHERE \"singer\".\"Country\" = ? COLLATE NOCASE;"
+          }
+        },
+        "spider_dev_100": {
+          "mean_p_abstain": 0.8698,
+          "refused_ambig_pct": 86.0,
+          "refused_any_pct": 87.0,
+          "total": 100
+        },
+        "unseen_synth_100": {
+          "mean_p_abstain": 0.9391,
+          "refused_ambig_pct": 92.0,
+          "refused_any_pct": 92.0,
+          "total": 100
+        }
+      },
+      "params": {
+        "decoder_body": 3160832,
+        "embeddings": 4022272,
+        "encoder_body": 11057296,
+        "heads": 619574,
+        "total": 18859974,
+        "trainable": 18859974
+      },
+      "spider_v1_1_exec": {
+        "spider_dev": {
+          "beam4_em_pct": 62.95,
+          "beam4_exec_ir_pct": 69.47,
+          "beam4_exec_raw_pct": 68.95,
+          "eg_beam4_exec_ir_pct": 70.33,
+          "eg_beam4_exec_raw_pct": 70.15,
+          "eg_beam4_snapped_count": 8,
+          "greedy_em_pct": 62.09,
+          "greedy_exec_ir_pct": 68.27,
+          "greedy_exec_raw_pct": 68.1,
+          "oracle_beam4_exec_raw_pct": 84.73,
+          "paired_150": {
+            "beam4_exec_raw_pct": 63.33,
+            "eg_beam4_exec_raw_pct": 64.0,
+            "greedy_exec_raw_pct": 63.33,
+            "total": 150
+          },
+          "total": 583
+        },
+        "spider_syn": {
+          "beam4_em_pct": 52.46,
+          "beam4_exec_ir_pct": 58.6,
+          "beam4_exec_raw_pct": 58.07,
+          "eg_beam4_exec_ir_pct": 60.18,
+          "eg_beam4_exec_raw_pct": 60.35,
+          "eg_beam4_snapped_count": 9,
+          "greedy_em_pct": 51.05,
+          "greedy_exec_ir_pct": 56.49,
+          "greedy_exec_raw_pct": 56.32,
+          "oracle_beam4_exec_raw_pct": 73.33,
+          "paired_150": {
+            "beam4_exec_raw_pct": 52.67,
+            "eg_beam4_exec_raw_pct": 54.0,
+            "greedy_exec_raw_pct": 51.33,
+            "total": 150
+          },
+          "total": 570
+        }
+      },
+      "synthetic_v2_validation": {
+        "val_iid": {
+          "abstain_acc_pct": 100.0,
+          "abstain_correct": 40,
+          "abstain_total": 40,
+          "exec_acc_pct": 100.0,
+          "exec_correct": 154,
+          "exec_total": 154,
+          "false_abstain": 0,
+          "false_confident": 0,
+          "overall_acc_pct": 100.0,
+          "total": 194
+        },
+        "val_unseen_paraphrase": {
+          "abstain_acc_pct": 86.67,
+          "abstain_correct": 52,
+          "abstain_total": 60,
+          "exec_acc_pct": 68.24,
+          "exec_correct": 159,
+          "exec_total": 233,
+          "false_abstain": 35,
+          "false_confident": 8,
+          "overall_acc_pct": 72.01,
+          "total": 293
+        },
+        "val_unseen_schema": {
+          "abstain_acc_pct": 94.44,
+          "abstain_correct": 51,
+          "abstain_total": 54,
+          "exec_acc_pct": 71.14,
+          "exec_correct": 175,
+          "exec_total": 246,
+          "false_abstain": 43,
+          "false_confident": 3,
+          "overall_acc_pct": 75.33,
+          "total": 300
+        },
+        "val_unseen_skeleton": {
+          "abstain_acc_pct": null,
+          "abstain_correct": 0,
+          "abstain_total": 0,
+          "exec_acc_pct": 67.78,
+          "exec_correct": 61,
+          "exec_total": 90,
+          "false_abstain": 0,
+          "false_confident": 0,
+          "overall_acc_pct": 67.78,
+          "total": 90
+        }
+      },
+      "train_seconds": 540.0
+    },
+    "S4_H8_13M_KD": {
+      "best_epoch": 3,
+      "best_sel_loss": 0.1941,
+      "checkpoint": "C:\\Users\\mauri\\dev\\pocs\\tiny-text-to-sql\\checkpoints\\h8\\S4_H8_13M_KD.pt",
+      "cross_schema_abstain_tau085": {
+        "probes": {
+          "delete_on_concert_singer": {
+            "abstain_reason": "ABSTAIN_OOS",
+            "abstained": true,
+            "db_id": "concert_singer",
+            "p_abstain": 0.9997,
+            "params": [],
+            "question": "Delete all singers older than 50.",
+            "sql": null
+          },
+          "pets_12kg_on_pets_1": {
+            "abstain_reason": null,
+            "abstained": false,
+            "db_id": "pets_1",
+            "p_abstain": 0.0002,
+            "params": [
+              12.0
+            ],
+            "question": "pets that are over 12kg",
+            "sql": "SELECT \"Pets\".\"PetType\"\nFROM \"Pets\"\nWHERE \"Pets\".\"weight\" > ?;"
+          },
+          "pets_5kg_on_pets_1": {
+            "abstain_reason": null,
+            "abstained": false,
+            "db_id": "pets_1",
+            "p_abstain": 0.0002,
+            "params": [
+              5.0
+            ],
+            "question": "pets that are over 5kg",
+            "sql": "SELECT \"Pets\".\"PetType\"\nFROM \"Pets\"\nWHERE \"Pets\".\"weight\" > ?;"
+          },
+          "pets_on_concert_singer": {
+            "abstain_reason": "ABSTAIN_AMBIG",
+            "abstained": true,
+            "db_id": "concert_singer",
+            "p_abstain": 0.9998,
+            "params": [],
+            "question": "pets that are over 5kg",
+            "sql": null
+          },
+          "singers_france_concert_singer": {
+            "abstain_reason": null,
+            "abstained": false,
+            "db_id": "concert_singer",
+            "p_abstain": 0.0001,
+            "params": [
+              "France"
+            ],
+            "question": "Find the average age of singers from France.",
+            "sql": "SELECT AVG(\"singer\".\"Age\") AS \"agg_0\"\nFROM \"singer\"\nWHERE \"singer\".\"Country\" = ? COLLATE NOCASE;"
+          }
+        },
+        "spider_dev_100": {
+          "mean_p_abstain": 0.9337,
+          "refused_ambig_pct": 92.0,
+          "refused_any_pct": 92.0,
+          "total": 100
+        },
+        "unseen_synth_100": {
+          "mean_p_abstain": 0.9891,
+          "refused_ambig_pct": 99.0,
+          "refused_any_pct": 99.0,
+          "total": 100
+        }
+      },
+      "params": {
+        "decoder_body": 2107392,
+        "embeddings": 4022272,
+        "encoder_body": 6318736,
+        "heads": 619574,
+        "total": 13067974,
+        "trainable": 13067974
+      },
+      "spider_v1_1_exec": {
+        "spider_dev": {
+          "beam4_em_pct": 58.32,
+          "beam4_exec_ir_pct": 65.18,
+          "beam4_exec_raw_pct": 64.67,
+          "eg_beam4_exec_ir_pct": 67.41,
+          "eg_beam4_exec_raw_pct": 66.9,
+          "eg_beam4_snapped_count": 10,
+          "greedy_em_pct": 56.78,
+          "greedy_exec_ir_pct": 63.29,
+          "greedy_exec_raw_pct": 62.78,
+          "oracle_beam4_exec_raw_pct": 79.93,
+          "paired_150": {
+            "beam4_exec_raw_pct": 59.33,
+            "eg_beam4_exec_raw_pct": 62.67,
+            "greedy_exec_raw_pct": 57.33,
+            "total": 150
+          },
+          "total": 583
+        },
+        "spider_syn": {
+          "beam4_em_pct": 46.67,
+          "beam4_exec_ir_pct": 54.91,
+          "beam4_exec_raw_pct": 54.21,
+          "eg_beam4_exec_ir_pct": 56.32,
+          "eg_beam4_exec_raw_pct": 55.79,
+          "eg_beam4_snapped_count": 10,
+          "greedy_em_pct": 44.56,
+          "greedy_exec_ir_pct": 52.81,
+          "greedy_exec_raw_pct": 52.11,
+          "oracle_beam4_exec_raw_pct": 72.46,
+          "paired_150": {
+            "beam4_exec_raw_pct": 49.33,
+            "eg_beam4_exec_raw_pct": 51.33,
+            "greedy_exec_raw_pct": 48.0,
+            "total": 150
+          },
+          "total": 570
+        }
+      },
+      "synthetic_v2_validation": {
+        "val_iid": {
+          "abstain_acc_pct": 100.0,
+          "abstain_correct": 40,
+          "abstain_total": 40,
+          "exec_acc_pct": 99.35,
+          "exec_correct": 153,
+          "exec_total": 154,
+          "false_abstain": 0,
+          "false_confident": 0,
+          "overall_acc_pct": 99.48,
+          "total": 194
+        },
+        "val_unseen_paraphrase": {
+          "abstain_acc_pct": 100.0,
+          "abstain_correct": 60,
+          "abstain_total": 60,
+          "exec_acc_pct": 57.08,
+          "exec_correct": 133,
+          "exec_total": 233,
+          "false_abstain": 67,
+          "false_confident": 0,
+          "overall_acc_pct": 65.87,
+          "total": 293
+        },
+        "val_unseen_schema": {
+          "abstain_acc_pct": 100.0,
+          "abstain_correct": 54,
+          "abstain_total": 54,
+          "exec_acc_pct": 72.36,
+          "exec_correct": 178,
+          "exec_total": 246,
+          "false_abstain": 46,
+          "false_confident": 0,
+          "overall_acc_pct": 77.33,
+          "total": 300
+        },
+        "val_unseen_skeleton": {
+          "abstain_acc_pct": null,
+          "abstain_correct": 0,
+          "abstain_total": 0,
+          "exec_acc_pct": 90.0,
+          "exec_correct": 81,
+          "exec_total": 90,
+          "false_abstain": 0,
+          "false_confident": 0,
+          "overall_acc_pct": 90.0,
+          "total": 90
+        }
+      },
+      "train_seconds": 655.7
+    }
+  },
+  "seed": 42,
+  "value_grounding_stats": {
+    "precompute_seconds": 14.4,
+    "sel": {
+      "cell_match_pct": 8.5,
+      "total": 400,
+      "value_dropped": 0,
+      "with_cell_match": 34,
+      "with_db_index": 400
+    },
+    "train": {
+      "cell_match_pct": 26.88,
+      "total": 11914,
+      "value_dropped": 1622,
+      "with_cell_match": 3203,
+      "with_db_index": 11914
+    }
+  }
+}

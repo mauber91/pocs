@@ -54,6 +54,7 @@ from tiny_text_to_sql.models.encoding import (
 )
 from tiny_text_to_sql.models.pointer_ir_model import PointerIRModel, PointerIRModelConfig
 from tiny_text_to_sql.models.tokenization import HFWordPieceWrapper
+from tiny_text_to_sql.value_grounding import DBValueIndexCache
 
 
 class EncoderONNXWrapper(nn.Module):
@@ -294,6 +295,8 @@ def export_and_benchmark() -> None:
         default=ROOT / "data/results/p3a_onnx_export_report.json",
     )
     parser.add_argument("--model-label", type=str, default="P3a_PointerIR_19M_ELECTRA")
+    parser.add_argument("--value-grounded", action="store_true")
+    parser.add_argument("--spider-slice-dir", type=Path, default=ROOT / "data/spider_v1_slice")
     args = parser.parse_args()
 
     out_dir = args.out_dir
@@ -337,7 +340,7 @@ def export_and_benchmark() -> None:
     dec_int8 = out_dir / "p3a_decoder_int8.onnx"
 
     dummy_ids = torch.randint(1, 1000, (1, 48), dtype=torch.long)
-    dummy_rel = torch.randint(0, 16, (1, 48, 48), dtype=torch.long)
+    dummy_rel = torch.randint(0, cfg.num_rat_relations, (1, 48, 48), dtype=torch.long)
     dummy_mask = torch.ones((1, 48), dtype=torch.long)
     dummy_dec_in = torch.randn(1, 6, cfg.d_model, dtype=torch.float32)
     dummy_enc_mem = torch.randn(1, 48, cfg.d_model, dtype=torch.float32)
@@ -433,7 +436,8 @@ def export_and_benchmark() -> None:
     # End-to-end ONNX Runtime CPU benchmark (FP32 vs INT8) on val_iid, val_unseen_schema, spider_dev_tier1
     synth_dir = ROOT / "data/synthetic_v2"
     spider_raw_dir = ROOT / "data/raw/spider"
-    spider_slice_dir = ROOT / "data/spider_v1_slice"
+    spider_slice_dir = args.spider_slice_dir
+    vg_cache = DBValueIndexCache(spider_db_root=spider_raw_dir / "database") if args.value_grounded else None
     raw_schemas = json.loads((synth_dir / "schemas.json").read_text(encoding="utf-8"))
     raw_fixtures = json.loads((synth_dir / "fixtures.json").read_text(encoding="utf-8"))
     synth_schemas = {k: _schema_from_dict(v) for k, v in raw_schemas.items()}
@@ -460,7 +464,10 @@ def export_and_benchmark() -> None:
             for row in rows:
                 sc = all_schemas[row["db_id"]]
                 q_toks = row["question_tokens"]
-                enc = encode_example(q_toks, sc, tokenizer, max_seq_len=cfg.max_seq_len)
+                vg = None
+                if vg_cache is not None and row["db_id"] in fixtures_map:
+                    vg = vg_cache.get_for_fixture(row["db_id"], sc, fixtures_map[row["db_id"]][0]).match_question(q_toks, sc)
+                enc = encode_example(q_toks, sc, tokenizer, max_seq_len=cfg.max_seq_len, value_grounding=vg)
                 pred_toks, te, tt = runner.decode_constrained(enc, sc, len(q_toks))
                 t_enc_l.append(te)
                 t_tot_l.append(tt)
@@ -506,7 +513,12 @@ def export_and_benchmark() -> None:
             for row in rows:
                 sc = all_schemas[row["db_id"]]
                 q_toks = row["question_tokens"]
-                enc = encode_example(q_toks, sc, tokenizer, max_seq_len=cfg.max_seq_len)
+                vg = None
+                if vg_cache is not None:
+                    db_idx = vg_cache.get_for_sqlite(row["db_id"], sc)
+                    if db_idx is not None:
+                        vg = db_idx.match_question(q_toks, sc)
+                enc = encode_example(q_toks, sc, tokenizer, max_seq_len=cfg.max_seq_len, value_grounding=vg)
                 pred_toks, te, tt = runner.decode_constrained(enc, sc, len(q_toks), abstain_threshold=1.01)
                 t_enc_l.append(te)
                 t_tot_l.append(tt)
