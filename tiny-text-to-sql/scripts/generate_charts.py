@@ -964,6 +964,179 @@ def chart_07_h7_breakthrough(
     return out
 
 
+def chart_08_sealed_test_capstone(sealed: Dict[str, Any]) -> Path:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(18.4, 6.9), dpi=300, gridspec_kw={"width_ratios": [1.45, 1.0]})
+
+    ms = sealed["models"]
+
+    # --- Left Panel: Full 0M -> 26.4B Ladder on Unsealed test_sealed.jsonl (Overall + Exec w/ 95% Bootstrap CIs) ---
+    ladder = [
+        ("P0\n0M\n0.3 ms", "P0_Heuristic_0M"),
+        ("P1 Direct\n28M Scr.\n101 ms", "P1_DirectSQL_28M_Scratch"),
+        ("P2 Ptr-IR\n29M Scr.\n35 ms", "P2_PointerIR_29M_Scratch"),
+        ("S1 KD\n5.2M\n26 ms", "S1_Scratch_5M_KD"),
+        ("S2 INT8\n10.6 MB\n6.4 ms", "S2_9M_ONNX_INT8_CPU_10.6MB"),
+        ("S4_H7\n15.0 MB\n8.1 ms", "S4_H7_13M_ONNX_INT8_CPU_15.0MB"),
+        ("P3a_H6\n21.4 MB\n12.4 ms", "P3a_H6_19M_ONNX_INT8_CPU_21.4MB"),
+        ("P3a_H7\n21.4 MB\n12.7 ms", "P3a_H7_19M_ONNX_INT8_CPU_21.4MB"),
+        ("P3b\n35M FP32\n31 ms", "P3b_PointerIR_35M_MiniLM"),
+        ("Inkling\n26.4B\n10.8 s", "Inkling_2_Mini_26.4B"),
+    ]
+    x = np.arange(len(ladder))
+    w = 0.37
+
+    ov_vals, ov_lo, ov_hi = [], [], []
+    ex_vals, ex_lo, ex_hi = [], [], []
+    for _, key in ladder:
+        m = ms[key]
+        ov = m["overall_acc_pct"]
+        ex = m["exec_acc_pct"]
+        ov_vals.append(ov)
+        ov_lo.append(max(0.0, ov - m["overall_ci95"][0]))
+        ov_hi.append(max(0.0, m["overall_ci95"][1] - ov))
+        ex_vals.append(ex)
+        ex_lo.append(max(0.0, ex - m["exec_ci95"][0]))
+        ex_hi.append(max(0.0, m["exec_ci95"][1] - ex))
+
+    ov_colors = [
+        "#94A3B8", "#EF4444", "#CBD5E1", "#60A5FA", "#3B82F6",
+        "#2563EB", "#6EE7B7", "#059669", "#8B5CF6", "#0F172A",
+    ]
+    ex_colors = [
+        "#CBD5E1", "#FCA5A5", "#E2E8F0", "#93C5FD", "#93C5FD",
+        "#60A5FA", "#A7F3D0", "#34D399", "#C4B5FD", "#475569",
+    ]
+
+    b1 = ax1.bar(
+        x - w / 2, ov_vals, width=w, color=ov_colors, edgecolor="#0F172A", linewidth=0.7,
+        yerr=[ov_lo, ov_hi], capsize=2.8, error_kw={"elinewidth": 1.0, "ecolor": "#334155"},
+        label="Overall Accuracy (n=306: 252 exec + 54 abstain)", zorder=3,
+    )
+    b2 = ax1.bar(
+        x + w / 2, ex_vals, width=w, color=ex_colors, edgecolor="#334155", linewidth=0.6, hatch="..",
+        yerr=[ex_lo, ex_hi], capsize=2.8, error_kw={"elinewidth": 1.0, "ecolor": "#475569"},
+        label="Executable-Only Accuracy (n=252, 3-fixture SQLite)", zorder=3,
+    )
+    b1[-1].set_hatch("//")
+
+    for i, (bar_o, bar_e, ov, ex, ohi, ehi) in enumerate(zip(b1, b2, ov_vals, ex_vals, ov_hi, ex_hi)):
+        yo = ov + ohi + 1.3
+        ye = ex + ehi + 1.3
+        xo = bar_o.get_x() + bar_o.get_width() / 2
+        xe = bar_e.get_x() + bar_e.get_width() / 2
+        if abs(yo - ye) < 2.2:
+            xo -= 0.04
+            xe += 0.05
+        ax1.text(
+            xo, yo, f"{ov:.1f}%",
+            ha="center", va="bottom", fontsize=6.9, fontweight="bold" if i in (4, 7, 9) else "normal", color="#0F172A",
+        )
+        ax1.text(
+            xe, ye, f"{ex:.1f}%",
+            ha="center", va="bottom", fontsize=6.7, color="#334155",
+        )
+
+    # Key scientific callouts (clean, non-overlapping)
+    ax1.annotate(
+        "Direct-SQL collapses\n(0.0% exec on unseen DBs!)",
+        xy=(1 + w / 2, 3.0),
+        xytext=(1.75, 25.5),
+        ha="center", fontsize=7.7, fontweight="bold", color="#B91C1C",
+        bbox=dict(boxstyle="round,pad=0.22", fc="#FEF2F2", ec="#EF4444", lw=1.0),
+        arrowprops=dict(arrowstyle="->", color="#B91C1C", lw=1.1),
+    )
+    ax1.annotate(
+        "5.2M KD beats\n29.2M Scratch (+13.1 pp)",
+        xy=(3 - w / 2, ov_vals[3] + ov_hi[3] + 4.5),
+        xytext=(2.3, 89.5),
+        ha="center", fontsize=7.6, fontweight="bold", color="#1D4ED8",
+        bbox=dict(boxstyle="round,pad=0.22", fc="#EFF6FF", ec="#3B82F6", lw=1.0),
+        arrowprops=dict(arrowstyle="->", color="#1D4ED8", lw=1.1),
+    )
+    ax1.annotate(
+        "21.4 MB P3a_H7 CPU (12.7 ms)\n= 98.8% of 26.4B LLM Exec!\n(66.7% vs 67.5%, ~787x smaller)",
+        xy=(7 - w / 2, ov_vals[7] + ov_hi[7] + 4.5),
+        xytext=(6.65, 96.5),
+        ha="center", fontsize=7.8, fontweight="bold", color="#065F46",
+        bbox=dict(boxstyle="round,pad=0.26", fc="#ECFDF5", ec="#10B981", lw=1.2),
+        arrowprops=dict(arrowstyle="->", color="#065F46", lw=1.2),
+    )
+
+    ax1.axhline(ms["Inkling_2_Mini_26.4B"]["overall_acc_pct"], color="#0F172A", linestyle=":", lw=1.1, alpha=0.55, zorder=2)
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([lbl for lbl, _ in ladder], fontsize=7.3, fontweight="bold")
+    ax1.set_ylabel("Sealed-Test Accuracy (%, with 95% Bootstrap CIs)")
+    ax1.set_ylim(0, 113)
+    ax1.set_title("One-Shot Sealed Test (test_sealed.jsonl, 3 Unseen Domains, n=306)\n(2,000-Resample 95% Bootstrap CIs; Overlapping CIs from 10.6 MB to 26.4B)", fontsize=11.0)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=8.0)
+    ax1.set_axisbelow(True)
+
+    # --- Right Panel: Sealed-Test Diagnostic Breakdown (Seen Skel vs Unseen H3 vs Conv vs Terse Synonym) ---
+    slices = [
+        ("Seen Skel.\n(n=210)", lambda m: m["by_skeleton_bucket"]["seen_skeletons"]["exec_acc_pct"]),
+        ("Unseen H3\n(n=42)", lambda m: m["by_skeleton_bucket"]["unseen_skeletons_h3"]["exec_acc_pct"]),
+        ("Convers.\n(Style B)", lambda m: m["by_style"]["style_B_conversational"]["exec_acc_pct"]),
+        ("Synonym\n(Style C)", lambda m: m["by_style"]["style_C_synonym"]["exec_acc_pct"]),
+        ("Abstain\n(n=54)", lambda m: m["abstain_acc_pct"]),
+    ]
+    comp = [
+        ("S2 INT8 (10.6 MB)", "S2_9M_ONNX_INT8_CPU_10.6MB", "#60A5FA"),
+        ("P3a_H6 INT8 (21.4 MB)", "P3a_H6_19M_ONNX_INT8_CPU_21.4MB", "#A7F3D0"),
+        ("S4_H7 INT8 (15.0 MB)", "S4_H7_13M_ONNX_INT8_CPU_15.0MB", "#2563EB"),
+        ("P3a_H7 INT8 (21.4 MB)", "P3a_H7_19M_ONNX_INT8_CPU_21.4MB", "#059669"),
+        ("Inkling-2-Mini (26.4B)", "Inkling_2_Mini_26.4B", "#0F172A"),
+    ]
+    sx = np.arange(len(slices))
+    sw = 0.165
+    all_vals = [[fn(ms[key]) for _, fn in slices] for _, key, _ in comp]
+    for idx, (lbl, key, col) in enumerate(comp):
+        vals = all_vals[idx]
+        bars = ax2.bar(
+            sx + (idx - 2) * sw, vals, width=sw, color=col,
+            edgecolor="#0F172A", linewidth=0.75 if idx >= 3 else 0.5,
+            hatch="//" if idx == 4 else None,
+            label=lbl, zorder=3,
+        )
+        if idx in (0, 3, 4):
+            for s_i, b in enumerate(bars):
+                h = b.get_height()
+                tx = b.get_x() + b.get_width() / 2
+                ty = h + 1.3
+                if idx == 3 and abs(all_vals[3][s_i] - all_vals[4][s_i]) < 4.5:
+                    tx -= 0.045
+                    ty += 1.6
+                elif idx == 4 and abs(all_vals[3][s_i] - all_vals[4][s_i]) < 4.5:
+                    tx += 0.055
+                ax2.text(
+                    tx, ty, f"{h:.0f}%" if h >= 85 else f"{h:.1f}%",
+                    ha="center", va="bottom", fontsize=6.7, fontweight="bold",
+                    color="#065F46" if idx == 3 else ("#1D4ED8" if idx == 0 else "#0F172A"),
+                )
+
+    ax2.annotate(
+        "H7 5.4x H3 jump\n(7.1% -> 38.1%)\nLLM still leads (61.9%)",
+        xy=(1 + 1 * sw, 44.0),
+        xytext=(1.15, 86.5),
+        ha="center", fontsize=7.6, fontweight="bold", color="#065F46",
+        bbox=dict(boxstyle="round,pad=0.22", fc="#ECFDF5", ec="#10B981", lw=1.0),
+        arrowprops=dict(arrowstyle="->", color="#065F46", lw=1.1),
+    )
+
+    ax2.set_xticks(sx)
+    ax2.set_xticklabels([s[0] for s in slices], fontsize=8.0, fontweight="bold")
+    ax2.set_ylabel("Sealed-Test Slice Accuracy (%)")
+    ax2.set_ylim(0, 115)
+    ax2.set_title("Where Tiny INT8 Ties/Beats 26.4B vs. Where Scale Wins\n(Tiny Beats LLM on Seen/Conv/Synonym; 26.4B Wins H3)", fontsize=11.0)
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=7.9)
+    ax2.set_axisbelow(True)
+
+    fig.tight_layout()
+    out = OUT_DIR / "09_sealed_test_capstone.png"
+    fig.savefig(out, bbox_inches="tight")
+    plt.close(fig)
+    return out
+
+
 def main() -> None:
     _setup_style()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -980,6 +1153,7 @@ def main() -> None:
     s2_onnx = _load("s2_9m_onnx_report.json")
     sp_exec = _load("spider_real_exec_results.json")
     h7 = _load("h7_upgrade_results.json")
+    sealed = _load("sealed_test_capstone_results.json")
 
     paths = [
         chart_01_synthetic_before_after(p0, pilot, h6, h6_onnx, inkling),
@@ -989,8 +1163,9 @@ def main() -> None:
         chart_05_downward_size_frontier(pilot, h6, h6_onnx, frontier, s4_onnx, s2_onnx, inkling),
         chart_06_spider_real_execution(sp_exec, s2_onnx, s4_onnx, h6_onnx),
         chart_07_h7_breakthrough(h6, frontier, h7, sp_exec, inkling),
+        chart_08_sealed_test_capstone(sealed),
     ]
-    print("Generated 7 publication-grade charts:")
+    print("Generated 8 publication-grade charts:")
     for p in paths:
         print(f"  - {p} ({p.stat().st_size / 1024:.1f} KB)")
 

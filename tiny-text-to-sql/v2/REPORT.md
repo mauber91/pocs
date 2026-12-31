@@ -1,0 +1,157 @@
+# Tiny Schema-Conditioned English-to-SQL: Final Research Report (v2 Capstone)
+
+**Status:** Final Capstone Report (One-Shot Sealed Test Completed) · **Date:** `2026-12-30`  
+**Repository:** `tiny-text-to-sql/` · **Full Auditable Lab Log:** [`journal/001`–`014`](../journal/README.md)  
+**Design Lineage:** [v1 Brief](../README.md) · [v1 Experiments](../EXPERIMENTS.md) · [v2 Proposal](README.md) · [Pointer-IR Spec](IR_SPEC.md) · [Architectures & Param Math](ARCHITECTURES.md)
+
+---
+
+## Abstract
+
+Can a specialized neural semantic parser weighing **10–22 MB on disk** — small enough to cache inside a web browser tab and execute locally in WebAssembly in **~10–25 ms** with zero backend — accurately translate natural English into executable SQLite queries over **strictly unseen relational schemas**?
+
+Across 14 sequential lab-journal milestones, we designed a deterministic **Pointer-IR + Foreign-Key Steiner-Tree Compiler** (v1.0 → v1.1), a relation-aware **ELECTRA + RAT-SQL + Grammar-Masked Pointer Decoder** architecture, and a **three-stage distillation & compositional upgrade pipeline** (`H6` teacher paraphrasing from `26.4B` `Inkling-2-Mini`, tokenizer-agnostic soft-logit KD down to `5.23M` parameters, and `H7` compositional `H3` primitives + balanced abstention). We evaluated the entire `0M → 26.4B` frontier on three strict testbeds: **(1) Official Spider & Spider-Syn Dev** executed against all 20 real `.sqlite` databases (`n=583` / `570`, plus paired `n=150`), **(2) a live zero-backend Chrome WebAssembly demo** (`onnxruntime-web` + `sql.js`), and **(3) a one-shot unsealed held-out test set** (`test_sealed.jsonl`, `n=306` across 3 unseen domains: `agriculture`, `conference`, `sports_league`, with 2,000-resample 95% bootstrap CIs).
+
+**Key empirical findings:**
+1. **Direct SQL collapses below 30M on unseen schemas (`0.0%` sealed-test exec for `28M` `P1`), whereas Pointer-IR unlocks the tiny regime:** even a **`5.23M`** from-scratch Pointer-IR model (`S1`) reaches **`50.4%`** sealed-test executable accuracy (`+11.9 pp` over `29.2M` `P2` trained from scratch).
+2. **A `21.39 MB` pure-CPU ONNX INT8 specialist (`P3a_H7`, `18.86M`, `12.7–14.6 ms` p50 CPU) reaches `98.8%` of a `26.4B` LLM's sealed-test executable accuracy and `83.8%` of its official Spider SQLite execution accuracy — at `~787×` smaller size and `~734–848×` faster latency:**
+   - **Sealed Test (`n=306`, 3 unseen domains):** `P3a_H7` INT8 CPU achieves **`70.6%` overall `[65.4, 75.5]` / `66.7%` exec `[61.1, 72.6]`** in **`12.7 ms`** vs. `Inkling-2-Mini` (`26.4B`, `16.45 GiB`) at **`73.2%` overall `[68.3, 78.1]` / `67.5%` exec `[61.5, 73.4]`** in **`10,764 ms`**.
+   - **Official Spider Dev (20 real `.sqlite` DBs):** `P3a_H7` INT8 CPU achieves **`65.35%` full EX** (`65.87%` Beam-4) and **`65.33%` paired-150 EX** vs. `Inkling-2-Mini`'s **`78.00%` paired-150 EX** (`10,716 ms`), while `S4_H7` (**`14.95 MB`**, **`9.4–10.0 ms`** CPU) achieves **`57.46%` full EX** (`58.66%` Beam-4).
+3. **Where tiny specialists tie/beat `26.4B` vs. where scale still wins:** On `test_sealed.jsonl`, `21.39 MB` `P3a_H7` **beats `26.4B` `Inkling-2-Mini`** on seen-skeleton unseen-domain queries (`72.4%` vs `68.6%`), conversational phrasing (`85.7%` vs `73.8%`), and terse synonyms (`33.3%` vs `32.1%`), and `10.56 MB` `S2` (`6.4 ms`) reaches `71.6%` overall / `68.2%` exec. Conversely, **`26.4B` scale still clearly wins on out-of-distribution compositional SQL skeletons (`H3`: `61.9%` vs `38.1%` for `P3a_H7`)** and **zero-shot cross-domain synonym robustness on Spider-Syn (`75.3%` vs `45.3%–55.1%`)**.
+4. **In-browser proof:** Both `S4_H7` (`14.95 MB`) and `P3a_H7` (`21.39 MB`) execute 100% locally in Chrome (`WASM SIMD`, 4 threads) with **100% bit-for-bit Python-to-JS parity (`30/30` queries, `287` grammar-mask steps)** in **`16.9–23.4 ms`** end-to-end (including `sql.js` execution) and **`99.93–99.95%` abstention** on write-OOS and cross-schema queries.
+
+---
+
+## 1. Research Questions & Hypothesis Verdict Matrix
+
+Every hypothesis formulated in [v1 (`README.md`)](../README.md), [v2 (`v2/README.md`)](README.md), and Phase 4 (`H7`) was tested with falsifiable gates and negative results preserved verbatim:
+
+| ID | Hypothesis | Outcome | Key Quantitative Evidence |
+| --- | --- | --- | --- |
+| **H1 / H1-v2** | Compact Pointer-IR + deterministic FK Steiner-tree compiler + EBNF grammar mask dominates direct SQL below `30M` on unseen schemas. | **Strongly Confirmed** | On `test_sealed.jsonl`: `28M` Direct-SQL (`P1`) scores **`0.0%`** exec (`8.8%` overall); `29M` Pointer-IR (`P2`) scores **`38.5%`** exec (`42.5%` overall); `5.23M` Pointer-IR (`S1`) scores **`50.4%`** exec (`55.6%` overall). Compiler v1.1 achieves **`97.60%`** Spider / **`98.60%`** Spider-Syn Tier-1 SQLite oracle fidelity. |
+| **H2** | Schema-relation biases (`RAT-SQL`) + compact Pointer-IR avoid catastrophic failure on unseen schemas, while `INT4` quantization hits a cliff on tiny models whereas dynamic `INT8` is lossless. | **Confirmed (Nuanced)** | Naive FP32→INT4 suffered severe accuracy cliffs (`-10` to `-30+ pp`), whereas **pre-split Q/K/V ONNX dynamic `INT8`** shrunk `P3a` (`74.77 → 21.39 MB`) and `S4` (`51.75 → 14.95 MB`) with **~0 pp loss** (on `test_sealed`, `P3a_H7` INT8 CPU `70.6%` slightly edged PyTorch FP32 `69.9%`). Meanwhile, `Step 1A` (`AuxLink + 45% RATDrop`) was a **negative result** (`-1.0` to `-1.6 pp` on Spider), proving pretraining + data beat extra encoder regularization at `19M`. |
+| **H3** | Held-out compositional SQL skeletons generalize cleanly without explicit compositional coverage. | **Falsified (Pre-H7) → Partially Rescued (`H7`)** | Pre-H7 models stalled at **`7.1%–16.7%`** on unseen skeletons (`val_unseen_skeleton` & `test_sealed` H3), even after `5,197` `Inkling` paraphrases (`H6`). Adding **`770` distinct compositional training primitives (`C01–C07`)** jumped `P3a_H7` **`16.7% → 58.89%`** on `val_unseen_skeleton` (`+42.2 pp`) and **`7.1% → 38.1%`** (`5.4×`) on `test_sealed` unseen-domain H3 — still trailing `26.4B` `Inkling` (`61.9%`). |
+| **H5** | Below `30M`, pretrained lexical encoders (`ELECTRA-small` / `MiniLM`) dramatically outperform matched from-scratch models on natural human phrasing & synonyms. | **Strongly Confirmed** | `18.86M` `P3a` (pretrained ELECTRA) beat `29.2M` `P2` (from scratch) by **`+23.8 pp`** on Spider EX (`58.8%` vs `34.3%`), **`+25.9 pp`** on Spider-Syn EX (`45.1%` vs `19.1%`), and **`+22.9 pp`** on `test_sealed` overall (`65.4%` vs `42.5%`). Pruning ELECTRA from 12L → 2L (`S2`, `9.12M`) still retained `+37.7 pp` paraphrase advantage over `5.23M` from-scratch `S1`. |
+| **H6** | Teacher paraphrase distillation (`Inkling-2-Mini` `26.4B` → `5,197` verified rewrites) shifts the tiny frontier more than parameter scaling alone. | **Strongly Confirmed** | Within fixed `18.86M` (`21.39 MB`), `H6` boosted `val_unseen_paraphrase` **`46.35% → 64.81%`** (`+18.5 pp`), Spider-Syn IR-EM **`42.11% → 47.02%`**, and sealed-test `style_C_synonym` **`23.8% → 42.9%`**, letting `13.07M` `S4` (`14.95 MB`) match/beat `34.76M` `P3b` (`MiniLM`). |
+| **H7** | Co-optimizing Compiler v1.1 (`VIA @T*` + `TEXT COLLATE NOCASE`), `770` compositional `H3` primitives, and `750` balanced abstention negatives breaks all three Phase 3 ceilings simultaneously. | **Confirmed (w/ Documented Calibration Trade-Off)** | Spider Tier-1 oracle ceiling rose **`92.11% → 97.60%`**; `P3a_H7` (`21.39 MB` CPU) rose **`57.29% → 65.35%`** full Spider EX (`65.33%` paired-150 = `83.8%` of `26.4B` LLM), **`16.7% → 58.89%`** `val_unseen_skeleton`, **`7.1% → 38.1%`** sealed H3, and **`99.93–99.95%`** refusal on OOS/cross-schema probes. Trade-off: `22–28` false abstentions on terse `style_C_synonym` sealed queries (matching `Inkling`'s own `19` false abstentions on the same terse slice). |
+
+---
+
+## 2. System Architecture & Engineering Stack
+
+### 2.1 Pointer-IR v1.1 & Deterministic Compiler
+Rather than emitting free-form SQL strings (which forces sub-`30M` models to spell arbitrary unseen identifiers and plan multi-hop `JOIN ON` clauses), models emit a compact grammar-constrained **Pointer-IR** sequence:
+- **Schema-indexed pointers:** `@T0..@T11` (tables), `@C0..@C99` (columns), and question token spans `LIT_SPAN start end` (plus typed literal fallbacks) for parameterized `?` SQLite bindings — eliminating identifier hallucination and SQL injection by construction.
+- **Deterministic FK Steiner-tree join synthesis (`compiler.py` & `web-demo/engine/compiler.js`):** Given referenced columns plus optional **`VIA @T*`** existential join constraints (added in Compiler v1.1, Entry #013), the compiler computes the minimum connecting foreign-key Steiner tree and emits canonical `INNER JOIN ... ON` clauses.
+- **Implicit `GROUP BY` & Case-Insensitive `TEXT` Predicates:** Aggregate projections derive `GROUP BY` deterministically; `TEXT` `EQ`/`NEQ` filters append `COLLATE NOCASE` (v1.1), closing Spider casing mismatches without extra decoder tokens.
+- **Incremental EBNF Grammar Mask (`grammar_mask.py` & `grammar_mask.js`):** Masks every illegal token logit at every decode step, guaranteeing **`100%` syntactically valid** IR output (verified bit-for-bit across `30/30` queries and `287` steps between Python and browser JS).
+- **Explicit Calibrated Abstention Head:** Predicts `p(abstain)` alongside `<ABSTAIN_OOS>` (writes, DDL, window functions, out-of-grammar constructs) and `<ABSTAIN_AMBIG>` (cross-schema mismatches or ungrounded columns), tunable at runtime via threshold `τ` (default `τ=0.85`).
+
+### 2.2 Neural Architecture & Size Ladder (`5.23M → 34.76M`)
+All tiny champions share the **Pretrained/Pruned Encoder + RAT-SQL Relation Bias + Pointer Decoder** blueprint:
+- **Encoder:** `google/electra-small-discriminator` (`256`-dim hidden, `128`-dim factorized WordPiece embeddings), either full `12L` (`P3a`, `18.86M` total) or layer-pruned to `6L` (`S4`, `13.07M`), `4L` (`S3`, `10.70M`), or `2L` (`S2`, `9.12M`), plus a from-scratch factorized `4L` student (`S1`, `5.23M`, `8k` vocab) and `MiniLM-L6` (`P3b`, `34.76M`).
+- **Schema Relation Layer:** `2L` (or `1L` in `S1`/`S2`) RAT-SQL self-attention layers injecting exact/partial token-to-column match features, table-column ownership, and PK/FK graph edges.
+- **Pointer Decoder:** `2L–3L` causal decoder with bilinear pointer heads over encoded schema nodes (`@T*`, `@C*`) and question tokens (`LIT_SPAN`).
+- **Lossless Pre-Split ONNX INT8 Packaging:** Splitting fused Q/K/V projections before `onnxruntime.quantization.quantize_dynamic` (`QUInt8` weights + `FP16` tiny pointer heads + `0.68 MB` WordPiece vocab) yields complete self-contained CPU/WASM bundles at **`10.56 MB` (`S2`)**, **`14.95 MB` (`S4_H7`)**, and **`21.39 MB` (`P3a_H7`)**.
+
+---
+
+## 3. Capstone Results: One-Shot Sealed Test (`test_sealed.jsonl`)
+
+On `2026-12-30`, `data/synthetic_v2/test_sealed.jsonl` (`306` rows: `252` executable + `54` abstain across **3 strictly unseen domains** — `agriculture`, `conference`, `sports_league` — spanning `pair_2`, `chain_3`, `chain_4`, and `star_4` FK topologies, three phrasing styles `A`/`B`/`C`, and `42` held-out compositional `H3` skeletons) was unsealed **once** with zero subsequent tuning. All 17 models (`0M → 26.4B`) were graded via 3-fixture SQLite execution equivalence with 2,000-resample 95% bootstrap CIs ([`sealed_test_capstone_results.json`](../data/results/sealed_test_capstone_results.json)):
+
+| Model | Params / Bundle | Overall (`n=306`) [95% CI] | Exec (`n=252`) [95% CI] | Abstain (`n=54`) | Seen Skel (`n=210`) | Unseen H3 (`n=42`) | Formal A (`n=84`) | Conv B (`n=84`) | Synonym C (`n=84`) | FA / FC | p50 Latency |
+| --- | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `P0_Heuristic_0M` | `0M` (rules) | `44.4%` `[38.9, 50.0]` | `32.5%` `[27.0, 38.1]` | `100.0%` | `33.8%` | `26.2%` | `54.8%` | `34.5%` | `8.3%` | `0 / 0` | `0.3 ms` |
+| `P1_DirectSQL_28M_Scratch` | `28.0M` FP32 | `8.8%` `[5.9, 12.1]` | **`0.0%`** `[0.0, 0.0]` | `50.0%` | `0.0%` | `0.0%` | `0.0%` | `0.0%` | `0.0%` | `0 / 27` | `100.6 ms` |
+| `P2_PointerIR_29M_Scratch` | `29.2M` FP32 | `42.5%` `[36.9, 48.4]` | `38.5%` `[32.5, 44.4]` | `61.1%` | `46.2%` | `0.0%` | `66.7%` | `41.7%` | `7.1%` | `0 / 21` | `34.7 ms` |
+| `S1_Scratch_5M_KD` | `5.23M` FP32 | `55.6%` `[50.0, 61.1]` | `50.4%` `[44.4, 56.4]` | `79.6%` | `58.6%` | `9.5%` | `77.4%` | `58.3%` | `15.5%` | `0 / 11` | `26.3 ms` |
+| **`S2_9M_ONNX_INT8_CPU`** | **`10.56 MB` CPU** | **`71.6%`** `[66.3, 76.8]` | **`68.2%`** `[62.3, 73.8]` | `87.0%` | **`80.5%`** | `7.1%` | `77.4%` | `78.6%` | **`48.8%`** | `3 / 7` | **`6.4 ms`** |
+| `S3_PrunedEL_11M_KD` | `10.70M` FP32 | `69.9%` `[64.4, 75.2]` | `63.5%` `[57.5, 69.4]` | `100.0%` | `73.3%` | `14.3%` | `78.6%` | `69.0%` | `42.9%` | `5 / 0` | `27.9 ms` |
+| `S4_PrunedEL_13M_KD` (pre-H7) | `13.07M` FP32 | `70.6%` `[65.0, 75.5]` | `64.7%` `[59.1, 70.6]` | `98.2%` | `75.2%` | `11.9%` | `83.3%` | `67.9%` | `42.9%` | `2 / 1` | `29.5 ms` |
+| **`S4_H7_13M_ONNX_INT8_CPU`** | **`14.95 MB` CPU** | `64.4%` `[58.8, 69.6]` | `56.8%` `[50.4, 62.7]` | **`100.0%`** | `63.8%` | `21.4%` | `75.0%` | `69.0%` | `26.2%` | `24 / 0` | **`8.1 ms`** |
+| `P3a_Before_19M_ELECTRA` | `18.86M` FP32 | `65.4%` `[59.8, 70.9]` | `61.1%` `[55.2, 67.1]` | `85.2%` | `71.0%` | `11.9%` | `82.1%` | `77.4%` | `23.8%` | `16 / 8` | `27.9 ms` |
+| `P3a_H6_19M_ONNX_INT8_CPU` | `21.39 MB` CPU | `66.0%` `[60.5, 71.2]` | `62.3%` `[56.4, 68.2]` | `83.3%` | `73.3%` | `7.1%` | `76.2%` | `67.9%` | `42.9%` | `0 / 9` | `12.4 ms` |
+| **`P3a_H7_19M_ONNX_INT8_CPU`** | **`21.39 MB` CPU** | **`70.6%`** `[65.4, 75.5]` | **`66.7%`** `[61.1, 72.6]` | `88.9%` | `72.4%` | **`38.1%`** | `81.0%` | **`85.7%`** | `33.3%` | `28 / 6` | **`12.7 ms`** |
+| `P3b_PointerIR_35M_MiniLM` | `34.76M` FP32 | `67.0%` `[61.4, 72.2]` | `66.7%` `[60.7, 72.2]` | `68.5%` | `77.1%` | `14.3%` | `82.1%` | `77.4%` | `40.5%` | `0 / 17` | `30.9 ms` |
+| **`Inkling_2_Mini_26.4B`** | **`16,845 MB` GB10** | **`73.2%`** `[68.3, 78.1]` | **`67.5%`** `[61.5, 73.4]` | **`100.0%`** | `68.6%` | **`61.9%`** | **`96.4%`** | `73.8%` | `32.1%` | `19 / 0` | `10,764.2 ms` |
+
+![One-Shot Sealed Test Capstone](../results/charts/09_sealed_test_capstone.png)
+
+### Three Subtle Scientific Insights Surfaced by the Sealed Test
+1. **Statistically overlapping accuracy from `10.6 MB` to `26.4B` on unseen-domain schemas — with completely different strength profiles:** `P3a_H7` (`21.39 MB` CPU, `12.7 ms`) sits within `2.6 pp` overall (`70.6%` vs `73.2%`) and `0.8 pp` executable (`66.7%` vs `67.5%`, **`98.8%` of LLM**) of `26.4B` `Inkling-2-Mini`. Remarkably, `P3a_H7` beats `Inkling-2-Mini` on conversational queries (`85.7%` vs `73.8%`), seen skeletons (`72.4%` vs `68.6%`), and terse synonyms (`33.3%` vs `32.1%`), whereas `Inkling` dominates formal SQL-like prompts (`96.4%` vs `81.0%`) and unseen compositional `H3` skeletons (`61.9%` vs `38.1%`).
+2. **Why `S2` (`10.56 MB`) ties `P3a_H7` on `test_sealed` yet trails by `-24.2 pp` on real Spider:** `S2` was trained pre-`H7` without cross-schema negatives, so it rarely falsely abstains (`fa=3`) on terse `style_C_synonym` unseen-domain prompts (`48.8%`), letting it hit `71.6%` overall on `test_sealed`. However, `S2` collapses to `7.1%` on `H3` unseen skeletons, `41.17%` on real Spider Dev EX, and `0–1%` on cross-schema refusal. By contrast, `P3a_H7` is the true all-around champion across **both** real Spider (`65.35%` EX) and sealed unseen domains (`70.6%` overall, `38.1%` H3, `92–99.9%` refusal).
+3. **Even `26.4B` `Inkling-2-Mini` had `19` false abstentions — all 19 on `style_C_synonym`:** This confirms that a substantial fraction of `H7`'s `22–28` false abstentions on `style_C_synonym` arise from genuinely under-specified terse synonym phrasing rather than pure calibration misfit.
+
+---
+
+## 4. Official Spider & Spider-Syn Real SQLite Execution Frontier
+
+To eliminate any synthetic-data optimism, all models were executed against all **20 official Spider dev `.sqlite` databases** (`105.68 MB`, SHA-256 verified in [`data/raw/spider/PROVENANCE.json`](../data/raw/spider/PROVENANCE.json)) on the full Tier-1 slice (`n=583` Spider Dev, `n=570` Spider-Syn Dev) and an apples-to-apples paired `n=150` slice against `Inkling-2-Mini` ([`spider_real_exec_results.json`](../data/results/spider_real_exec_results.json)):
+
+| Model | Bundle / Size | Spider Dev Full EX (`n=583`) | Spider-Syn Full EX (`n=570`) | Paired-150 Spider EX | Paired-150 Syn EX | Median Latency (p50) | Cross-Schema Refusal |
+| --- | --- | :---: | :---: | :---: | :---: | :---: | :---: |
+| *Tier-1 Oracle Ceiling (v1.0 → v1.1)* | *Compiler* | *`92.11% → 97.60%`* | *`93.16% → 98.60%`* | *`93.33% → 98.0%+`* | *`94.67% → 98.6%+`* | *—* | *—* |
+| `P0_Heuristic_0M` | `0 MB` | `21.27%` | `13.86%` | `18.67%` | `8.67%` | `0.4 ms` | — |
+| `P2_Scratch_29M` | `~117 MB` FP32 | `34.31%` | `19.12%` | `34.00%` | `16.67%` | `35.4 ms` | — |
+| `S1_Scratch_5M_KD` | `~21 MB` FP32 | `36.02%` | `22.63%` | `32.67%` | `18.00%` | `71.6 ms` | — |
+| `S2_9M_ONNX_INT8_CPU` | **`10.56 MB` CPU** | `41.17%` | `31.05%` | `40.00%` | `28.67%` | **`7.1 ms`** | `~1%` |
+| `P3b_MiniLM_35M` | `~139 MB` FP32 | `53.86%` | `37.89%` | `50.00%` | `33.33%` | `27.7 ms` | — |
+| `S4_13M_ONNX_INT8_CPU` (pre-H7) | **`14.95 MB` CPU** | `53.86%` | `42.63%` | `53.33%` | `38.67%` | `10.0 ms` | `0–1%` |
+| `P3a_H6_19M_ONNX_INT8_CPU` | `21.39 MB` CPU | `57.29%` | `47.19%` | `52.67%` | `40.00%` | `14.8 ms` | `1%` |
+| **`S4_H7_13M_ONNX_INT8_CPU`** | **`14.95 MB` CPU** | **`57.46%`** (`58.66%` B4) | **`45.61%`** (`47.19%` B4) | **`55.33%`** | `40.00%` | **`9.4–10.0 ms`** | **`84–99%`** |
+| **`P3a_H7_19M_ONNX_INT8_CPU`** | **`21.39 MB` CPU** | **`65.35%`** (`65.87%` B4) | **`51.40%`** (`55.09%` B4) | **`65.33%`** (`83.8%` LLM) | **`45.33%`** (`52.0%` B4) | **`14.5–14.6 ms`** | **`92–94%`** (`99.9%` probes) |
+| **`Inkling-2-Mini (26.4B)`** | `16,845 MB` GB10 | *—* | *—* | **`78.00%`** | **`75.33%`** | `10,716 ms` | *—* |
+
+![Phase 4 H7 Breakthrough](../results/charts/08_h7_ceiling_breakthrough.png)
+
+---
+
+## 5. Live Zero-Backend Browser Verification (`web-demo/`)
+
+To prove the `<30 MB` target is not merely a desktop-CPU benchmark, we built a self-contained browser application ([`web-demo/`](../web-demo/)) running `onnxruntime-web` (`WASM SIMD`, 4 threads via COOP/COEP headers) + `sql.js` (SQLite compiled to WebAssembly) + a pure-JS port of the WordPiece tokenizer, schema encoder, incremental EBNF grammar mask, and Compiler v1.1:
+- **Bit-for-bit Python-to-JS parity:** `30/30` (`100%`) across `287` decode steps (`node web-demo/parity_test.mjs`).
+- **Live Chrome verification (Entries #011–#013):** Zero console/page errors; `0` `.onnx` bytes fetched until user model load (then cached locally in Cache API); warm end-to-end local latency **`16.9–23.4 ms`** (`S4_H7` `14.95 MB` / `P3a_H7` `21.39 MB`), including live SQLite row rendering and inline bound-parameter inspection (`?1 = 5`).
+- **Live safety verification:** `"Delete all singers older than 50."` cleanly refuses as `ABSTAIN_OOS` (`p=99.95%`), `"pets that are over 5kg"` on `concert_singer` cleanly refuses as `ABSTAIN_AMBIG` (`p=99.93%`), while `"pets that are over 5kg"` on `pets_1` executes cleanly (`p=0.06%`) and returns live rows.
+
+---
+
+## 6. Limitations, Threats to Validity & Future Directions
+
+1. **Tier-1 SQL Envelope (`~56%` of Spider Dev):** Pointer-IR v1.1 targets single-block `SELECT` queries with aggregates, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`, `DISTINCT`, and multi-hop `INNER JOIN`s (including existential `VIA @T*` joins) on schemas with `≤12` tables / `≤100` columns. Nested subqueries (`IN`/`NOT IN`), `EXCEPT`/`INTERSECT`/`UNION`, `LEFT OUTER JOIN`, and wide 50+ table enterprise schemas remain outside Tier-1 and require a Tier-2 IR extension plus a RESDSQL-style schema pruner.
+2. **Compositional `H3` Gap (`38.1%` vs `61.9%` on Sealed Unseen Domains):** `H7` achieved a `5.4×` jump on sealed `H3`, yet `26.4B` `Inkling-2-Mini` still leads by `+23.8 pp`. Further closing this gap likely requires structured grammar-guided data synthesis or multi-step neural-symbolic tree decoding (e.g., SmBoP-style bottom-up decoding) rather than scaling training steps alone.
+3. **Spider-Syn Lexical Gap (`51.4%–55.1%` vs `75.3%`):** Even after `5,197` teacher paraphrases, unseen domain-specific synonyms still hurt a `19M` ELECTRA encoder by `-10.8` to `-14.0 pp` relative to clean Spider (vs only `-2.7 pp` for `26.4B` `Inkling`). An optional lexical synonym memory (`Engram` / `RQ6`, deferred in v2) or domain-targeted synonym KD is a natural next experiment.
+4. **Abstention Precision vs. Terse Prompts:** Cross-schema safety training (`92–99.9%` refusal on mismatched DBs) introduced `22–28` false abstentions on terse `style_C_synonym` sealed queries (mirroring `Inkling`'s `19` false abstentions). Interactive clarification UX or per-deployment `τ` calibration remains important for terse user inputs.
+5. **Single-Seed Training:** Most frontier checkpoints were trained with a single fixed seed (`seed=42`) due to compute focus on architectural breadth; bootstrap 95% CIs capture evaluation sampling variance, not training-seed variance.
+
+---
+
+## 7. Reproducibility & Artifact Index
+
+### Reproducing Verification & Charts
+```powershell
+# Run full unit & compiler v1.1 test suite (24/24 tests)
+.venv\Scripts\python.exe -m unittest discover -s tests -v
+
+# Verify 100% Python-to-JS parity (30/30 queries, 287 grammar-mask steps)
+node web-demo\parity_test.mjs
+
+# Regenerate all 8 publication charts from saved JSONs
+.venv\Scripts\python.exe scripts\generate_charts.py
+
+# Launch local zero-backend WebAssembly demo at http://127.0.0.1:4173
+Set-Location web-demo; node serve.mjs
+```
+
+### Complete Artifact Map
+- **Charts (`results/charts/`):**
+  - `01_synthetic_before_after.png` — Synthetic v2 pilot & `H6` before/after vs `Inkling-2-Mini`
+  - `02_spider_and_error_reduction.png` — Spider / Spider-Syn IR-EM & error taxonomy breakdown
+  - `03_size_latency_pareto.png` — Parameter count & latency Pareto frontier (`0M → 26.4B`)
+  - `04_quantization_and_calibration.png` — INT4 cliff vs lossless pre-split ONNX INT8 & abstention calibration
+  - `05_downward_size_frontier.png` — `5.23M → 18.86M` soft-logit KD ladder & `10.6 / 15.0 / 21.4 MB` CPU bundles
+  - `06_spider_real_execution_accuracy.png` — Official 20-DB Spider & Spider-Syn real SQLite EX vs `26.4B` LLM
+  - `08_h7_ceiling_breakthrough.png` — Phase 4 (`H7`) triple ceiling breakthrough (`P3a_H7` & `S4_H7`)
+  - `09_sealed_test_capstone.png` — One-shot `test_sealed.jsonl` (`n=306`) capstone with 95% bootstrap CIs
+- **Key Result JSONs (`data/results/`):** [`sealed_test_capstone_results.json`](../data/results/sealed_test_capstone_results.json), [`spider_real_exec_results.json`](../data/results/spider_real_exec_results.json), [`h7_upgrade_results.json`](../data/results/h7_upgrade_results.json), [`p3a_h7_onnx_report.json`](../data/results/p3a_h7_onnx_report.json), [`s4_h7_onnx_report.json`](../data/results/s4_h7_onnx_report.json), [`size_frontier_results.json`](../data/results/size_frontier_results.json).
+- **Lab Journal:** Entries [`001`](../journal/001-phase1-pointer-ir-compiler-and-decision-gate-1.md) through [`014`](../journal/014-final-sealed-test-capstone-evaluation.md) indexed in [`journal/README.md`](../journal/README.md).
