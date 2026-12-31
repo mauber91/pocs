@@ -1,0 +1,3624 @@
+[
+  {
+    "id": "concert_singer",
+    "title": "Concert & Singers (Spider Dev)",
+    "source": "spider_dev",
+    "description": "Real multi-table Spider dev DB: stadiums, singers, concerts, and performances.",
+    "bytes": 36864,
+    "file": "assets/dbs/concert_singer.sqlite",
+    "schema": {
+      "db_id": "concert_singer",
+      "tables": [
+        {
+          "index": 0,
+          "name": "stadium",
+          "columns": [
+            {
+              "index": 0,
+              "table_index": 0,
+              "table_name": "stadium",
+              "name": "Stadium_ID",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 1,
+              "table_index": 0,
+              "table_name": "stadium",
+              "name": "Location",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 2,
+              "table_index": 0,
+              "table_name": "stadium",
+              "name": "Name",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 3,
+              "table_index": 0,
+              "table_name": "stadium",
+              "name": "Capacity",
+              "col_type": "REAL",
+              "primary_key": false
+            },
+            {
+              "index": 4,
+              "table_index": 0,
+              "table_name": "stadium",
+              "name": "Highest",
+              "col_type": "REAL",
+              "primary_key": false
+            },
+            {
+              "index": 5,
+              "table_index": 0,
+              "table_name": "stadium",
+              "name": "Lowest",
+              "col_type": "REAL",
+              "primary_key": false
+            },
+            {
+              "index": 6,
+              "table_index": 0,
+              "table_name": "stadium",
+              "name": "Average",
+              "col_type": "INT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "name": "singer",
+          "columns": [
+            {
+              "index": 7,
+              "table_index": 1,
+              "table_name": "singer",
+              "name": "Singer_ID",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 8,
+              "table_index": 1,
+              "table_name": "singer",
+              "name": "Name",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 9,
+              "table_index": 1,
+              "table_name": "singer",
+              "name": "Country",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 10,
+              "table_index": 1,
+              "table_name": "singer",
+              "name": "Song_Name",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 11,
+              "table_index": 1,
+              "table_name": "singer",
+              "name": "Song_release_year",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 12,
+              "table_index": 1,
+              "table_name": "singer",
+              "name": "Age",
+              "col_type": "INT",
+              "primary_key": false
+            },
+            {
+              "index": 13,
+              "table_index": 1,
+              "table_name": "singer",
+              "name": "Is_male",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "name": "concert",
+          "columns": [
+            {
+              "index": 14,
+              "table_index": 2,
+              "table_name": "concert",
+              "name": "concert_ID",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 15,
+              "table_index": 2,
+              "table_name": "concert",
+              "name": "concert_Name",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 16,
+              "table_index": 2,
+              "table_name": "concert",
+              "name": "Theme",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 17,
+              "table_index": 2,
+              "table_name": "concert",
+              "name": "Stadium_ID",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 18,
+              "table_index": 2,
+              "table_name": "concert",
+              "name": "Year",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "name": "singer_in_concert",
+          "columns": [
+            {
+              "index": 19,
+              "table_index": 3,
+              "table_name": "singer_in_concert",
+              "name": "concert_ID",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 20,
+              "table_index": 3,
+              "table_name": "singer_in_concert",
+              "name": "Singer_ID",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        }
+      ],
+      "columns": [
+        {
+          "index": 0,
+          "table_index": 0,
+          "table_name": "stadium",
+          "name": "Stadium_ID",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 1,
+          "table_index": 0,
+          "table_name": "stadium",
+          "name": "Location",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 2,
+          "table_index": 0,
+          "table_name": "stadium",
+          "name": "Name",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 3,
+          "table_index": 0,
+          "table_name": "stadium",
+          "name": "Capacity",
+          "col_type": "REAL",
+          "primary_key": false
+        },
+        {
+          "index": 4,
+          "table_index": 0,
+          "table_name": "stadium",
+          "name": "Highest",
+          "col_type": "REAL",
+          "primary_key": false
+        },
+        {
+          "index": 5,
+          "table_index": 0,
+          "table_name": "stadium",
+          "name": "Lowest",
+          "col_type": "REAL",
+          "primary_key": false
+        },
+        {
+          "index": 6,
+          "table_index": 0,
+          "table_name": "stadium",
+          "name": "Average",
+          "col_type": "INT",
+          "primary_key": false
+        },
+        {
+          "index": 7,
+          "table_index": 1,
+          "table_name": "singer",
+          "name": "Singer_ID",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 8,
+          "table_index": 1,
+          "table_name": "singer",
+          "name": "Name",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 9,
+          "table_index": 1,
+          "table_name": "singer",
+          "name": "Country",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 10,
+          "table_index": 1,
+          "table_name": "singer",
+          "name": "Song_Name",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 11,
+          "table_index": 1,
+          "table_name": "singer",
+          "name": "Song_release_year",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 12,
+          "table_index": 1,
+          "table_name": "singer",
+          "name": "Age",
+          "col_type": "INT",
+          "primary_key": false
+        },
+        {
+          "index": 13,
+          "table_index": 1,
+          "table_name": "singer",
+          "name": "Is_male",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 14,
+          "table_index": 2,
+          "table_name": "concert",
+          "name": "concert_ID",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 15,
+          "table_index": 2,
+          "table_name": "concert",
+          "name": "concert_Name",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 16,
+          "table_index": 2,
+          "table_name": "concert",
+          "name": "Theme",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 17,
+          "table_index": 2,
+          "table_name": "concert",
+          "name": "Stadium_ID",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 18,
+          "table_index": 2,
+          "table_name": "concert",
+          "name": "Year",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 19,
+          "table_index": 3,
+          "table_name": "singer_in_concert",
+          "name": "concert_ID",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 20,
+          "table_index": 3,
+          "table_name": "singer_in_concert",
+          "name": "Singer_ID",
+          "col_type": "TEXT",
+          "primary_key": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "index": 0,
+          "from_table_index": 2,
+          "from_table": "concert",
+          "from_col_index": 17,
+          "from_column": "Stadium_ID",
+          "to_table_index": 0,
+          "to_table": "stadium",
+          "to_col_index": 0,
+          "to_column": "Stadium_ID"
+        },
+        {
+          "index": 1,
+          "from_table_index": 3,
+          "from_table": "singer_in_concert",
+          "from_col_index": 20,
+          "from_column": "Singer_ID",
+          "to_table_index": 1,
+          "to_table": "singer",
+          "to_col_index": 7,
+          "to_column": "Singer_ID"
+        },
+        {
+          "index": 2,
+          "from_table_index": 3,
+          "from_table": "singer_in_concert",
+          "from_col_index": 19,
+          "from_column": "concert_ID",
+          "to_table_index": 2,
+          "to_table": "concert",
+          "to_col_index": 14,
+          "to_column": "concert_ID"
+        }
+      ]
+    },
+    "examples": [
+      "How many singers do we have?",
+      "What are the names and countries of singers ordered by age descending?",
+      "Show the stadium name and capacity with the highest capacity.",
+      "List the name and theme of concerts held in 2014.",
+      "Find the average age of singers from France.",
+      "Delete all singers older than 50."
+    ]
+  },
+  {
+    "id": "pets_1",
+    "title": "Students & Pets (Spider Dev)",
+    "source": "spider_dev",
+    "description": "Real Spider dev DB: university students, pets, and ownership records.",
+    "bytes": 16384,
+    "file": "assets/dbs/pets_1.sqlite",
+    "schema": {
+      "db_id": "pets_1",
+      "tables": [
+        {
+          "index": 0,
+          "name": "Student",
+          "columns": [
+            {
+              "index": 0,
+              "table_index": 0,
+              "table_name": "Student",
+              "name": "StuID",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 1,
+              "table_index": 0,
+              "table_name": "Student",
+              "name": "LName",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 2,
+              "table_index": 0,
+              "table_name": "Student",
+              "name": "Fname",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 3,
+              "table_index": 0,
+              "table_name": "Student",
+              "name": "Age",
+              "col_type": "INT",
+              "primary_key": false
+            },
+            {
+              "index": 4,
+              "table_index": 0,
+              "table_name": "Student",
+              "name": "Sex",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 5,
+              "table_index": 0,
+              "table_name": "Student",
+              "name": "Major",
+              "col_type": "REAL",
+              "primary_key": false
+            },
+            {
+              "index": 6,
+              "table_index": 0,
+              "table_name": "Student",
+              "name": "Advisor",
+              "col_type": "REAL",
+              "primary_key": false
+            },
+            {
+              "index": 7,
+              "table_index": 0,
+              "table_name": "Student",
+              "name": "city_code",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "name": "Has_Pet",
+          "columns": [
+            {
+              "index": 8,
+              "table_index": 1,
+              "table_name": "Has_Pet",
+              "name": "StuID",
+              "col_type": "INT",
+              "primary_key": false
+            },
+            {
+              "index": 9,
+              "table_index": 1,
+              "table_name": "Has_Pet",
+              "name": "PetID",
+              "col_type": "INT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "name": "Pets",
+          "columns": [
+            {
+              "index": 10,
+              "table_index": 2,
+              "table_name": "Pets",
+              "name": "PetID",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 11,
+              "table_index": 2,
+              "table_name": "Pets",
+              "name": "PetType",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 12,
+              "table_index": 2,
+              "table_name": "Pets",
+              "name": "pet_age",
+              "col_type": "INT",
+              "primary_key": false
+            },
+            {
+              "index": 13,
+              "table_index": 2,
+              "table_name": "Pets",
+              "name": "weight",
+              "col_type": "REAL",
+              "primary_key": false
+            }
+          ]
+        }
+      ],
+      "columns": [
+        {
+          "index": 0,
+          "table_index": 0,
+          "table_name": "Student",
+          "name": "StuID",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 1,
+          "table_index": 0,
+          "table_name": "Student",
+          "name": "LName",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 2,
+          "table_index": 0,
+          "table_name": "Student",
+          "name": "Fname",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 3,
+          "table_index": 0,
+          "table_name": "Student",
+          "name": "Age",
+          "col_type": "INT",
+          "primary_key": false
+        },
+        {
+          "index": 4,
+          "table_index": 0,
+          "table_name": "Student",
+          "name": "Sex",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 5,
+          "table_index": 0,
+          "table_name": "Student",
+          "name": "Major",
+          "col_type": "REAL",
+          "primary_key": false
+        },
+        {
+          "index": 6,
+          "table_index": 0,
+          "table_name": "Student",
+          "name": "Advisor",
+          "col_type": "REAL",
+          "primary_key": false
+        },
+        {
+          "index": 7,
+          "table_index": 0,
+          "table_name": "Student",
+          "name": "city_code",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 8,
+          "table_index": 1,
+          "table_name": "Has_Pet",
+          "name": "StuID",
+          "col_type": "INT",
+          "primary_key": false
+        },
+        {
+          "index": 9,
+          "table_index": 1,
+          "table_name": "Has_Pet",
+          "name": "PetID",
+          "col_type": "INT",
+          "primary_key": false
+        },
+        {
+          "index": 10,
+          "table_index": 2,
+          "table_name": "Pets",
+          "name": "PetID",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 11,
+          "table_index": 2,
+          "table_name": "Pets",
+          "name": "PetType",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 12,
+          "table_index": 2,
+          "table_name": "Pets",
+          "name": "pet_age",
+          "col_type": "INT",
+          "primary_key": false
+        },
+        {
+          "index": 13,
+          "table_index": 2,
+          "table_name": "Pets",
+          "name": "weight",
+          "col_type": "REAL",
+          "primary_key": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "index": 0,
+          "from_table_index": 1,
+          "from_table": "Has_Pet",
+          "from_col_index": 8,
+          "from_column": "StuID",
+          "to_table_index": 0,
+          "to_table": "Student",
+          "to_col_index": 0,
+          "to_column": "StuID"
+        },
+        {
+          "index": 1,
+          "from_table_index": 1,
+          "from_table": "Has_Pet",
+          "from_col_index": 9,
+          "from_column": "PetID",
+          "to_table_index": 2,
+          "to_table": "Pets",
+          "to_col_index": 10,
+          "to_column": "PetID"
+        }
+      ]
+    },
+    "examples": [
+      "How many pets have a weight greater than 10?",
+      "Show the first name and age of all students ordered by age ascending.",
+      "What is the maximum weight of dogs?",
+      "Find the pet type and average weight for each pet type.",
+      "Show the last name of students who are in major 600."
+    ]
+  },
+  {
+    "id": "car_1",
+    "title": "Automakers & Cars (Spider Dev)",
+    "source": "spider_dev",
+    "description": "Real 6-table Spider dev DB: continents, countries, car makers, models, and specs.",
+    "bytes": 65536,
+    "file": "assets/dbs/car_1.sqlite",
+    "schema": {
+      "db_id": "car_1",
+      "tables": [
+        {
+          "index": 0,
+          "name": "continents",
+          "columns": [
+            {
+              "index": 0,
+              "table_index": 0,
+              "table_name": "continents",
+              "name": "ContId",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 1,
+              "table_index": 0,
+              "table_name": "continents",
+              "name": "Continent",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "name": "countries",
+          "columns": [
+            {
+              "index": 2,
+              "table_index": 1,
+              "table_name": "countries",
+              "name": "CountryId",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 3,
+              "table_index": 1,
+              "table_name": "countries",
+              "name": "CountryName",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 4,
+              "table_index": 1,
+              "table_name": "countries",
+              "name": "Continent",
+              "col_type": "REAL",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "name": "car_makers",
+          "columns": [
+            {
+              "index": 5,
+              "table_index": 2,
+              "table_name": "car_makers",
+              "name": "Id",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 6,
+              "table_index": 2,
+              "table_name": "car_makers",
+              "name": "Maker",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 7,
+              "table_index": 2,
+              "table_name": "car_makers",
+              "name": "FullName",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 8,
+              "table_index": 2,
+              "table_name": "car_makers",
+              "name": "Country",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "name": "model_list",
+          "columns": [
+            {
+              "index": 9,
+              "table_index": 3,
+              "table_name": "model_list",
+              "name": "ModelId",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 10,
+              "table_index": 3,
+              "table_name": "model_list",
+              "name": "Maker",
+              "col_type": "REAL",
+              "primary_key": false
+            },
+            {
+              "index": 11,
+              "table_index": 3,
+              "table_name": "model_list",
+              "name": "Model",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "name": "car_names",
+          "columns": [
+            {
+              "index": 12,
+              "table_index": 4,
+              "table_name": "car_names",
+              "name": "MakeId",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 13,
+              "table_index": 4,
+              "table_name": "car_names",
+              "name": "Model",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 14,
+              "table_index": 4,
+              "table_name": "car_names",
+              "name": "Make",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "name": "cars_data",
+          "columns": [
+            {
+              "index": 15,
+              "table_index": 5,
+              "table_name": "cars_data",
+              "name": "Id",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 16,
+              "table_index": 5,
+              "table_name": "cars_data",
+              "name": "MPG",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 17,
+              "table_index": 5,
+              "table_name": "cars_data",
+              "name": "Cylinders",
+              "col_type": "REAL",
+              "primary_key": false
+            },
+            {
+              "index": 18,
+              "table_index": 5,
+              "table_name": "cars_data",
+              "name": "Edispl",
+              "col_type": "REAL",
+              "primary_key": false
+            },
+            {
+              "index": 19,
+              "table_index": 5,
+              "table_name": "cars_data",
+              "name": "Horsepower",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 20,
+              "table_index": 5,
+              "table_name": "cars_data",
+              "name": "Weight",
+              "col_type": "REAL",
+              "primary_key": false
+            },
+            {
+              "index": 21,
+              "table_index": 5,
+              "table_name": "cars_data",
+              "name": "Accelerate",
+              "col_type": "REAL",
+              "primary_key": false
+            },
+            {
+              "index": 22,
+              "table_index": 5,
+              "table_name": "cars_data",
+              "name": "Year",
+              "col_type": "INT",
+              "primary_key": false
+            }
+          ]
+        }
+      ],
+      "columns": [
+        {
+          "index": 0,
+          "table_index": 0,
+          "table_name": "continents",
+          "name": "ContId",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 1,
+          "table_index": 0,
+          "table_name": "continents",
+          "name": "Continent",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 2,
+          "table_index": 1,
+          "table_name": "countries",
+          "name": "CountryId",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 3,
+          "table_index": 1,
+          "table_name": "countries",
+          "name": "CountryName",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 4,
+          "table_index": 1,
+          "table_name": "countries",
+          "name": "Continent",
+          "col_type": "REAL",
+          "primary_key": false
+        },
+        {
+          "index": 5,
+          "table_index": 2,
+          "table_name": "car_makers",
+          "name": "Id",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 6,
+          "table_index": 2,
+          "table_name": "car_makers",
+          "name": "Maker",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 7,
+          "table_index": 2,
+          "table_name": "car_makers",
+          "name": "FullName",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 8,
+          "table_index": 2,
+          "table_name": "car_makers",
+          "name": "Country",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 9,
+          "table_index": 3,
+          "table_name": "model_list",
+          "name": "ModelId",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 10,
+          "table_index": 3,
+          "table_name": "model_list",
+          "name": "Maker",
+          "col_type": "REAL",
+          "primary_key": false
+        },
+        {
+          "index": 11,
+          "table_index": 3,
+          "table_name": "model_list",
+          "name": "Model",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 12,
+          "table_index": 4,
+          "table_name": "car_names",
+          "name": "MakeId",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 13,
+          "table_index": 4,
+          "table_name": "car_names",
+          "name": "Model",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 14,
+          "table_index": 4,
+          "table_name": "car_names",
+          "name": "Make",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 15,
+          "table_index": 5,
+          "table_name": "cars_data",
+          "name": "Id",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 16,
+          "table_index": 5,
+          "table_name": "cars_data",
+          "name": "MPG",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 17,
+          "table_index": 5,
+          "table_name": "cars_data",
+          "name": "Cylinders",
+          "col_type": "REAL",
+          "primary_key": false
+        },
+        {
+          "index": 18,
+          "table_index": 5,
+          "table_name": "cars_data",
+          "name": "Edispl",
+          "col_type": "REAL",
+          "primary_key": false
+        },
+        {
+          "index": 19,
+          "table_index": 5,
+          "table_name": "cars_data",
+          "name": "Horsepower",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 20,
+          "table_index": 5,
+          "table_name": "cars_data",
+          "name": "Weight",
+          "col_type": "REAL",
+          "primary_key": false
+        },
+        {
+          "index": 21,
+          "table_index": 5,
+          "table_name": "cars_data",
+          "name": "Accelerate",
+          "col_type": "REAL",
+          "primary_key": false
+        },
+        {
+          "index": 22,
+          "table_index": 5,
+          "table_name": "cars_data",
+          "name": "Year",
+          "col_type": "INT",
+          "primary_key": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "index": 0,
+          "from_table_index": 1,
+          "from_table": "countries",
+          "from_col_index": 4,
+          "from_column": "Continent",
+          "to_table_index": 0,
+          "to_table": "continents",
+          "to_col_index": 0,
+          "to_column": "ContId"
+        },
+        {
+          "index": 1,
+          "from_table_index": 2,
+          "from_table": "car_makers",
+          "from_col_index": 8,
+          "from_column": "Country",
+          "to_table_index": 1,
+          "to_table": "countries",
+          "to_col_index": 2,
+          "to_column": "CountryId"
+        },
+        {
+          "index": 2,
+          "from_table_index": 3,
+          "from_table": "model_list",
+          "from_col_index": 10,
+          "from_column": "Maker",
+          "to_table_index": 2,
+          "to_table": "car_makers",
+          "to_col_index": 5,
+          "to_column": "Id"
+        },
+        {
+          "index": 3,
+          "from_table_index": 4,
+          "from_table": "car_names",
+          "from_col_index": 13,
+          "from_column": "Model",
+          "to_table_index": 3,
+          "to_table": "model_list",
+          "to_col_index": 11,
+          "to_column": "Model"
+        },
+        {
+          "index": 4,
+          "from_table_index": 5,
+          "from_table": "cars_data",
+          "from_col_index": 15,
+          "from_column": "Id",
+          "to_table_index": 4,
+          "to_table": "car_names",
+          "to_col_index": 12,
+          "to_column": "MakeId"
+        }
+      ]
+    },
+    "examples": [
+      "How many car makers are there?",
+      "What are the full names of car makers in France?",
+      "Show the top 5 cars with the highest horsepower.",
+      "Find the average weight of cars made in 1980.",
+      "List all distinct countries in Europe."
+    ]
+  },
+  {
+    "id": "flight_2",
+    "title": "Airlines & Flights (Spider Dev)",
+    "source": "spider_dev",
+    "description": "Real Spider dev DB: airlines, airports, and flight routes.",
+    "bytes": 77824,
+    "file": "assets/dbs/flight_2.sqlite",
+    "schema": {
+      "db_id": "flight_2",
+      "tables": [
+        {
+          "index": 0,
+          "name": "airlines",
+          "columns": [
+            {
+              "index": 0,
+              "table_index": 0,
+              "table_name": "airlines",
+              "name": "uid",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 1,
+              "table_index": 0,
+              "table_name": "airlines",
+              "name": "Airline",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 2,
+              "table_index": 0,
+              "table_name": "airlines",
+              "name": "Abbreviation",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 3,
+              "table_index": 0,
+              "table_name": "airlines",
+              "name": "Country",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "name": "airports",
+          "columns": [
+            {
+              "index": 4,
+              "table_index": 1,
+              "table_name": "airports",
+              "name": "City",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 5,
+              "table_index": 1,
+              "table_name": "airports",
+              "name": "AirportCode",
+              "col_type": "TEXT",
+              "primary_key": true
+            },
+            {
+              "index": 6,
+              "table_index": 1,
+              "table_name": "airports",
+              "name": "AirportName",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 7,
+              "table_index": 1,
+              "table_name": "airports",
+              "name": "Country",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 8,
+              "table_index": 1,
+              "table_name": "airports",
+              "name": "CountryAbbrev",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "name": "flights",
+          "columns": [
+            {
+              "index": 9,
+              "table_index": 2,
+              "table_name": "flights",
+              "name": "Airline",
+              "col_type": "REAL",
+              "primary_key": true
+            },
+            {
+              "index": 10,
+              "table_index": 2,
+              "table_name": "flights",
+              "name": "FlightNo",
+              "col_type": "REAL",
+              "primary_key": false
+            },
+            {
+              "index": 11,
+              "table_index": 2,
+              "table_name": "flights",
+              "name": "SourceAirport",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 12,
+              "table_index": 2,
+              "table_name": "flights",
+              "name": "DestAirport",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        }
+      ],
+      "columns": [
+        {
+          "index": 0,
+          "table_index": 0,
+          "table_name": "airlines",
+          "name": "uid",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 1,
+          "table_index": 0,
+          "table_name": "airlines",
+          "name": "Airline",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 2,
+          "table_index": 0,
+          "table_name": "airlines",
+          "name": "Abbreviation",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 3,
+          "table_index": 0,
+          "table_name": "airlines",
+          "name": "Country",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 4,
+          "table_index": 1,
+          "table_name": "airports",
+          "name": "City",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 5,
+          "table_index": 1,
+          "table_name": "airports",
+          "name": "AirportCode",
+          "col_type": "TEXT",
+          "primary_key": true
+        },
+        {
+          "index": 6,
+          "table_index": 1,
+          "table_name": "airports",
+          "name": "AirportName",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 7,
+          "table_index": 1,
+          "table_name": "airports",
+          "name": "Country",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 8,
+          "table_index": 1,
+          "table_name": "airports",
+          "name": "CountryAbbrev",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 9,
+          "table_index": 2,
+          "table_name": "flights",
+          "name": "Airline",
+          "col_type": "REAL",
+          "primary_key": true
+        },
+        {
+          "index": 10,
+          "table_index": 2,
+          "table_name": "flights",
+          "name": "FlightNo",
+          "col_type": "REAL",
+          "primary_key": false
+        },
+        {
+          "index": 11,
+          "table_index": 2,
+          "table_name": "flights",
+          "name": "SourceAirport",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 12,
+          "table_index": 2,
+          "table_name": "flights",
+          "name": "DestAirport",
+          "col_type": "TEXT",
+          "primary_key": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "index": 0,
+          "from_table_index": 2,
+          "from_table": "flights",
+          "from_col_index": 12,
+          "from_column": "DestAirport",
+          "to_table_index": 1,
+          "to_table": "airports",
+          "to_col_index": 5,
+          "to_column": "AirportCode"
+        },
+        {
+          "index": 1,
+          "from_table_index": 2,
+          "from_table": "flights",
+          "from_col_index": 11,
+          "from_column": "SourceAirport",
+          "to_table_index": 1,
+          "to_table": "airports",
+          "to_col_index": 5,
+          "to_column": "AirportCode"
+        }
+      ]
+    },
+    "examples": [
+      "How many airlines are in the database?",
+      "Find the names of all airlines from USA.",
+      "Show the airport code and name for airports in New York.",
+      "Count the number of flights for each airline."
+    ]
+  },
+  {
+    "id": "dog_kennels",
+    "title": "Dog Kennels & Treatments (Spider Dev)",
+    "source": "spider_dev",
+    "description": "Real 8-table Spider dev DB: owners, dogs, breeds, professionals, and treatments.",
+    "bytes": 49152,
+    "file": "assets/dbs/dog_kennels.sqlite",
+    "schema": {
+      "db_id": "dog_kennels",
+      "tables": [
+        {
+          "index": 0,
+          "name": "Breeds",
+          "columns": [
+            {
+              "index": 0,
+              "table_index": 0,
+              "table_name": "Breeds",
+              "name": "breed_code",
+              "col_type": "TEXT",
+              "primary_key": true
+            },
+            {
+              "index": 1,
+              "table_index": 0,
+              "table_name": "Breeds",
+              "name": "breed_name",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "name": "Charges",
+          "columns": [
+            {
+              "index": 2,
+              "table_index": 1,
+              "table_name": "Charges",
+              "name": "charge_id",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 3,
+              "table_index": 1,
+              "table_name": "Charges",
+              "name": "charge_type",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 4,
+              "table_index": 1,
+              "table_name": "Charges",
+              "name": "charge_amount",
+              "col_type": "REAL",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "name": "Sizes",
+          "columns": [
+            {
+              "index": 5,
+              "table_index": 2,
+              "table_name": "Sizes",
+              "name": "size_code",
+              "col_type": "TEXT",
+              "primary_key": true
+            },
+            {
+              "index": 6,
+              "table_index": 2,
+              "table_name": "Sizes",
+              "name": "size_description",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "name": "Treatment_Types",
+          "columns": [
+            {
+              "index": 7,
+              "table_index": 3,
+              "table_name": "Treatment_Types",
+              "name": "treatment_type_code",
+              "col_type": "TEXT",
+              "primary_key": true
+            },
+            {
+              "index": 8,
+              "table_index": 3,
+              "table_name": "Treatment_Types",
+              "name": "treatment_type_description",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "name": "Owners",
+          "columns": [
+            {
+              "index": 9,
+              "table_index": 4,
+              "table_name": "Owners",
+              "name": "owner_id",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 10,
+              "table_index": 4,
+              "table_name": "Owners",
+              "name": "first_name",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 11,
+              "table_index": 4,
+              "table_name": "Owners",
+              "name": "last_name",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 12,
+              "table_index": 4,
+              "table_name": "Owners",
+              "name": "street",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 13,
+              "table_index": 4,
+              "table_name": "Owners",
+              "name": "city",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 14,
+              "table_index": 4,
+              "table_name": "Owners",
+              "name": "state",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 15,
+              "table_index": 4,
+              "table_name": "Owners",
+              "name": "zip_code",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 16,
+              "table_index": 4,
+              "table_name": "Owners",
+              "name": "email_address",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 17,
+              "table_index": 4,
+              "table_name": "Owners",
+              "name": "home_phone",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 18,
+              "table_index": 4,
+              "table_name": "Owners",
+              "name": "cell_number",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "name": "Dogs",
+          "columns": [
+            {
+              "index": 19,
+              "table_index": 5,
+              "table_name": "Dogs",
+              "name": "dog_id",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 20,
+              "table_index": 5,
+              "table_name": "Dogs",
+              "name": "owner_id",
+              "col_type": "INT",
+              "primary_key": false
+            },
+            {
+              "index": 21,
+              "table_index": 5,
+              "table_name": "Dogs",
+              "name": "abandoned_yn",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 22,
+              "table_index": 5,
+              "table_name": "Dogs",
+              "name": "breed_code",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 23,
+              "table_index": 5,
+              "table_name": "Dogs",
+              "name": "size_code",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 24,
+              "table_index": 5,
+              "table_name": "Dogs",
+              "name": "name",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 25,
+              "table_index": 5,
+              "table_name": "Dogs",
+              "name": "age",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 26,
+              "table_index": 5,
+              "table_name": "Dogs",
+              "name": "date_of_birth",
+              "col_type": "DATE",
+              "primary_key": false
+            },
+            {
+              "index": 27,
+              "table_index": 5,
+              "table_name": "Dogs",
+              "name": "gender",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 28,
+              "table_index": 5,
+              "table_name": "Dogs",
+              "name": "weight",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 29,
+              "table_index": 5,
+              "table_name": "Dogs",
+              "name": "date_arrived",
+              "col_type": "DATE",
+              "primary_key": false
+            },
+            {
+              "index": 30,
+              "table_index": 5,
+              "table_name": "Dogs",
+              "name": "date_adopted",
+              "col_type": "DATE",
+              "primary_key": false
+            },
+            {
+              "index": 31,
+              "table_index": 5,
+              "table_name": "Dogs",
+              "name": "date_departed",
+              "col_type": "DATE",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "name": "Professionals",
+          "columns": [
+            {
+              "index": 32,
+              "table_index": 6,
+              "table_name": "Professionals",
+              "name": "professional_id",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 33,
+              "table_index": 6,
+              "table_name": "Professionals",
+              "name": "role_code",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 34,
+              "table_index": 6,
+              "table_name": "Professionals",
+              "name": "first_name",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 35,
+              "table_index": 6,
+              "table_name": "Professionals",
+              "name": "street",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 36,
+              "table_index": 6,
+              "table_name": "Professionals",
+              "name": "city",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 37,
+              "table_index": 6,
+              "table_name": "Professionals",
+              "name": "state",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 38,
+              "table_index": 6,
+              "table_name": "Professionals",
+              "name": "zip_code",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 39,
+              "table_index": 6,
+              "table_name": "Professionals",
+              "name": "last_name",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 40,
+              "table_index": 6,
+              "table_name": "Professionals",
+              "name": "email_address",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 41,
+              "table_index": 6,
+              "table_name": "Professionals",
+              "name": "home_phone",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 42,
+              "table_index": 6,
+              "table_name": "Professionals",
+              "name": "cell_number",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "name": "Treatments",
+          "columns": [
+            {
+              "index": 43,
+              "table_index": 7,
+              "table_name": "Treatments",
+              "name": "treatment_id",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 44,
+              "table_index": 7,
+              "table_name": "Treatments",
+              "name": "dog_id",
+              "col_type": "INT",
+              "primary_key": false
+            },
+            {
+              "index": 45,
+              "table_index": 7,
+              "table_name": "Treatments",
+              "name": "professional_id",
+              "col_type": "INT",
+              "primary_key": false
+            },
+            {
+              "index": 46,
+              "table_index": 7,
+              "table_name": "Treatments",
+              "name": "treatment_type_code",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 47,
+              "table_index": 7,
+              "table_name": "Treatments",
+              "name": "date_of_treatment",
+              "col_type": "DATE",
+              "primary_key": false
+            },
+            {
+              "index": 48,
+              "table_index": 7,
+              "table_name": "Treatments",
+              "name": "cost_of_treatment",
+              "col_type": "REAL",
+              "primary_key": false
+            }
+          ]
+        }
+      ],
+      "columns": [
+        {
+          "index": 0,
+          "table_index": 0,
+          "table_name": "Breeds",
+          "name": "breed_code",
+          "col_type": "TEXT",
+          "primary_key": true
+        },
+        {
+          "index": 1,
+          "table_index": 0,
+          "table_name": "Breeds",
+          "name": "breed_name",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 2,
+          "table_index": 1,
+          "table_name": "Charges",
+          "name": "charge_id",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 3,
+          "table_index": 1,
+          "table_name": "Charges",
+          "name": "charge_type",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 4,
+          "table_index": 1,
+          "table_name": "Charges",
+          "name": "charge_amount",
+          "col_type": "REAL",
+          "primary_key": false
+        },
+        {
+          "index": 5,
+          "table_index": 2,
+          "table_name": "Sizes",
+          "name": "size_code",
+          "col_type": "TEXT",
+          "primary_key": true
+        },
+        {
+          "index": 6,
+          "table_index": 2,
+          "table_name": "Sizes",
+          "name": "size_description",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 7,
+          "table_index": 3,
+          "table_name": "Treatment_Types",
+          "name": "treatment_type_code",
+          "col_type": "TEXT",
+          "primary_key": true
+        },
+        {
+          "index": 8,
+          "table_index": 3,
+          "table_name": "Treatment_Types",
+          "name": "treatment_type_description",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 9,
+          "table_index": 4,
+          "table_name": "Owners",
+          "name": "owner_id",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 10,
+          "table_index": 4,
+          "table_name": "Owners",
+          "name": "first_name",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 11,
+          "table_index": 4,
+          "table_name": "Owners",
+          "name": "last_name",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 12,
+          "table_index": 4,
+          "table_name": "Owners",
+          "name": "street",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 13,
+          "table_index": 4,
+          "table_name": "Owners",
+          "name": "city",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 14,
+          "table_index": 4,
+          "table_name": "Owners",
+          "name": "state",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 15,
+          "table_index": 4,
+          "table_name": "Owners",
+          "name": "zip_code",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 16,
+          "table_index": 4,
+          "table_name": "Owners",
+          "name": "email_address",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 17,
+          "table_index": 4,
+          "table_name": "Owners",
+          "name": "home_phone",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 18,
+          "table_index": 4,
+          "table_name": "Owners",
+          "name": "cell_number",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 19,
+          "table_index": 5,
+          "table_name": "Dogs",
+          "name": "dog_id",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 20,
+          "table_index": 5,
+          "table_name": "Dogs",
+          "name": "owner_id",
+          "col_type": "INT",
+          "primary_key": false
+        },
+        {
+          "index": 21,
+          "table_index": 5,
+          "table_name": "Dogs",
+          "name": "abandoned_yn",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 22,
+          "table_index": 5,
+          "table_name": "Dogs",
+          "name": "breed_code",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 23,
+          "table_index": 5,
+          "table_name": "Dogs",
+          "name": "size_code",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 24,
+          "table_index": 5,
+          "table_name": "Dogs",
+          "name": "name",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 25,
+          "table_index": 5,
+          "table_name": "Dogs",
+          "name": "age",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 26,
+          "table_index": 5,
+          "table_name": "Dogs",
+          "name": "date_of_birth",
+          "col_type": "DATE",
+          "primary_key": false
+        },
+        {
+          "index": 27,
+          "table_index": 5,
+          "table_name": "Dogs",
+          "name": "gender",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 28,
+          "table_index": 5,
+          "table_name": "Dogs",
+          "name": "weight",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 29,
+          "table_index": 5,
+          "table_name": "Dogs",
+          "name": "date_arrived",
+          "col_type": "DATE",
+          "primary_key": false
+        },
+        {
+          "index": 30,
+          "table_index": 5,
+          "table_name": "Dogs",
+          "name": "date_adopted",
+          "col_type": "DATE",
+          "primary_key": false
+        },
+        {
+          "index": 31,
+          "table_index": 5,
+          "table_name": "Dogs",
+          "name": "date_departed",
+          "col_type": "DATE",
+          "primary_key": false
+        },
+        {
+          "index": 32,
+          "table_index": 6,
+          "table_name": "Professionals",
+          "name": "professional_id",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 33,
+          "table_index": 6,
+          "table_name": "Professionals",
+          "name": "role_code",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 34,
+          "table_index": 6,
+          "table_name": "Professionals",
+          "name": "first_name",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 35,
+          "table_index": 6,
+          "table_name": "Professionals",
+          "name": "street",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 36,
+          "table_index": 6,
+          "table_name": "Professionals",
+          "name": "city",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 37,
+          "table_index": 6,
+          "table_name": "Professionals",
+          "name": "state",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 38,
+          "table_index": 6,
+          "table_name": "Professionals",
+          "name": "zip_code",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 39,
+          "table_index": 6,
+          "table_name": "Professionals",
+          "name": "last_name",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 40,
+          "table_index": 6,
+          "table_name": "Professionals",
+          "name": "email_address",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 41,
+          "table_index": 6,
+          "table_name": "Professionals",
+          "name": "home_phone",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 42,
+          "table_index": 6,
+          "table_name": "Professionals",
+          "name": "cell_number",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 43,
+          "table_index": 7,
+          "table_name": "Treatments",
+          "name": "treatment_id",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 44,
+          "table_index": 7,
+          "table_name": "Treatments",
+          "name": "dog_id",
+          "col_type": "INT",
+          "primary_key": false
+        },
+        {
+          "index": 45,
+          "table_index": 7,
+          "table_name": "Treatments",
+          "name": "professional_id",
+          "col_type": "INT",
+          "primary_key": false
+        },
+        {
+          "index": 46,
+          "table_index": 7,
+          "table_name": "Treatments",
+          "name": "treatment_type_code",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 47,
+          "table_index": 7,
+          "table_name": "Treatments",
+          "name": "date_of_treatment",
+          "col_type": "DATE",
+          "primary_key": false
+        },
+        {
+          "index": 48,
+          "table_index": 7,
+          "table_name": "Treatments",
+          "name": "cost_of_treatment",
+          "col_type": "REAL",
+          "primary_key": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "index": 0,
+          "from_table_index": 5,
+          "from_table": "Dogs",
+          "from_col_index": 20,
+          "from_column": "owner_id",
+          "to_table_index": 4,
+          "to_table": "Owners",
+          "to_col_index": 9,
+          "to_column": "owner_id"
+        },
+        {
+          "index": 1,
+          "from_table_index": 5,
+          "from_table": "Dogs",
+          "from_col_index": 23,
+          "from_column": "size_code",
+          "to_table_index": 2,
+          "to_table": "Sizes",
+          "to_col_index": 5,
+          "to_column": "size_code"
+        },
+        {
+          "index": 2,
+          "from_table_index": 5,
+          "from_table": "Dogs",
+          "from_col_index": 22,
+          "from_column": "breed_code",
+          "to_table_index": 0,
+          "to_table": "Breeds",
+          "to_col_index": 0,
+          "to_column": "breed_code"
+        },
+        {
+          "index": 3,
+          "from_table_index": 7,
+          "from_table": "Treatments",
+          "from_col_index": 44,
+          "from_column": "dog_id",
+          "to_table_index": 5,
+          "to_table": "Dogs",
+          "to_col_index": 19,
+          "to_column": "dog_id"
+        },
+        {
+          "index": 4,
+          "from_table_index": 7,
+          "from_table": "Treatments",
+          "from_col_index": 45,
+          "from_column": "professional_id",
+          "to_table_index": 6,
+          "to_table": "Professionals",
+          "to_col_index": 32,
+          "to_column": "professional_id"
+        },
+        {
+          "index": 5,
+          "from_table_index": 7,
+          "from_table": "Treatments",
+          "from_col_index": 46,
+          "from_column": "treatment_type_code",
+          "to_table_index": 3,
+          "to_table": "Treatment_Types",
+          "to_col_index": 7,
+          "to_column": "treatment_type_code"
+        }
+      ]
+    },
+    "examples": [
+      "How many dogs are in the kennel?",
+      "List the names and ages of all dogs ordered by age descending.",
+      "What is the average cost of treatments?",
+      "Show the first and last name of owners living in Virginia."
+    ]
+  },
+  {
+    "id": "world_1",
+    "title": "World Countries & Cities (Spider Dev)",
+    "source": "spider_dev",
+    "description": "Real Spider dev DB: 4,079 world cities, countries, and spoken languages.",
+    "bytes": 319488,
+    "file": "assets/dbs/world_1.sqlite",
+    "schema": {
+      "db_id": "world_1",
+      "tables": [
+        {
+          "index": 0,
+          "name": "city",
+          "columns": [
+            {
+              "index": 0,
+              "table_index": 0,
+              "table_name": "city",
+              "name": "ID",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 1,
+              "table_index": 0,
+              "table_name": "city",
+              "name": "Name",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 2,
+              "table_index": 0,
+              "table_name": "city",
+              "name": "CountryCode",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 3,
+              "table_index": 0,
+              "table_name": "city",
+              "name": "District",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 4,
+              "table_index": 0,
+              "table_name": "city",
+              "name": "Population",
+              "col_type": "REAL",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "name": "sqlite_sequence",
+          "columns": [
+            {
+              "index": 5,
+              "table_index": 1,
+              "table_name": "sqlite_sequence",
+              "name": "name",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 6,
+              "table_index": 1,
+              "table_name": "sqlite_sequence",
+              "name": "seq",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "name": "country",
+          "columns": [
+            {
+              "index": 7,
+              "table_index": 2,
+              "table_name": "country",
+              "name": "Code",
+              "col_type": "TEXT",
+              "primary_key": true
+            },
+            {
+              "index": 8,
+              "table_index": 2,
+              "table_name": "country",
+              "name": "Name",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 9,
+              "table_index": 2,
+              "table_name": "country",
+              "name": "Continent",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 10,
+              "table_index": 2,
+              "table_name": "country",
+              "name": "Region",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 11,
+              "table_index": 2,
+              "table_name": "country",
+              "name": "SurfaceArea",
+              "col_type": "REAL",
+              "primary_key": false
+            },
+            {
+              "index": 12,
+              "table_index": 2,
+              "table_name": "country",
+              "name": "IndepYear",
+              "col_type": "INT",
+              "primary_key": false
+            },
+            {
+              "index": 13,
+              "table_index": 2,
+              "table_name": "country",
+              "name": "Population",
+              "col_type": "REAL",
+              "primary_key": false
+            },
+            {
+              "index": 14,
+              "table_index": 2,
+              "table_name": "country",
+              "name": "LifeExpectancy",
+              "col_type": "REAL",
+              "primary_key": false
+            },
+            {
+              "index": 15,
+              "table_index": 2,
+              "table_name": "country",
+              "name": "GNP",
+              "col_type": "REAL",
+              "primary_key": false
+            },
+            {
+              "index": 16,
+              "table_index": 2,
+              "table_name": "country",
+              "name": "GNPOld",
+              "col_type": "REAL",
+              "primary_key": false
+            },
+            {
+              "index": 17,
+              "table_index": 2,
+              "table_name": "country",
+              "name": "LocalName",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 18,
+              "table_index": 2,
+              "table_name": "country",
+              "name": "GovernmentForm",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 19,
+              "table_index": 2,
+              "table_name": "country",
+              "name": "HeadOfState",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 20,
+              "table_index": 2,
+              "table_name": "country",
+              "name": "Capital",
+              "col_type": "REAL",
+              "primary_key": false
+            },
+            {
+              "index": 21,
+              "table_index": 2,
+              "table_name": "country",
+              "name": "Code2",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "name": "countrylanguage",
+          "columns": [
+            {
+              "index": 22,
+              "table_index": 3,
+              "table_name": "countrylanguage",
+              "name": "CountryCode",
+              "col_type": "TEXT",
+              "primary_key": true
+            },
+            {
+              "index": 23,
+              "table_index": 3,
+              "table_name": "countrylanguage",
+              "name": "Language",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 24,
+              "table_index": 3,
+              "table_name": "countrylanguage",
+              "name": "IsOfficial",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 25,
+              "table_index": 3,
+              "table_name": "countrylanguage",
+              "name": "Percentage",
+              "col_type": "INT",
+              "primary_key": false
+            }
+          ]
+        }
+      ],
+      "columns": [
+        {
+          "index": 0,
+          "table_index": 0,
+          "table_name": "city",
+          "name": "ID",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 1,
+          "table_index": 0,
+          "table_name": "city",
+          "name": "Name",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 2,
+          "table_index": 0,
+          "table_name": "city",
+          "name": "CountryCode",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 3,
+          "table_index": 0,
+          "table_name": "city",
+          "name": "District",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 4,
+          "table_index": 0,
+          "table_name": "city",
+          "name": "Population",
+          "col_type": "REAL",
+          "primary_key": false
+        },
+        {
+          "index": 5,
+          "table_index": 1,
+          "table_name": "sqlite_sequence",
+          "name": "name",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 6,
+          "table_index": 1,
+          "table_name": "sqlite_sequence",
+          "name": "seq",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 7,
+          "table_index": 2,
+          "table_name": "country",
+          "name": "Code",
+          "col_type": "TEXT",
+          "primary_key": true
+        },
+        {
+          "index": 8,
+          "table_index": 2,
+          "table_name": "country",
+          "name": "Name",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 9,
+          "table_index": 2,
+          "table_name": "country",
+          "name": "Continent",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 10,
+          "table_index": 2,
+          "table_name": "country",
+          "name": "Region",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 11,
+          "table_index": 2,
+          "table_name": "country",
+          "name": "SurfaceArea",
+          "col_type": "REAL",
+          "primary_key": false
+        },
+        {
+          "index": 12,
+          "table_index": 2,
+          "table_name": "country",
+          "name": "IndepYear",
+          "col_type": "INT",
+          "primary_key": false
+        },
+        {
+          "index": 13,
+          "table_index": 2,
+          "table_name": "country",
+          "name": "Population",
+          "col_type": "REAL",
+          "primary_key": false
+        },
+        {
+          "index": 14,
+          "table_index": 2,
+          "table_name": "country",
+          "name": "LifeExpectancy",
+          "col_type": "REAL",
+          "primary_key": false
+        },
+        {
+          "index": 15,
+          "table_index": 2,
+          "table_name": "country",
+          "name": "GNP",
+          "col_type": "REAL",
+          "primary_key": false
+        },
+        {
+          "index": 16,
+          "table_index": 2,
+          "table_name": "country",
+          "name": "GNPOld",
+          "col_type": "REAL",
+          "primary_key": false
+        },
+        {
+          "index": 17,
+          "table_index": 2,
+          "table_name": "country",
+          "name": "LocalName",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 18,
+          "table_index": 2,
+          "table_name": "country",
+          "name": "GovernmentForm",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 19,
+          "table_index": 2,
+          "table_name": "country",
+          "name": "HeadOfState",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 20,
+          "table_index": 2,
+          "table_name": "country",
+          "name": "Capital",
+          "col_type": "REAL",
+          "primary_key": false
+        },
+        {
+          "index": 21,
+          "table_index": 2,
+          "table_name": "country",
+          "name": "Code2",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 22,
+          "table_index": 3,
+          "table_name": "countrylanguage",
+          "name": "CountryCode",
+          "col_type": "TEXT",
+          "primary_key": true
+        },
+        {
+          "index": 23,
+          "table_index": 3,
+          "table_name": "countrylanguage",
+          "name": "Language",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 24,
+          "table_index": 3,
+          "table_name": "countrylanguage",
+          "name": "IsOfficial",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 25,
+          "table_index": 3,
+          "table_name": "countrylanguage",
+          "name": "Percentage",
+          "col_type": "INT",
+          "primary_key": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "index": 0,
+          "from_table_index": 0,
+          "from_table": "city",
+          "from_col_index": 2,
+          "from_column": "CountryCode",
+          "to_table_index": 2,
+          "to_table": "country",
+          "to_col_index": 7,
+          "to_column": "Code"
+        },
+        {
+          "index": 1,
+          "from_table_index": 3,
+          "from_table": "countrylanguage",
+          "from_col_index": 22,
+          "from_column": "CountryCode",
+          "to_table_index": 2,
+          "to_table": "country",
+          "to_col_index": 7,
+          "to_column": "Code"
+        }
+      ]
+    },
+    "examples": [
+      "What are the top 5 cities with the largest population?",
+      "How many countries are in Asia?",
+      "Show the name and surface area of the 3 largest countries.",
+      "Find the average life expectancy of countries in Europe."
+    ]
+  },
+  {
+    "id": "aviation__chain_4__v0",
+    "title": "Aviation  Chain 4  V0 (Unseen Schema + Abstention)",
+    "source": "synthetic_v2_unseen",
+    "description": "Held-out unseen-schema Synthetic v2 database demonstrating zero-shot schema linking and OOS/Ambiguous abstention.",
+    "bytes": 20480,
+    "file": "assets/dbs/aviation__chain_4__v0.sqlite",
+    "schema": {
+      "db_id": "aviation__chain_4__v0",
+      "tables": [
+        {
+          "index": 0,
+          "name": "incidents",
+          "columns": [
+            {
+              "index": 0,
+              "table_index": 0,
+              "table_name": "incidents",
+              "name": "flight_id",
+              "col_type": "INT",
+              "primary_key": false
+            },
+            {
+              "index": 1,
+              "table_index": 0,
+              "table_name": "incidents",
+              "name": "id",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 2,
+              "table_index": 0,
+              "table_name": "incidents",
+              "name": "severity",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "name": "aircraft",
+          "columns": [
+            {
+              "index": 3,
+              "table_index": 1,
+              "table_name": "aircraft",
+              "name": "widebody",
+              "col_type": "BOOL",
+              "primary_key": false
+            },
+            {
+              "index": 4,
+              "table_index": 1,
+              "table_name": "aircraft",
+              "name": "id",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 5,
+              "table_index": 1,
+              "table_name": "aircraft",
+              "name": "airline_id",
+              "col_type": "INT",
+              "primary_key": false
+            },
+            {
+              "index": 6,
+              "table_index": 1,
+              "table_name": "aircraft",
+              "name": "tail_code",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "name": "airlines",
+          "columns": [
+            {
+              "index": 7,
+              "table_index": 2,
+              "table_name": "airlines",
+              "name": "id",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 8,
+              "table_index": 2,
+              "table_name": "airlines",
+              "name": "alliance",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 9,
+              "table_index": 2,
+              "table_name": "airlines",
+              "name": "notes",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 10,
+              "table_index": 2,
+              "table_name": "airlines",
+              "name": "airline_name",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "name": "flights",
+          "columns": [
+            {
+              "index": 11,
+              "table_index": 3,
+              "table_name": "flights",
+              "name": "id",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 12,
+              "table_index": 3,
+              "table_name": "flights",
+              "name": "flight_date",
+              "col_type": "DATE",
+              "primary_key": false
+            },
+            {
+              "index": 13,
+              "table_index": 3,
+              "table_name": "flights",
+              "name": "audit_tag",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 14,
+              "table_index": 3,
+              "table_name": "flights",
+              "name": "passengers",
+              "col_type": "INT",
+              "primary_key": false
+            },
+            {
+              "index": 15,
+              "table_index": 3,
+              "table_name": "flights",
+              "name": "notes",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 16,
+              "table_index": 3,
+              "table_name": "flights",
+              "name": "aircraft_id",
+              "col_type": "INT",
+              "primary_key": false
+            },
+            {
+              "index": 17,
+              "table_index": 3,
+              "table_name": "flights",
+              "name": "fuel_burn",
+              "col_type": "REAL",
+              "primary_key": false
+            }
+          ]
+        }
+      ],
+      "columns": [
+        {
+          "index": 0,
+          "table_index": 0,
+          "table_name": "incidents",
+          "name": "flight_id",
+          "col_type": "INT",
+          "primary_key": false
+        },
+        {
+          "index": 1,
+          "table_index": 0,
+          "table_name": "incidents",
+          "name": "id",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 2,
+          "table_index": 0,
+          "table_name": "incidents",
+          "name": "severity",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 3,
+          "table_index": 1,
+          "table_name": "aircraft",
+          "name": "widebody",
+          "col_type": "BOOL",
+          "primary_key": false
+        },
+        {
+          "index": 4,
+          "table_index": 1,
+          "table_name": "aircraft",
+          "name": "id",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 5,
+          "table_index": 1,
+          "table_name": "aircraft",
+          "name": "airline_id",
+          "col_type": "INT",
+          "primary_key": false
+        },
+        {
+          "index": 6,
+          "table_index": 1,
+          "table_name": "aircraft",
+          "name": "tail_code",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 7,
+          "table_index": 2,
+          "table_name": "airlines",
+          "name": "id",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 8,
+          "table_index": 2,
+          "table_name": "airlines",
+          "name": "alliance",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 9,
+          "table_index": 2,
+          "table_name": "airlines",
+          "name": "notes",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 10,
+          "table_index": 2,
+          "table_name": "airlines",
+          "name": "airline_name",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 11,
+          "table_index": 3,
+          "table_name": "flights",
+          "name": "id",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 12,
+          "table_index": 3,
+          "table_name": "flights",
+          "name": "flight_date",
+          "col_type": "DATE",
+          "primary_key": false
+        },
+        {
+          "index": 13,
+          "table_index": 3,
+          "table_name": "flights",
+          "name": "audit_tag",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 14,
+          "table_index": 3,
+          "table_name": "flights",
+          "name": "passengers",
+          "col_type": "INT",
+          "primary_key": false
+        },
+        {
+          "index": 15,
+          "table_index": 3,
+          "table_name": "flights",
+          "name": "notes",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 16,
+          "table_index": 3,
+          "table_name": "flights",
+          "name": "aircraft_id",
+          "col_type": "INT",
+          "primary_key": false
+        },
+        {
+          "index": 17,
+          "table_index": 3,
+          "table_name": "flights",
+          "name": "fuel_burn",
+          "col_type": "REAL",
+          "primary_key": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "index": 0,
+          "from_table_index": 1,
+          "from_table": "aircraft",
+          "from_col_index": 5,
+          "from_column": "airline_id",
+          "to_table_index": 2,
+          "to_table": "airlines",
+          "to_col_index": 7,
+          "to_column": "id"
+        },
+        {
+          "index": 1,
+          "from_table_index": 3,
+          "from_table": "flights",
+          "from_col_index": 16,
+          "from_column": "aircraft_id",
+          "to_table_index": 1,
+          "to_table": "aircraft",
+          "to_col_index": 4,
+          "to_column": "id"
+        },
+        {
+          "index": 2,
+          "from_table_index": 0,
+          "from_table": "incidents",
+          "from_col_index": 0,
+          "from_column": "flight_id",
+          "to_table_index": 3,
+          "to_table": "flights",
+          "to_col_index": 11,
+          "to_column": "id"
+        }
+      ]
+    },
+    "examples": [
+      "List all distinct alliance values from airlines.",
+      "Return the airline name of airlines where alliance equals SkyTeam.",
+      "Select flights ids where fuel burn is greater than 125 and flight date is on or after 2025-10-01.",
+      "Find tail code for aircraft whose tail code starts with N40 and widebody flag is true.",
+      "Compute a 7-day rolling average of fuel burn over flights.",
+      "Show the most profitable aircraft from last fiscal quarter."
+    ]
+  },
+  {
+    "id": "aviation__star_4__v1",
+    "title": "Aviation  Star 4  V1 (Unseen Schema + Abstention)",
+    "source": "synthetic_v2_unseen",
+    "description": "Held-out unseen-schema Synthetic v2 database demonstrating zero-shot schema linking and OOS/Ambiguous abstention.",
+    "bytes": 20480,
+    "file": "assets/dbs/aviation__star_4__v1.sqlite",
+    "schema": {
+      "db_id": "aviation__star_4__v1",
+      "tables": [
+        {
+          "index": 0,
+          "name": "airlines",
+          "columns": [
+            {
+              "index": 0,
+              "table_index": 0,
+              "table_name": "airlines",
+              "name": "airline_name",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 1,
+              "table_index": 0,
+              "table_name": "airlines",
+              "name": "id",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 2,
+              "table_index": 0,
+              "table_name": "airlines",
+              "name": "alliance",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "name": "incidents",
+          "columns": [
+            {
+              "index": 3,
+              "table_index": 1,
+              "table_name": "incidents",
+              "name": "id",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 4,
+              "table_index": 1,
+              "table_name": "incidents",
+              "name": "severity",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "name": "flights",
+          "columns": [
+            {
+              "index": 5,
+              "table_index": 2,
+              "table_name": "flights",
+              "name": "updated_on",
+              "col_type": "DATE",
+              "primary_key": false
+            },
+            {
+              "index": 6,
+              "table_index": 2,
+              "table_name": "flights",
+              "name": "incidents_ref_id",
+              "col_type": "INT",
+              "primary_key": false
+            },
+            {
+              "index": 7,
+              "table_index": 2,
+              "table_name": "flights",
+              "name": "flight_date",
+              "col_type": "DATE",
+              "primary_key": false
+            },
+            {
+              "index": 8,
+              "table_index": 2,
+              "table_name": "flights",
+              "name": "passengers",
+              "col_type": "INT",
+              "primary_key": false
+            },
+            {
+              "index": 9,
+              "table_index": 2,
+              "table_name": "flights",
+              "name": "aircraft_id",
+              "col_type": "INT",
+              "primary_key": false
+            },
+            {
+              "index": 10,
+              "table_index": 2,
+              "table_name": "flights",
+              "name": "fuel_burn",
+              "col_type": "REAL",
+              "primary_key": false
+            },
+            {
+              "index": 11,
+              "table_index": 2,
+              "table_name": "flights",
+              "name": "weight_factor",
+              "col_type": "REAL",
+              "primary_key": false
+            },
+            {
+              "index": 12,
+              "table_index": 2,
+              "table_name": "flights",
+              "name": "id",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 13,
+              "table_index": 2,
+              "table_name": "flights",
+              "name": "airlines_ref_id",
+              "col_type": "INT",
+              "primary_key": false
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "name": "aircraft",
+          "columns": [
+            {
+              "index": 14,
+              "table_index": 3,
+              "table_name": "aircraft",
+              "name": "widebody",
+              "col_type": "BOOL",
+              "primary_key": false
+            },
+            {
+              "index": 15,
+              "table_index": 3,
+              "table_name": "aircraft",
+              "name": "id",
+              "col_type": "INT",
+              "primary_key": true
+            },
+            {
+              "index": 16,
+              "table_index": 3,
+              "table_name": "aircraft",
+              "name": "notes",
+              "col_type": "TEXT",
+              "primary_key": false
+            },
+            {
+              "index": 17,
+              "table_index": 3,
+              "table_name": "aircraft",
+              "name": "weight_factor",
+              "col_type": "REAL",
+              "primary_key": false
+            },
+            {
+              "index": 18,
+              "table_index": 3,
+              "table_name": "aircraft",
+              "name": "tail_code",
+              "col_type": "TEXT",
+              "primary_key": false
+            }
+          ]
+        }
+      ],
+      "columns": [
+        {
+          "index": 0,
+          "table_index": 0,
+          "table_name": "airlines",
+          "name": "airline_name",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 1,
+          "table_index": 0,
+          "table_name": "airlines",
+          "name": "id",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 2,
+          "table_index": 0,
+          "table_name": "airlines",
+          "name": "alliance",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 3,
+          "table_index": 1,
+          "table_name": "incidents",
+          "name": "id",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 4,
+          "table_index": 1,
+          "table_name": "incidents",
+          "name": "severity",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 5,
+          "table_index": 2,
+          "table_name": "flights",
+          "name": "updated_on",
+          "col_type": "DATE",
+          "primary_key": false
+        },
+        {
+          "index": 6,
+          "table_index": 2,
+          "table_name": "flights",
+          "name": "incidents_ref_id",
+          "col_type": "INT",
+          "primary_key": false
+        },
+        {
+          "index": 7,
+          "table_index": 2,
+          "table_name": "flights",
+          "name": "flight_date",
+          "col_type": "DATE",
+          "primary_key": false
+        },
+        {
+          "index": 8,
+          "table_index": 2,
+          "table_name": "flights",
+          "name": "passengers",
+          "col_type": "INT",
+          "primary_key": false
+        },
+        {
+          "index": 9,
+          "table_index": 2,
+          "table_name": "flights",
+          "name": "aircraft_id",
+          "col_type": "INT",
+          "primary_key": false
+        },
+        {
+          "index": 10,
+          "table_index": 2,
+          "table_name": "flights",
+          "name": "fuel_burn",
+          "col_type": "REAL",
+          "primary_key": false
+        },
+        {
+          "index": 11,
+          "table_index": 2,
+          "table_name": "flights",
+          "name": "weight_factor",
+          "col_type": "REAL",
+          "primary_key": false
+        },
+        {
+          "index": 12,
+          "table_index": 2,
+          "table_name": "flights",
+          "name": "id",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 13,
+          "table_index": 2,
+          "table_name": "flights",
+          "name": "airlines_ref_id",
+          "col_type": "INT",
+          "primary_key": false
+        },
+        {
+          "index": 14,
+          "table_index": 3,
+          "table_name": "aircraft",
+          "name": "widebody",
+          "col_type": "BOOL",
+          "primary_key": false
+        },
+        {
+          "index": 15,
+          "table_index": 3,
+          "table_name": "aircraft",
+          "name": "id",
+          "col_type": "INT",
+          "primary_key": true
+        },
+        {
+          "index": 16,
+          "table_index": 3,
+          "table_name": "aircraft",
+          "name": "notes",
+          "col_type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "index": 17,
+          "table_index": 3,
+          "table_name": "aircraft",
+          "name": "weight_factor",
+          "col_type": "REAL",
+          "primary_key": false
+        },
+        {
+          "index": 18,
+          "table_index": 3,
+          "table_name": "aircraft",
+          "name": "tail_code",
+          "col_type": "TEXT",
+          "primary_key": false
+        }
+      ],
+      "foreign_keys": [
+        {
+          "index": 0,
+          "from_table_index": 2,
+          "from_table": "flights",
+          "from_col_index": 9,
+          "from_column": "aircraft_id",
+          "to_table_index": 3,
+          "to_table": "aircraft",
+          "to_col_index": 15,
+          "to_column": "id"
+        },
+        {
+          "index": 1,
+          "from_table_index": 2,
+          "from_table": "flights",
+          "from_col_index": 13,
+          "from_column": "airlines_ref_id",
+          "to_table_index": 0,
+          "to_table": "airlines",
+          "to_col_index": 1,
+          "to_column": "id"
+        },
+        {
+          "index": 2,
+          "from_table_index": 2,
+          "from_table": "flights",
+          "from_col_index": 6,
+          "from_column": "incidents_ref_id",
+          "to_table_index": 1,
+          "to_table": "incidents",
+          "to_col_index": 3,
+          "to_column": "id"
+        }
+      ]
+    },
+    "examples": [
+      "List all distinct alliance values from airlines.",
+      "Return the airline name of airlines where alliance equals Star.",
+      "Select flights ids where fuel burn is greater than 200 and flight date is on or after 2025-04-01.",
+      "Find tail code for aircraft whose tail code starts with N3 and widebody flag is true.",
+      "Compute a 7-day rolling average of fuel burn over flights.",
+      "Show the most profitable aircraft from last fiscal quarter."
+    ]
+  }
+]

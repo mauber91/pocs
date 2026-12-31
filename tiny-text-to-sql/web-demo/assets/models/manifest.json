@@ -1,0 +1,53 @@
+[
+  {
+    "id": "s2_9m",
+    "label": "S2 Ultra-Tiny (9.12M)",
+    "subtitle": "2L ELECTRA + 1L RAT + 2L Dec \u00b7 10.56 MB INT8",
+    "params_m": 9.12,
+    "d_model": 256,
+    "max_seq_len": 384,
+    "reported_int8_bundle_mb": 10.56,
+    "web_download_bytes": 10354299,
+    "encoder_bytes": 6808409,
+    "decoder_bytes": 2306742,
+    "heads_bytes": 1239148,
+    "spider_ex_pct": 41.17,
+    "unseen_schema_pct": 72.36,
+    "unseen_paraphrase_pct": 60.94,
+    "py_cpu_p50_ms": 6.4
+  },
+  {
+    "id": "s4_13m",
+    "label": "S4_H7 Pareto Knee (13.07M)",
+    "subtitle": "6L ELECTRA + 2L RAT + 2L Dec \u00b7 14.95 MB INT8 (H7 Upgraded)",
+    "params_m": 13.07,
+    "d_model": 256,
+    "max_seq_len": 384,
+    "reported_int8_bundle_mb": 14.95,
+    "web_download_bytes": 14957961,
+    "encoder_bytes": 11412067,
+    "decoder_bytes": 2306746,
+    "heads_bytes": 1239148,
+    "spider_ex_pct": 58.66,
+    "unseen_schema_pct": 66.3,
+    "unseen_paraphrase_pct": 63.5,
+    "py_cpu_p50_ms": 7.6
+  },
+  {
+    "id": "p3a_h6",
+    "label": "P3a_H7 Champion (18.86M)",
+    "subtitle": "12L ELECTRA + 2L RAT + 3L Dec \u00b7 21.39 MB INT8 (H7 \u00b7 65.9% Spider EX)",
+    "params_m": 18.86,
+    "d_model": 256,
+    "max_seq_len": 384,
+    "reported_int8_bundle_mb": 21.39,
+    "web_download_bytes": 21703682,
+    "encoder_bytes": 17019673,
+    "decoder_bytes": 3444861,
+    "heads_bytes": 1239148,
+    "spider_ex_pct": 65.87,
+    "unseen_schema_pct": 71.1,
+    "unseen_paraphrase_pct": 59.7,
+    "py_cpu_p50_ms": 11.1
+  }
+]

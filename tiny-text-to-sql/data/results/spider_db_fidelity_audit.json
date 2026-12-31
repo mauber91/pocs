@@ -1,0 +1,512 @@
+{
+  "spider_dev_tier1": {
+    "compiled_ir_exec_ok": 581,
+    "empty_gold_results": 13,
+    "gold_exec_ok": 581,
+    "gold_vs_compiled_ir_match": 535,
+    "gold_vs_compiled_ir_match_pct": 91.77,
+    "mismatch_count": 48,
+    "sample_mismatches": [
+      {
+        "comp_sample": [
+          [
+            3960,
+            552
+          ],
+          [
+            4000,
+            615
+          ]
+        ],
+        "compiled_params": [],
+        "compiled_sql": "SELECT MAX(\"stadium\".\"Capacity\") AS \"agg_0\", \"stadium\".\"Average\"\nFROM \"stadium\"\nGROUP BY \"stadium\".\"Average\";",
+        "db_id": "concert_singer",
+        "gold_sample": [
+          [
+            52500,
+            730
+          ]
+        ],
+        "gold_sql": "select max(capacity), average from stadium",
+        "id": "spider_16",
+        "reason": "row_count_mismatch:1!=9"
+      },
+      {
+        "comp_sample": [
+          [
+            7
+          ]
+        ],
+        "compiled_params": [
+          20
+        ],
+        "compiled_sql": "SELECT COUNT(*) AS \"agg_0\"\nFROM \"Student\"\nWHERE \"Student\".\"Age\" > ?;",
+        "db_id": "pets_1",
+        "gold_sample": [
+          [
+            0
+          ]
+        ],
+        "gold_sql": "SELECT count(*) FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid WHERE T1.age  >  20",
+        "id": "spider_51",
+        "reason": "multiset_mismatch_at_0"
+      },
+      {
+        "comp_sample": [
+          [
+            7
+          ]
+        ],
+        "compiled_params": [
+          20
+        ],
+        "compiled_sql": "SELECT COUNT(*) AS \"agg_0\"\nFROM \"Student\"\nWHERE \"Student\".\"Age\" > ?;",
+        "db_id": "pets_1",
+        "gold_sample": [
+          [
+            0
+          ]
+        ],
+        "gold_sql": "SELECT count(*) FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid WHERE T1.age  >  20",
+        "id": "spider_52",
+        "reason": "multiset_mismatch_at_0"
+      },
+      {
+        "comp_sample": [
+          [
+            "Linda",
+            18
+          ],
+          [
+            "Tracy",
+            19
+          ]
+        ],
+        "compiled_params": [],
+        "compiled_sql": "SELECT DISTINCT \"Student\".\"Fname\", \"Student\".\"Age\"\nFROM \"Student\";",
+        "db_id": "pets_1",
+        "gold_sample": [
+          [
+            "Linda",
+            18
+          ],
+          [
+            "Tracy",
+            19
+          ]
+        ],
+        "gold_sql": "SELECT DISTINCT T1.fname ,  T1.age FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid",
+        "id": "spider_75",
+        "reason": "row_count_mismatch:2!=32"
+      },
+      {
+        "comp_sample": [
+          [
+            "Linda",
+            18
+          ],
+          [
+            "Tracy",
+            19
+          ]
+        ],
+        "compiled_params": [],
+        "compiled_sql": "SELECT DISTINCT \"Student\".\"Fname\", \"Student\".\"Age\"\nFROM \"Student\";",
+        "db_id": "pets_1",
+        "gold_sample": [
+          [
+            "Linda",
+            18
+          ],
+          [
+            "Tracy",
+            19
+          ]
+        ],
+        "gold_sql": "SELECT DISTINCT T1.fname ,  T1.age FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid",
+        "id": "spider_76",
+        "reason": "row_count_mismatch:2!=32"
+      },
+      {
+        "comp_sample": [
+          [
+            1,
+            1001
+          ],
+          [
+            1,
+            1002
+          ]
+        ],
+        "compiled_params": [],
+        "compiled_sql": "SELECT COUNT(*) AS \"agg_0\", \"Student\".\"StuID\"\nFROM \"Student\"\nGROUP BY \"Student\".\"StuID\";",
+        "db_id": "pets_1",
+        "gold_sample": [
+          [
+            1,
+            1001
+          ],
+          [
+            2,
+            1002
+          ]
+        ],
+        "gold_sql": "SELECT count(*) ,  T1.stuid FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid GROUP BY T1.stuid",
+        "id": "spider_79",
+        "reason": "row_count_mismatch:2!=34"
+      },
+      {
+        "comp_sample": [
+          [
+            1,
+            1001
+          ],
+          [
+            1,
+            1002
+          ]
+        ],
+        "compiled_params": [],
+        "compiled_sql": "SELECT COUNT(*) AS \"agg_0\", \"Student\".\"StuID\"\nFROM \"Student\"\nGROUP BY \"Student\".\"StuID\";",
+        "db_id": "pets_1",
+        "gold_sample": [
+          [
+            1,
+            1001
+          ],
+          [
+            2,
+            1002
+          ]
+        ],
+        "gold_sql": "select count(*) ,  t1.stuid from student as t1 join has_pet as t2 on t1.stuid  =  t2.stuid group by t1.stuid",
+        "id": "spider_80",
+        "reason": "row_count_mismatch:2!=34"
+      },
+      {
+        "comp_sample": [
+          [
+            "africa",
+            1
+          ],
+          [
+            "america",
+            1
+          ]
+        ],
+        "compiled_params": [],
+        "compiled_sql": "SELECT \"continents\".\"Continent\", COUNT(*) AS \"agg_1\"\nFROM \"continents\"\nGROUP BY \"continents\".\"Continent\";",
+        "db_id": "car_1",
+        "gold_sample": [
+          [
+            "america",
+            4
+          ],
+          [
+            "asia",
+            7
+          ]
+        ],
+        "gold_sql": "SELECT T1.Continent ,  count(*) FROM CONTINENTS AS T1 JOIN COUNTRIES AS T2 ON T1.ContId  =  T2.continent JOIN car_makers AS T3 ON T2.CountryId  =  T3.Country GROUP BY T1.Continent;",
+        "id": "spider_105",
+        "reason": "row_count_mismatch:3!=5"
+      },
+      {
+        "comp_sample": [
+          [
+            "africa",
+            1
+          ],
+          [
+            "america",
+            1
+          ]
+        ],
+        "compiled_params": [],
+        "compiled_sql": "SELECT \"continents\".\"Continent\", COUNT(*) AS \"agg_1\"\nFROM \"continents\"\nGROUP BY \"continents\".\"Continent\";",
+        "db_id": "car_1",
+        "gold_sample": [
+          [
+            "america",
+            4
+          ],
+          [
+            "asia",
+            7
+          ]
+        ],
+        "gold_sql": "SELECT T1.Continent ,  count(*) FROM CONTINENTS AS T1 JOIN COUNTRIES AS T2 ON T1.ContId  =  T2.continent JOIN car_makers AS T3 ON T2.CountryId  =  T3.Country GROUP BY T1.Continent;",
+        "id": "spider_106",
+        "reason": "row_count_mismatch:3!=5"
+      },
+      {
+        "comp_sample": [],
+        "compiled_params": [
+          "amc hornet sportabout sw"
+        ],
+        "compiled_sql": "SELECT \"cars_data\".\"Accelerate\"\nFROM \"car_names\"\nINNER JOIN \"cars_data\" ON \"cars_data\".\"Id\" = \"car_names\".\"MakeId\"\nWHERE \"car_names\".\"Make\" = ?;",
+        "db_id": "car_1",
+        "gold_sample": [
+          [
+            13.5
+          ]
+        ],
+        "gold_sql": "SELECT T1.Accelerate FROM CARS_DATA AS T1 JOIN CAR_NAMES AS T2 ON T1.Id  =  T2.MakeId WHERE T2.Make  =  'amc hornet sportabout (sw)';",
+        "id": "spider_111",
+        "reason": "row_count_mismatch:1!=0"
+      }
+    ],
+    "total": 583
+  },
+  "spider_syn_dev_tier1": {
+    "compiled_ir_exec_ok": 568,
+    "empty_gold_results": 12,
+    "gold_exec_ok": 568,
+    "gold_vs_compiled_ir_match": 529,
+    "gold_vs_compiled_ir_match_pct": 92.81,
+    "mismatch_count": 41,
+    "sample_mismatches": [
+      {
+        "comp_sample": [
+          [
+            7
+          ]
+        ],
+        "compiled_params": [
+          20
+        ],
+        "compiled_sql": "SELECT COUNT(*) AS \"agg_0\"\nFROM \"Student\"\nWHERE \"Student\".\"Age\" > ?;",
+        "db_id": "pets_1",
+        "gold_sample": [
+          [
+            0
+          ]
+        ],
+        "gold_sql": "SELECT count(*) FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid WHERE T1.age  >  20",
+        "id": "spider_51",
+        "reason": "multiset_mismatch_at_0"
+      },
+      {
+        "comp_sample": [
+          [
+            7
+          ]
+        ],
+        "compiled_params": [
+          20
+        ],
+        "compiled_sql": "SELECT COUNT(*) AS \"agg_0\"\nFROM \"Student\"\nWHERE \"Student\".\"Age\" > ?;",
+        "db_id": "pets_1",
+        "gold_sample": [
+          [
+            0
+          ]
+        ],
+        "gold_sql": "SELECT count(*) FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid WHERE T1.age  >  20",
+        "id": "spider_52",
+        "reason": "multiset_mismatch_at_0"
+      },
+      {
+        "comp_sample": [
+          [
+            "Linda",
+            18
+          ],
+          [
+            "Tracy",
+            19
+          ]
+        ],
+        "compiled_params": [],
+        "compiled_sql": "SELECT DISTINCT \"Student\".\"Fname\", \"Student\".\"Age\"\nFROM \"Student\";",
+        "db_id": "pets_1",
+        "gold_sample": [
+          [
+            "Linda",
+            18
+          ],
+          [
+            "Tracy",
+            19
+          ]
+        ],
+        "gold_sql": "SELECT DISTINCT T1.fname ,  T1.age FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid",
+        "id": "spider_75",
+        "reason": "row_count_mismatch:2!=32"
+      },
+      {
+        "comp_sample": [
+          [
+            "Linda",
+            18
+          ],
+          [
+            "Tracy",
+            19
+          ]
+        ],
+        "compiled_params": [],
+        "compiled_sql": "SELECT DISTINCT \"Student\".\"Fname\", \"Student\".\"Age\"\nFROM \"Student\";",
+        "db_id": "pets_1",
+        "gold_sample": [
+          [
+            "Linda",
+            18
+          ],
+          [
+            "Tracy",
+            19
+          ]
+        ],
+        "gold_sql": "SELECT DISTINCT T1.fname ,  T1.age FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid",
+        "id": "spider_76",
+        "reason": "row_count_mismatch:2!=32"
+      },
+      {
+        "comp_sample": [
+          [
+            1,
+            1001
+          ],
+          [
+            1,
+            1002
+          ]
+        ],
+        "compiled_params": [],
+        "compiled_sql": "SELECT COUNT(*) AS \"agg_0\", \"Student\".\"StuID\"\nFROM \"Student\"\nGROUP BY \"Student\".\"StuID\";",
+        "db_id": "pets_1",
+        "gold_sample": [
+          [
+            1,
+            1001
+          ],
+          [
+            2,
+            1002
+          ]
+        ],
+        "gold_sql": "SELECT count(*) ,  T1.stuid FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid GROUP BY T1.stuid",
+        "id": "spider_79",
+        "reason": "row_count_mismatch:2!=34"
+      },
+      {
+        "comp_sample": [
+          [
+            1,
+            1001
+          ],
+          [
+            1,
+            1002
+          ]
+        ],
+        "compiled_params": [],
+        "compiled_sql": "SELECT COUNT(*) AS \"agg_0\", \"Student\".\"StuID\"\nFROM \"Student\"\nGROUP BY \"Student\".\"StuID\";",
+        "db_id": "pets_1",
+        "gold_sample": [
+          [
+            1,
+            1001
+          ],
+          [
+            2,
+            1002
+          ]
+        ],
+        "gold_sql": "SELECT count(*) ,  T1.stuid FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid GROUP BY T1.stuid",
+        "id": "spider_80",
+        "reason": "row_count_mismatch:2!=34"
+      },
+      {
+        "comp_sample": [
+          [
+            "africa",
+            1
+          ],
+          [
+            "america",
+            1
+          ]
+        ],
+        "compiled_params": [],
+        "compiled_sql": "SELECT \"continents\".\"Continent\", COUNT(*) AS \"agg_1\"\nFROM \"continents\"\nGROUP BY \"continents\".\"Continent\";",
+        "db_id": "car_1",
+        "gold_sample": [
+          [
+            "america",
+            4
+          ],
+          [
+            "asia",
+            7
+          ]
+        ],
+        "gold_sql": "SELECT T1.Continent ,  count(*) FROM CONTINENTS AS T1 JOIN COUNTRIES AS T2 ON T1.ContId  =  T2.continent JOIN car_makers AS T3 ON T2.CountryId  =  T3.Country GROUP BY T1.Continent;",
+        "id": "spider_105",
+        "reason": "row_count_mismatch:3!=5"
+      },
+      {
+        "comp_sample": [
+          [
+            "africa",
+            1
+          ],
+          [
+            "america",
+            1
+          ]
+        ],
+        "compiled_params": [],
+        "compiled_sql": "SELECT \"continents\".\"Continent\", COUNT(*) AS \"agg_1\"\nFROM \"continents\"\nGROUP BY \"continents\".\"Continent\";",
+        "db_id": "car_1",
+        "gold_sample": [
+          [
+            "america",
+            4
+          ],
+          [
+            "asia",
+            7
+          ]
+        ],
+        "gold_sql": "SELECT T1.Continent ,  count(*) FROM CONTINENTS AS T1 JOIN COUNTRIES AS T2 ON T1.ContId  =  T2.continent JOIN car_makers AS T3 ON T2.CountryId  =  T3.Country GROUP BY T1.Continent;",
+        "id": "spider_106",
+        "reason": "row_count_mismatch:3!=5"
+      },
+      {
+        "comp_sample": [],
+        "compiled_params": [
+          "amc hornet sportabout sw"
+        ],
+        "compiled_sql": "SELECT \"cars_data\".\"Accelerate\"\nFROM \"car_names\"\nINNER JOIN \"cars_data\" ON \"cars_data\".\"Id\" = \"car_names\".\"MakeId\"\nWHERE \"car_names\".\"Make\" = ?;",
+        "db_id": "car_1",
+        "gold_sample": [
+          [
+            13.5
+          ]
+        ],
+        "gold_sql": "SELECT T1.Accelerate FROM CARS_DATA AS T1 JOIN CAR_NAMES AS T2 ON T1.Id  =  T2.MakeId WHERE T2.Make  =  'amc hornet sportabout (sw)';",
+        "id": "spider_111",
+        "reason": "row_count_mismatch:1!=0"
+      },
+      {
+        "comp_sample": [],
+        "compiled_params": [
+          "amc hornet sportabout sw"
+        ],
+        "compiled_sql": "SELECT \"cars_data\".\"Accelerate\"\nFROM \"car_names\"\nINNER JOIN \"cars_data\" ON \"cars_data\".\"Id\" = \"car_names\".\"MakeId\"\nWHERE \"car_names\".\"Make\" = ?;",
+        "db_id": "car_1",
+        "gold_sample": [
+          [
+            13.5
+          ]
+        ],
+        "gold_sql": "SELECT T1.Accelerate FROM CARS_DATA AS T1 JOIN CAR_NAMES AS T2 ON T1.Id  =  T2.MakeId WHERE T2.Make  =  'amc hornet sportabout (sw)';",
+        "id": "spider_112",
+        "reason": "row_count_mismatch:1!=0"
+      }
+    ],
+    "total": 570
+  }
+}

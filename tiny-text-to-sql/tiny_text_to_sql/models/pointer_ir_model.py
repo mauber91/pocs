@@ -43,6 +43,7 @@ class PointerIRModelConfig:
     dropout: float = 0.1
     freeze_encoder: bool = False
     use_aux_linking: bool = False  # training-only auxiliary table/column linking heads (0 inference params)
+    pretrained_num_layers: Optional[int] = None  # optional structured layer pruning for pretrained backbone
 
 
 class RATMultiHeadAttention(nn.Module):
@@ -159,6 +160,12 @@ class PretrainedRATEncoder(nn.Module):
         )
         if hasattr(self.backbone, "set_use_kernels"):
             self.backbone.set_use_kernels(False)
+        if cfg.pretrained_num_layers is not None and hasattr(self.backbone, "encoder") and hasattr(self.backbone.encoder, "layer"):
+            self.backbone.encoder.layer = nn.ModuleList(
+                list(self.backbone.encoder.layer)[: cfg.pretrained_num_layers]
+            )
+            if hasattr(self.backbone.config, "num_hidden_layers"):
+                self.backbone.config.num_hidden_layers = cfg.pretrained_num_layers
         enc_hidden = int(self.backbone.config.hidden_size)
         if cfg.freeze_encoder:
             for p in self.backbone.parameters():
@@ -394,6 +401,61 @@ class PointerIRModel(nn.Module):
         if aux_losses and aux_loss_weight > 0.0:
             return dec_loss + aux_loss_weight * torch.stack(aux_losses).mean()
         return dec_loss
+
+    def forward_batch_logits(
+        self,
+        input_ids: torch.Tensor,
+        rel_ids: torch.Tensor,
+        attention_mask: torch.Tensor,
+        encoded_list: Sequence[EncodedInput],
+        action_spaces: Sequence[ActionSpace],
+        target_action_seqs: Sequence[List[int]],
+    ) -> List[torch.Tensor]:
+        """Return per-example step logit tensors `(L_b, A_b)` for soft-logit KL knowledge distillation."""
+        device = input_ids.device
+        enc_memory = self.encoder(input_ids, rel_ids, attention_mask)
+        B = enc_memory.size(0)
+
+        dec_in_vecs: List[torch.Tensor] = []
+        banks: List[Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]] = []
+        lengths: List[int] = []
+        for b in range(B):
+            h_t, h_c, h_fk, h_q = self._build_dynamic_banks(enc_memory[b], encoded_list[b])
+            banks.append((h_t, h_c, h_fk, h_q))
+            inp_ids = torch.tensor(target_action_seqs[b][:-1], dtype=torch.long, device=device)
+            lengths.append(inp_ids.numel())
+            dec_in_vecs.append(self._embed_action_ids(inp_ids, action_spaces[b], h_t, h_c, h_fk, h_q))
+
+        max_t = max(lengths)
+        D = enc_memory.size(-1)
+        padded_dec_in = enc_memory.new_zeros((B, max_t, D))
+        tgt_key_padding_mask = torch.ones((B, max_t), dtype=torch.bool, device=device)
+        for b, vec in enumerate(dec_in_vecs):
+            L_b = vec.size(0)
+            padded_dec_in[b, :L_b] = vec
+            tgt_key_padding_mask[b, :L_b] = False
+
+        pos = torch.arange(max_t, device=device).unsqueeze(0).expand(B, max_t)
+        padded_dec_in = padded_dec_in + self.dec_pos_emb(pos)
+        causal_mask = nn.Transformer.generate_square_subsequent_mask(max_t, device=device)
+        mem_key_padding_mask = attention_mask == 0
+
+        dec_out = self.dec_ln(
+            self.decoder(
+                tgt=padded_dec_in,
+                memory=enc_memory,
+                tgt_mask=causal_mask,
+                tgt_key_padding_mask=tgt_key_padding_mask,
+                memory_key_padding_mask=mem_key_padding_mask,
+            )
+        )
+
+        out_logits: List[torch.Tensor] = []
+        for b in range(B):
+            L_b = lengths[b]
+            h_t, h_c, h_fk, h_q = banks[b]
+            out_logits.append(self._score_actions(dec_out[b, :L_b], h_t, h_c, h_fk, h_q))
+        return out_logits
 
     @torch.no_grad()
     def decode_constrained(

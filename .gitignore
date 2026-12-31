@@ -12,7 +12,15 @@ venv/
 # Local caches and downloaded raw datasets (keep PROVENANCE.json)
 **/data/hf_cache/
 tiny-text-to-sql/data/raw/spider/*.json
+tiny-text-to-sql/data/raw/spider/*.zip
+tiny-text-to-sql/data/raw/spider/database/
 !tiny-text-to-sql/data/raw/spider/PROVENANCE.json
+
+# WebAssembly demo dependencies and exported model weights (rebuilt via prepare_web_demo_assets.py)
+tiny-text-to-sql/web-demo/node_modules/
+tiny-text-to-sql/web-demo/assets/models/*/encoder_int8.onnx
+tiny-text-to-sql/web-demo/assets/models/*/decoder_int8.onnx
+tiny-text-to-sql/web-demo/assets/models/*/heads.bin
 
 # OS artifacts
 .DS_Store

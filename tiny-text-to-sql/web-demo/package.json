@@ -1,0 +1,15 @@
+{
+  "name": "tiny-text-to-sql-web-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-backend WebAssembly browser demo for Tiny Text-to-SQL (10.6 MB - 21.4 MB ONNX INT8 + Pointer-IR Grammar Mask + sql.js)",
+  "scripts": {
+    "start": "node serve.mjs",
+    "test:parity": "node engine/parity_test.mjs"
+  },
+  "dependencies": {
+    "onnxruntime-web": "^1.21.0",
+    "sql.js": "^1.13.0"
+  }
+}

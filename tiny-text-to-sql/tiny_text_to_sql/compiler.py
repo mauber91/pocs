@@ -439,7 +439,8 @@ def compile_ir(
                 bound = normalize_literal(pred.values[0], question_tokens, col.col_type, op=pred.op)
             except ValueError as exc:
                 raise CompileError(CompileErrorCode.INVALID_LITERAL, str(exc)) from exc
-            where_clauses.append(f"{qcol} {_OP_SQL[pred.op]} ?")
+            collate = " COLLATE NOCASE" if col.col_type == ColumnType.TEXT and pred.op in (CompOp.EQ, CompOp.NEQ) else ""
+            where_clauses.append(f"{qcol} {_OP_SQL[pred.op]} ?{collate}")
             params.append(bound)
 
     # Pass 4: Implicit GROUP BY & ORDER BY validation

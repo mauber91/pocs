@@ -466,12 +466,15 @@ def convert_spider_example(
                 f"LIMIT {lim_int} not alignable to question span or closed const 0..10.",
             )
 
-    # 9. VIA table hint when SELECT COUNT(*) has no column pointers on a multi-table schema
+    # 9. VIA table hints for both COUNT(*)-only queries and unreferenced existential INNER JOIN tables
     via_tables: Tuple[int, ...] = ()
     touched_tables = {schema.get_column(item.col_index).table_index for item in select_items if item.col_index is not None}
     touched_tables |= {schema.get_column(p.col_index).table_index for p in predicates}
     touched_tables |= {schema.get_column(o.col_index).table_index for o in order_items if o.col_index is not None}
-    if not touched_tables and len(from_table_ids) == 1:
+    unreferenced_from = tuple(sorted(set(from_table_ids) - touched_tables))
+    if unreferenced_from:
+        via_tables = unreferenced_from
+    elif not touched_tables and len(from_table_ids) == 1:
         via_tables = (from_table_ids[0],)
 
     prog = QueryIR(
@@ -487,9 +490,27 @@ def convert_spider_example(
         ir_tokens = tuple(serialize_ir(prog))
         compiled: CompiledQuery = compile_ir(prog, schema, q_tokens)
     except (CompileError, ValueError) as exc:
-        return SpiderConversionResult(
-            index, db_id, question, gold_sql, CoverageCategory.EXCLUDED_COMPILER_REJECT, str(exc)
-        )
+        # Fallback when Spider's tables.json omits an FK for an unreferenced FROM table (e.g., flight_2)
+        if via_tables and touched_tables:
+            prog = QueryIR(
+                select_items=tuple(select_items),
+                distinct=bool(sel_distinct),
+                via_tables=(),
+                predicates=tuple(predicates),
+                order_by=tuple(order_items),
+                limit=limit_expr,
+            )
+            try:
+                ir_tokens = tuple(serialize_ir(prog))
+                compiled = compile_ir(prog, schema, q_tokens)
+            except (CompileError, ValueError) as exc2:
+                return SpiderConversionResult(
+                    index, db_id, question, gold_sql, CoverageCategory.EXCLUDED_COMPILER_REJECT, str(exc2)
+                )
+        else:
+            return SpiderConversionResult(
+                index, db_id, question, gold_sql, CoverageCategory.EXCLUDED_COMPILER_REJECT, str(exc)
+            )
 
     exec_verified: Optional[bool] = None
     if sqlite_db_path is not None and sqlite_db_path.exists() and compiled.sql is not None:

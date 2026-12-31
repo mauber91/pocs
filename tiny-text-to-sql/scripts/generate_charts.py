@@ -1,0 +1,999 @@
+"""
+Generate 4 publication-grade PNG comparison charts directly from verified JSON result files:
+  1. results/charts/01_synthetic_before_after.png    — Model progression & Before/After on Synthetic v2 (+ Inkling 2 Mini)
+  2. results/charts/02_spider_and_error_reduction.png — Spider / Spider-Syn progression (+ Inkling component match) & Error Taxonomy
+  3. results/charts/03_size_latency_pareto.png       — Log-scale Disk Size & Latency Pareto Frontier (21 MB CPU vs 16.8 GB LLM)
+  4. results/charts/04_quantization_and_calibration.png — FP32->INT8->INT4 Quantization Cliff & Abstention Calibration Sweep
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import sys
+from typing import Any, Dict, List
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import matplotlib.ticker as mticker
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+RES_DIR = ROOT / "data" / "results"
+OUT_DIR = ROOT / "results" / "charts"
+
+
+def _load(name: str) -> Dict[str, Any]:
+    return json.loads((RES_DIR / name).read_text(encoding="utf-8"))
+
+
+def _setup_style() -> None:
+    plt.rcParams.update({
+        "figure.facecolor": "#FFFFFF",
+        "axes.facecolor": "#F8FAFC",
+        "axes.edgecolor": "#CBD5E1",
+        "axes.linewidth": 0.9,
+        "axes.grid": True,
+        "grid.color": "#E2E8F0",
+        "grid.linestyle": "--",
+        "grid.linewidth": 0.7,
+        "font.family": "DejaVu Sans",
+        "font.size": 10,
+        "axes.titlesize": 12.5,
+        "axes.titleweight": "bold",
+        "axes.labelsize": 10.5,
+        "axes.labelweight": "bold",
+        "xtick.labelsize": 9.5,
+        "ytick.labelsize": 9.5,
+        "legend.frameon": True,
+        "legend.facecolor": "#FFFFFF",
+        "legend.edgecolor": "#CBD5E1",
+        "legend.fontsize": 8.8,
+    })
+
+
+def chart_01_synthetic_before_after(
+    p0: Dict[str, Any],
+    pilot: Dict[str, Any],
+    h6: Dict[str, Any],
+    h6_onnx: Dict[str, Any],
+    inkling: Dict[str, Any],
+) -> Path:
+    splits = [
+        ("val_iid", "IID (Seen Domains,\nShuffled Slots)"),
+        ("val_unseen_schema", "Unseen Schemas\n(3 Held-Out Domains)"),
+        ("val_unseen_skeleton", "Unseen Skeletons\n(Top-K & 3-Hop)"),
+        ("val_unseen_paraphrase", "Unseen Synonyms\n(Terse Paraphrases)"),
+    ]
+
+    p1_s = pilot["models"]["P1_DirectSQL_30M_Scratch"]["synthetic_v2_validation"]
+    p2_s = pilot["models"]["P2_PointerIR_30M_Scratch"]["synthetic_v2_validation"]
+    p3b_s = pilot["models"]["P3b_PointerIR_34M_MiniLM"]["synthetic_v2_validation"]
+    p3a_s = pilot["models"]["P3a_PointerIR_19M_ELECTRA"]["synthetic_v2_validation"]
+    h6_s = h6["models"]["P3a_H6_full131_Inkling2Mini"]["synthetic_v2_validation"]
+    ink_s = inkling["synthetic_v2_validation"]
+
+    series = [
+        ("P0 Heuristic (0M)", [p0["synthetic_v2_validation"][k]["exec_acc_pct"] for k, _ in splits], "#94A3B8"),
+        ("P1 Direct-SQL (27.9M)", [p1_s[k]["exec_acc_pct"] for k, _ in splits], "#EF4444"),
+        ("P2 Ptr-IR Scratch (29.2M)", [p2_s[k]["exec_acc_pct"] for k, _ in splits], "#F59E0B"),
+        ("P3b MiniLM (34.8M)", [p3b_s[k]["exec_acc_pct"] for k, _ in splits], "#8B5CF6"),
+        ("P3a ELECTRA Before (18.9M)", [p3a_s[k]["exec_acc_pct"] for k, _ in splits], "#3B82F6"),
+        ("P3a_H6 After (18.9M, 21MB)", [h6_s[k]["exec_acc_pct"] for k, _ in splits], "#10B981"),
+        ("Inkling-2-Mini (26.4B Teacher)", [ink_s[k]["exec_acc_pct"] for k, _ in splits], "#0F172A"),
+    ]
+
+    fig, ax = plt.subplots(figsize=(14.5, 6.4), dpi=300)
+    x = np.arange(len(splits))
+    n_m = len(series)
+    width = 0.115
+    offsets = (np.arange(n_m) - (n_m - 1) / 2.0) * width
+
+    for idx, (label, vals, color) in enumerate(series):
+        edge = "#065F46" if "P3a_H6" in label else ("#000000" if "Inkling" in label else "none")
+        lw = 1.4 if ("P3a_H6" in label or "Inkling" in label) else 0.0
+        hatch = "//" if "Inkling" in label else None
+        bars = ax.bar(
+            x + offsets[idx], vals, width=width * 0.92, label=label, color=color,
+            edgecolor=edge, linewidth=lw, hatch=hatch, zorder=3,
+        )
+        for b, v in zip(bars, vals):
+            ax.text(
+                b.get_x() + b.get_width() / 2.0,
+                v + 1.1,
+                f"{v:.0f}%" if v >= 10 else f"{v:.1f}%",
+                ha="center", va="bottom", fontsize=7.5,
+                fontweight="bold" if ("P3a_H6" in label or "Inkling" in label) else "normal",
+                color="#0F172A", rotation=90 if v > 88 else 0,
+            )
+
+    # Annotate key Before -> After H6 deltas
+    # Unseen Schema delta
+    v_before_us = p3a_s["val_unseen_schema"]["exec_acc_pct"]
+    v_after_us = h6_s["val_unseen_schema"]["exec_acc_pct"]
+    ax.annotate(
+        f"+{v_after_us - v_before_us:.1f} pp\n(H6)",
+        xy=(1 + offsets[5], v_after_us + 5.5),
+        xytext=(1 + offsets[4] - 0.03, v_after_us + 15.5),
+        ha="center", fontsize=8.5, fontweight="bold", color="#047857",
+        bbox=dict(boxstyle="round,pad=0.25", fc="#ECFDF5", ec="#10B981", lw=1),
+        arrowprops=dict(arrowstyle="->", color="#047857", lw=1.3),
+    )
+
+    # Unseen Paraphrase delta
+    v_before_up = p3a_s["val_unseen_paraphrase"]["exec_acc_pct"]
+    v_after_up = h6_s["val_unseen_paraphrase"]["exec_acc_pct"]
+    ax.annotate(
+        f"+{v_after_up - v_before_up:.1f} pp!\n(Inkling Distill)",
+        xy=(3 + offsets[5], v_after_up + 5.5),
+        xytext=(3 + offsets[4] - 0.04, v_after_up + 16.5),
+        ha="center", fontsize=8.8, fontweight="bold", color="#047857",
+        bbox=dict(boxstyle="round,pad=0.25", fc="#ECFDF5", ec="#10B981", lw=1.2),
+        arrowprops=dict(arrowstyle="->", color="#047857", lw=1.4),
+    )
+
+    ax.set_xticks(x)
+    ax.set_xticklabels([lbl for _, lbl in splits], fontweight="bold")
+    ax.set_ylabel("3-Fixture SQLite Execution Accuracy (%)")
+    ax.set_ylim(0, 114)
+    ax.set_title(
+        "Synthetic v2 Benchmark: Full Model Progression & Before/After Inkling-2-Mini Distillation\n"
+        "(All models graded identically across 3 SQLite fixtures per database; Inkling-2-Mini = 26.4B / 16.45 GiB Teacher Baseline)",
+        pad=12,
+    )
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=4, frameon=True)
+    ax.set_axisbelow(True)
+    fig.tight_layout()
+    out = OUT_DIR / "01_synthetic_before_after.png"
+    fig.savefig(out, bbox_inches="tight")
+    plt.close(fig)
+    return out
+
+
+def chart_02_spider_and_errors(
+    p0: Dict[str, Any],
+    pilot: Dict[str, Any],
+    diag: Dict[str, Any],
+    h6: Dict[str, Any],
+    h6_onnx: Dict[str, Any],
+    inkling: Dict[str, Any],
+) -> Path:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15.5, 6.2), dpi=300, gridspec_kw={"width_ratios": [1.35, 1.0]})
+
+    # --- Left Panel: Spider & Spider-Syn Progression (Exact IR + Table-Set vs Inkling) ---
+    models_left = [
+        ("P0\nHeuristic\n(0M)",
+         p0["spider_v1_slice"]["spider_dev_tier1"]["ir_exact_pct"],
+         p0["spider_v1_slice"]["spider_syn_dev_tier1"]["ir_exact_pct"],
+         p0["spider_v1_slice"]["spider_dev_tier1"]["table_set_match_pct"],
+         p0["spider_v1_slice"]["spider_syn_dev_tier1"]["table_set_match_pct"]),
+        ("P2\nScratch\n(29.2M)",
+         pilot["models"]["P2_PointerIR_30M_Scratch"]["spider_v1_slice"]["spider_dev_tier1"]["ir_exact_pct"],
+         pilot["models"]["P2_PointerIR_30M_Scratch"]["spider_v1_slice"]["spider_syn_dev_tier1"]["ir_exact_pct"],
+         pilot["models"]["P2_PointerIR_30M_Scratch"]["spider_v1_slice"]["spider_dev_tier1"]["table_set_match_pct"],
+         pilot["models"]["P2_PointerIR_30M_Scratch"]["spider_v1_slice"]["spider_syn_dev_tier1"]["table_set_match_pct"]),
+        ("P3b\nMiniLM\n(34.8M)",
+         pilot["models"]["P3b_PointerIR_34M_MiniLM"]["spider_v1_slice"]["spider_dev_tier1"]["ir_exact_pct"],
+         pilot["models"]["P3b_PointerIR_34M_MiniLM"]["spider_v1_slice"]["spider_syn_dev_tier1"]["ir_exact_pct"],
+         pilot["models"]["P3b_PointerIR_34M_MiniLM"]["spider_v1_slice"]["spider_dev_tier1"]["table_set_match_pct"],
+         pilot["models"]["P3b_PointerIR_34M_MiniLM"]["spider_v1_slice"]["spider_syn_dev_tier1"]["table_set_match_pct"]),
+        ("P3a Before\nBeam-4\n(18.9M)",
+         diag["diagnosis"]["beam_comparison"]["spider_dev_tier1"]["beam4_rerank_exact_pct"],
+         diag["diagnosis"]["beam_comparison"]["spider_syn_dev_tier1"]["beam4_rerank_exact_pct"],
+         pilot["models"]["P3a_PointerIR_19M_ELECTRA"]["spider_v1_slice"]["spider_dev_tier1"]["table_set_match_pct"],
+         pilot["models"]["P3a_PointerIR_19M_ELECTRA"]["spider_v1_slice"]["spider_syn_dev_tier1"]["table_set_match_pct"]),
+        ("P3a_H6 After\nBeam-4\n(18.9M)",
+         h6["models"]["P3a_H6_full131_Inkling2Mini"]["spider_v1_slice"]["spider_dev_tier1_beam4_rerank"]["beam4_rerank_exact_pct"],
+         h6["models"]["P3a_H6_full131_Inkling2Mini"]["spider_v1_slice"]["spider_syn_dev_tier1_beam4_rerank"]["beam4_rerank_exact_pct"],
+         h6["models"]["P3a_H6_full131_Inkling2Mini"]["spider_v1_slice"]["spider_dev_tier1_greedy"]["table_set_match_pct"],
+         h6["models"]["P3a_H6_full131_Inkling2Mini"]["spider_v1_slice"]["spider_syn_dev_tier1_greedy"]["table_set_match_pct"]),
+        ("P3a_H6\nONNX INT8\n(21.4MB CPU)",
+         h6_onnx["cpu_benchmarks"]["onnx_int8_cpu"]["spider_dev_tier1"]["ir_exact_pct"],
+         h6_onnx["cpu_benchmarks"]["onnx_int8_cpu"]["spider_syn_dev_tier1"]["ir_exact_pct"],
+         None,
+         None),
+        ("Inkling-2-Mini\n(26.4B, n=150)\n[Table Match*]",
+         None,
+         None,
+         inkling["spider_v1_slice"]["spider_dev_tier1"]["table_set_match_pct"],
+         inkling["spider_v1_slice"]["spider_syn_dev_tier1"]["table_set_match_pct"]),
+    ]
+
+    x = np.arange(len(models_left))
+    w = 0.34
+    sp_vals = [m[1] if m[1] is not None else 0 for m in models_left]
+    syn_vals = [m[2] if m[2] is not None else 0 for m in models_left]
+    sp_tbl = [m[3] for m in models_left]
+    syn_tbl = [m[4] for m in models_left]
+
+    # Plot Exact IR bars for tiny models (indices 0..5)
+    b1 = ax1.bar(x[:-1] - w / 2, sp_vals[:-1], width=w, color="#2563EB", label="Spider Dev Exact IR (n=583)", zorder=3)
+    b2 = ax1.bar(x[:-1] + w / 2, syn_vals[:-1], width=w, color="#10B981", label="Spider-Syn Dev Exact IR (n=570)", zorder=3)
+
+    # Plot Inkling Table-Set Match bars at index 6 (distinct hatch so never confused with IR exact!)
+    ink_t1 = ax1.bar(x[-1] - w / 2, sp_tbl[-1], width=w, color="#1E293B", hatch="//", edgecolor="#2563EB", lw=1.3,
+                     label="Table-Set Match (Spider / Syn)", zorder=3)
+    ink_t2 = ax1.bar(x[-1] + w / 2, syn_tbl[-1], width=w, color="#334155", hatch="//", edgecolor="#10B981", lw=1.3, zorder=3)
+
+    # Overlay table-set match diamonds for P0..P3a_H6 so apples-to-apples table grounding vs Inkling is crystal clear!
+    xs_t = [i for i in range(5)]
+    ax1.plot([i - w / 2 for i in xs_t], [sp_tbl[i] for i in xs_t], "D--", color="#1D4ED8", markersize=5.5, lw=1.2,
+             label="Spider Table-Set Match (%)", zorder=4)
+    ax1.plot([i + w / 2 for i in xs_t], [syn_tbl[i] for i in xs_t], "o--", color="#047857", markersize=5.5, lw=1.2,
+             label="Spider-Syn Table-Set Match (%)", zorder=4)
+
+    for b in list(b1) + list(b2):
+        h = b.get_height()
+        ax1.text(b.get_x() + b.get_width() / 2, h + 1.0, f"{h:.1f}%", ha="center", va="bottom", fontsize=7.8, fontweight="bold")
+    for b in list(ink_t1) + list(ink_t2):
+        h = b.get_height()
+        ax1.text(b.get_x() + b.get_width() / 2, h + 1.2, f"{h:.1f}%\n(tbl)", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color="#0F172A")
+
+    # Highlight +5.6 pp Spider-Syn jump from P3a Before -> P3a_H6 After (clean whitespace above)
+    ax1.annotate(
+        "+5.6 pp\nSpider-Syn!",
+        xy=(4 + w / 2, syn_vals[4] + 5.5),
+        xytext=(4.95, 95.5),
+        ha="center", fontsize=8.5, fontweight="bold", color="#047857",
+        bbox=dict(boxstyle="round,pad=0.25", fc="#ECFDF5", ec="#10B981"),
+        arrowprops=dict(arrowstyle="->", color="#047857", lw=1.4),
+    )
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([m[0] for m in models_left], fontsize=8.5)
+    ax1.set_ylabel("Accuracy / Component Match (%)")
+    ax1.set_ylim(0, 108)
+    ax1.set_title("Real Human Unseen-DB Benchmarks (Spider & Spider-Syn)\n*Inkling SQL uses Table-Set Match (no Spider .sqlite DBs local)")
+    ax1.legend(loc="upper left", fontsize=7.6, ncol=1)
+    ax1.set_axisbelow(True)
+
+    # --- Right Panel: Before vs After Spider-Syn Failure Taxonomy (n=570) ---
+    tax_before = diag["diagnosis"]["error_taxonomy"]["spider_syn_dev_tier1"]["counts"]
+    tax_after = h6["models"]["P3a_H6_full131_Inkling2Mini"]["spider_v1_slice"]["spider_syn_dev_tier1_beam4_rerank"]["taxonomy_beam4_rerank"]
+
+    def group_tax(t: Dict[str, int]) -> List[int]:
+        exact = t.get("EXACT_MATCH", 0) + t.get("SELECT_COL_ORDER_ONLY", 0) + t.get("SEMANTIC_EQUIV_DIFF_IR", 0)
+        sch_link = t.get("SCHEMA_LINK_TABLE_OR_JOIN", 0) + t.get("SCHEMA_LINK_SELECT_COL", 0) + t.get("WHERE_COL_LINK_ERROR", 0)
+        agg_ord = t.get("AGG_OR_DISTINCT_ERROR", 0) + t.get("ORDER_OR_LIMIT_ERROR", 0)
+        lit_op = t.get("WHERE_LITERAL_SPAN_ERROR", 0) + t.get("WHERE_OP_ERROR", 0) + t.get("MISSING_OR_EXTRA_WHERE", 0)
+        comp = sum(v for k, v in t.items() if k.startswith("COMPILER_REJECT"))
+        return [exact, sch_link, agg_ord, lit_op, comp]
+
+    g_bef = group_tax(tax_before)
+    g_aft = group_tax(tax_after)
+    cats = ["Exact / Equiv\nMatch", "Schema Linking\n(Table/Col/Join)", "Agg / Distinct /\nOrder / Limit", "WHERE Op /\nSpan / Missing", "Compiler\nReject"]
+    colors = ["#10B981", "#EF4444", "#F59E0B", "#3B82F6", "#64748B"]
+
+    y_pos = np.array([1, 0])
+    labels_y = ["P3a Before\n(Greedy, 5,170 rows)", "P3a_H6 After\n(Beam-4, +Inkling)"]
+    for row_idx, vals in enumerate([g_bef, g_aft]):
+        left = 0.0
+        for c_idx, v in enumerate(vals):
+            pct = 100.0 * v / 570.0
+            ax2.barh(
+                y_pos[row_idx], pct, left=left, height=0.45, color=colors[c_idx],
+                edgecolor="#FFFFFF", linewidth=1.0,
+                label=cats[c_idx] if row_idx == 0 else None, zorder=3,
+            )
+            if pct >= 6.5:
+                ax2.text(
+                    left + pct / 2.0, y_pos[row_idx], f"{v}\n({pct:.1f}%)",
+                    ha="center", va="center", color="#FFFFFF", fontsize=8.5, fontweight="bold",
+                )
+            left += pct
+
+    ax2.set_yticks(y_pos)
+    ax2.set_yticklabels(labels_y, fontweight="bold")
+    ax2.set_xlim(0, 100)
+    ax2.set_xlabel("Share of Spider-Syn Queries (n = 570)")
+    ax2.set_title(f"Spider-Syn Failure Breakdown: Before vs. After H6\n(Exact/Equiv: {g_bef[0]} -> {g_aft[0]} | Schema-Link Errors: {g_bef[1]} -> {g_aft[1]})")
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=3, fontsize=8.0)
+    ax2.set_axisbelow(True)
+
+    fig.tight_layout()
+    out = OUT_DIR / "02_spider_and_error_reduction.png"
+    fig.savefig(out, bbox_inches="tight")
+    plt.close(fig)
+    return out
+
+
+def chart_03_size_latency_pareto(
+    p0: Dict[str, Any],
+    pilot: Dict[str, Any],
+    h6: Dict[str, Any],
+    h6_onnx: Dict[str, Any],
+    inkling: Dict[str, Any],
+) -> Path:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15.0, 6.0), dpi=300)
+
+    def avg_unseen(d: Dict[str, Any]) -> float:
+        return 0.5 * (d["val_unseen_schema"]["exec_acc_pct"] + d["val_unseen_paraphrase"]["exec_acc_pct"])
+
+    p1 = pilot["models"]["P1_DirectSQL_30M_Scratch"]
+    p2 = pilot["models"]["P2_PointerIR_30M_Scratch"]
+    p3b = pilot["models"]["P3b_PointerIR_34M_MiniLM"]
+    p3a = pilot["models"]["P3a_PointerIR_19M_ELECTRA"]
+    p3a_h6 = h6["models"]["P3a_H6_full131_Inkling2Mini"]
+    onnx_i8 = h6_onnx["cpu_benchmarks"]["onnx_int8_cpu"]
+    ink_s = inkling["synthetic_v2_validation"]
+
+    # Points: (name, disk_mb, lat_p50_ms, avg_unseen_exec, unseen_schema_exec, color, marker, size)
+    points = [
+        ("P1 Direct-SQL\n(28M FP16-est)", p1["est_fp16_mb"], p1["synthetic_v2_validation"]["val_unseen_schema"]["p50_ms"],
+         avg_unseen(p1["synthetic_v2_validation"]), p1["synthetic_v2_validation"]["val_unseen_schema"]["exec_acc_pct"], "#EF4444", "X", 110),
+        ("P2 Scratch Ptr-IR\n(29M INT8-est)", p2["est_int8_mb"], p2["synthetic_v2_validation"]["val_unseen_schema"]["p50_ms"],
+         avg_unseen(p2["synthetic_v2_validation"]), p2["synthetic_v2_validation"]["val_unseen_schema"]["exec_acc_pct"], "#F59E0B", "s", 110),
+        ("P3b MiniLM\n(35M INT8-est)", p3b["est_int8_mb"], p3b["synthetic_v2_validation"]["val_unseen_schema"]["p50_ms"],
+         avg_unseen(p3b["synthetic_v2_validation"]), p3b["synthetic_v2_validation"]["val_unseen_schema"]["exec_acc_pct"], "#8B5CF6", "^", 120),
+        ("P3a Before\n(19M PyTorch GPU)", p3a["est_int8_mb"], p3a["synthetic_v2_validation"]["val_unseen_schema"]["p50_ms"],
+         avg_unseen(p3a["synthetic_v2_validation"]), p3a["synthetic_v2_validation"]["val_unseen_schema"]["exec_acc_pct"], "#3B82F6", "o", 125),
+        ("P3a_H6 Champion\n(21.4MB ONNX INT8 CPU!)", h6_onnx["artifact_sizes"]["int8_bundle"]["total_with_tokenizer_mb"],
+         onnx_i8["val_unseen_schema"]["total_p50_ms"],
+         0.5 * (onnx_i8["val_unseen_schema"]["exec_acc_pct"] + onnx_i8["val_unseen_paraphrase"]["exec_acc_pct"]),
+         onnx_i8["val_unseen_schema"]["exec_acc_pct"], "#10B981", "*", 320),
+        ("Inkling-2-Mini\n(26.4B, 16.45 GiB GB10)", inkling["reported_gguf_disk_mb"],
+         ink_s["val_unseen_schema"]["p50_ms"],
+         avg_unseen(ink_s), ink_s["val_unseen_schema"]["exec_acc_pct"], "#0F172A", "D", 150),
+    ]
+
+    # Left: Log Disk Size vs Avg(Unseen Schema, Unseen Paraphrase) Exec Accuracy
+    ax1.axvline(30.0, color="#DC2626", linestyle="--", linewidth=1.6, zorder=2)
+    ax1.text(35.0, 96.0, "30 MB Browser\nTarget Budget", color="#DC2626", fontsize=8.8, fontweight="bold", va="top")
+    ax1.axvspan(5, 30.0, color="#ECFDF5", alpha=0.45, zorder=1)
+
+    offsets_l = {
+        "P1 Direct-SQL\n(28M FP16-est)": (1.85, -4.0),
+        "P2 Scratch Ptr-IR\n(29M INT8-est)": (0.24, -13.0),
+        "P3b MiniLM\n(35M INT8-est)": (1.85, -7.0),
+        "P3a Before\n(19M PyTorch GPU)": (0.34, 4.0),
+        "P3a_H6 Champion\n(21.4MB ONNX INT8 CPU!)": (1.65, 9.5),
+        "Inkling-2-Mini\n(26.4B, 16.45 GiB GB10)": (0.13, -10.5),
+    }
+    for name, mb, lat, acc_avg, _acc_us, color, mk, sz in points:
+        ax1.scatter(mb, acc_avg, c=color, marker=mk, s=sz, edgecolors="#0F172A", linewidths=1.0, zorder=4)
+        mx, dy = offsets_l[name]
+        ax1.annotate(
+            f"{name}\n({mb:.1f} MB | {acc_avg:.1f}%)",
+            xy=(mb, acc_avg),
+            xytext=(mb * mx, acc_avg + dy),
+            fontsize=7.8, fontweight="bold" if "Champion" in name or "Inkling" in name else "normal",
+            color="#065F46" if "Champion" in name else "#0F172A",
+            arrowprops=dict(arrowstyle="-", color="#94A3B8", lw=0.8),
+        )
+
+    # Arrow from P3a Before -> P3a_H6 Champion
+    ax1.annotate(
+        "", xy=(points[4][1], points[4][3]), xytext=(points[3][1], points[3][3]),
+        arrowprops=dict(arrowstyle="->", color="#10B981", lw=2.2), zorder=3,
+    )
+
+    ax1.set_xscale("log")
+    ax1.set_xlim(5.5, 35000)
+    ax1.set_ylim(0, 108)
+    ax1.xaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{int(v):,} MB" if v >= 1 else f"{v}"))
+    ax1.set_xlabel("Model Artifact Footprint on Disk (MB, Log Scale)")
+    ax1.set_ylabel("Mean Unseen-Generalization Exec Accuracy (%)\n[Avg of Unseen Schema & Unseen Paraphrase]")
+    ax1.set_title("Accuracy vs. Disk Footprint Pareto Frontier\n(P3a_H6 ONNX INT8 is ~787x Smaller than Inkling-2-Mini)")
+
+    # Right: Log p50 Latency vs Unseen-Schema Exec Accuracy (+ P0 Heuristic!)
+    p0_lat = p0["synthetic_v2_validation"]["val_unseen_schema"]["p50_ms"]
+    p0_us = p0["synthetic_v2_validation"]["val_unseen_schema"]["exec_acc_pct"]
+    ax2.scatter(p0_lat, p0_us, c="#94A3B8", marker="P", s=110, edgecolors="#0F172A", lw=1.0, zorder=4)
+    ax2.annotate(f"P0 Heuristic (CPU)\n({p0_lat:.2f} ms | {p0_us:.1f}%)", xy=(p0_lat, p0_us),
+                 xytext=(p0_lat * 1.4, p0_us - 13), fontsize=7.8, arrowprops=dict(arrowstyle="-", color="#94A3B8", lw=0.8))
+
+    offsets_r = {
+        "P1 Direct-SQL\n(28M FP16-est)": (0.65, 9.5),
+        "P2 Scratch Ptr-IR\n(29M INT8-est)": (1.8, -10.0),
+        "P3b MiniLM\n(35M INT8-est)": (1.9, 1.5),
+        "P3a Before\n(19M PyTorch GPU)": (1.8, -9.5),
+        "P3a_H6 Champion\n(21.4MB ONNX INT8 CPU!)": (0.09, 11.0),
+        "Inkling-2-Mini\n(26.4B, 16.45 GiB GB10)": (0.08, -12.0),
+    }
+    for name, _mb, lat, _acc_avg, acc_us, color, mk, sz in points:
+        ax2.scatter(lat, acc_us, c=color, marker=mk, s=sz, edgecolors="#0F172A", linewidths=1.0, zorder=4)
+        mx, dy = offsets_r[name]
+        ax2.annotate(
+            f"{name.splitlines()[0]}\n({lat:.1f} ms | {acc_us:.1f}%)",
+            xy=(lat, acc_us),
+            xytext=(lat * mx, acc_us + dy),
+            fontsize=7.8, fontweight="bold" if "Champion" in name or "Inkling" in name else "normal",
+            color="#065F46" if "Champion" in name else "#0F172A",
+            arrowprops=dict(arrowstyle="-", color="#94A3B8", lw=0.8),
+        )
+
+    speedup = ink_s["val_unseen_schema"]["p50_ms"] / onnx_i8["val_unseen_schema"]["total_p50_ms"]
+    ax2.annotate(
+        f"~{speedup:.0f}x Faster\n(Pure CPU vs GB10 GPU)",
+        xy=(onnx_i8["val_unseen_schema"]["total_p50_ms"] * 1.15, onnx_i8["val_unseen_schema"]["exec_acc_pct"] + 0.5),
+        xytext=(210, 91),
+        ha="center", fontsize=8.8, fontweight="bold", color="#047857",
+        bbox=dict(boxstyle="round,pad=0.3", fc="#ECFDF5", ec="#10B981", lw=1.2),
+        arrowprops=dict(arrowstyle="->", color="#047857", lw=1.4),
+    )
+
+    ax2.set_xscale("log")
+    ax2.set_xlim(0.15, 18000)
+    ax2.set_ylim(-5, 110)
+    ax2.xaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{int(v):,} ms" if v >= 1 else f"{v:.1f} ms"))
+    ax2.set_xlabel("Median Inference Latency p50 (ms, Log Scale)")
+    ax2.set_ylabel("Unseen-Schema 3-Fixture Exec Accuracy (%)")
+    ax2.set_title("Accuracy vs. Inference Latency Frontier\n(P3a_H6 Runs in 12.2 ms on Pure CPU vs. Seconds for 26.4B LLM)")
+
+    fig.tight_layout()
+    out = OUT_DIR / "03_size_latency_pareto.png"
+    fig.savefig(out, bbox_inches="tight")
+    plt.close(fig)
+    return out
+
+
+def chart_04_quantization_and_calibration(diag: Dict[str, Any], presplit_onnx: Dict[str, Any]) -> Path:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15.0, 5.8), dpi=300)
+
+    # --- Left Panel: Quantization Cliff (FP32 -> FP16 -> INT8 -> INT4) ---
+    q = diag["quantization_study"]
+    order = ["fp32", "fp16", "w8_all", "w4_g64_mixed_emb8", "w4_g64_all"]
+    q_labels = ["FP32\n(72.0 MB)", "FP16\n(36.0 MB)", "INT8 All\n(18.2 MB)", "INT4 + Emb8\n(11.5 MB)", "INT4 All\n(9.7 MB)"]
+    x = np.arange(len(order))
+
+    ax1.plot(x, [q[k]["val_iid_exec_pct"] for k in order], "o-", lw=2.2, ms=7, color="#10B981", label="Synthetic val_iid Exec")
+    ax1.plot(x, [q[k]["val_unseen_schema_exec_pct"] for k in order], "s-", lw=2.2, ms=7, color="#8B5CF6", label="Synthetic val_unseen_schema Exec")
+    ax1.plot(x, [q[k]["spider_dev_exact_pct"] for k in order], "^-", lw=2.4, ms=8, color="#2563EB", label="Spider Dev Exact IR (n=583)")
+    ax1.plot(x, [q[k]["spider_syn_exact_pct"] for k in order], "D-", lw=2.4, ms=7, color="#F59E0B", label="Spider-Syn Exact IR (n=570)")
+
+    # Highlight lossless INT8 sweet spot & INT4 cliff cleanly without touching data labels
+    ax1.axvspan(1.65, 2.35, color="#ECFDF5", alpha=0.75, zorder=1)
+    ax1.text(2.0, 22.0, "Lossless INT8 Sweet Spot\n(21.4 MB ONNX w/ Tokenizer)", ha="center", fontsize=8.2,
+             fontweight="bold", color="#047857", bbox=dict(boxstyle="round,pad=0.25", fc="#FFFFFF", ec="#10B981"))
+
+    ax1.annotate(
+        "-4.3 pp INT4 Cliff\n(in 12-layer MatMuls)",
+        xy=(3.0, q["w4_g64_mixed_emb8"]["spider_dev_exact_pct"]),
+        xytext=(3.2, 77.0),
+        ha="center", fontsize=8.5, fontweight="bold", color="#B91C1C",
+        bbox=dict(boxstyle="round,pad=0.25", fc="#FEF2F2", ec="#EF4444"),
+        arrowprops=dict(arrowstyle="->", color="#B91C1C", lw=1.4),
+    )
+
+    for i, k in enumerate(order):
+        ax1.text(i, q[k]["spider_dev_exact_pct"] - 4.8, f"{q[k]['spider_dev_exact_pct']:.1f}%", ha="center", fontsize=8, fontweight="bold", color="#1D4ED8")
+        ax1.text(i, q[k]["spider_syn_exact_pct"] + 2.4, f"{q[k]['spider_syn_exact_pct']:.1f}%", ha="center", fontsize=8, fontweight="bold", color="#B45309")
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(q_labels, fontweight="bold")
+    ax1.set_ylabel("Accuracy (%)")
+    ax1.set_ylim(16, 108)
+    ax1.set_title("Tiny-Model (18.9M) Quantization Study: FP32 -> INT4\n(INT8 is Completely Lossless; INT4 Triggers -4.3 to -4.9 pp Drop)")
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=2, fontsize=8.2)
+
+    # --- Right Panel: Abstention Threshold Calibration Sweep (tau) ---
+    sw_us = diag["diagnosis"]["calibration_sweep"]["val_unseen_schema"]
+    sw_up = diag["diagnosis"]["calibration_sweep"]["val_unseen_paraphrase"]
+    taus = [r["tau"] for r in sw_us]
+    tx = np.arange(len(taus))
+
+    ax2.plot(tx, [r["exec_acc_pct"] for r in sw_us], "o-", lw=2.3, ms=7, color="#2563EB", label="Unseen Schema: Exec Acc (%)")
+    ax2.plot(tx, [r["abstain_acc_pct"] for r in sw_us], "o--", lw=1.8, ms=6, color="#93C5FD", label="Unseen Schema: Abstain Acc (%)")
+    ax2.plot(tx, [r["exec_acc_pct"] for r in sw_up], "s-", lw=2.3, ms=7, color="#10B981", label="Unseen Paraphrase: Exec Acc (%)")
+    ax2.plot(tx, [r["abstain_acc_pct"] for r in sw_up], "s--", lw=1.8, ms=6, color="#6EE7B7", label="Unseen Paraphrase: Abstain Acc (%)")
+
+    ax2.annotate(
+        "+14.2 pp Zero-Retrain\nParaphrase Exec Boost",
+        xy=(5, sw_up[-1]["exec_acc_pct"]),
+        xytext=(3.2, 52.0),
+        ha="center", fontsize=8.5, fontweight="bold", color="#047857",
+        bbox=dict(boxstyle="round,pad=0.25", fc="#ECFDF5", ec="#10B981"),
+        arrowprops=dict(arrowstyle="->", color="#047857", lw=1.3),
+    )
+
+    ax2.set_xticks(tx)
+    ax2.set_xticklabels([f"{t:.2f}" if t <= 1.0 else "Force\nAnswer" for t in taus], fontweight="bold")
+    ax2.set_xlabel("Abstention Probability Threshold (tau)")
+    ax2.set_ylabel("Accuracy (%)")
+    ax2.set_ylim(-4, 106)
+    ax2.set_title("Abstention Threshold Calibration (Beam-4 + Rerank on P3a)\n(Tuning tau Eliminates False Abstentions without Retraining)")
+    ax2.legend(loc="lower left", fontsize=8.2)
+
+    fig.tight_layout()
+    out = OUT_DIR / "04_quantization_and_calibration.png"
+    fig.savefig(out, bbox_inches="tight")
+    plt.close(fig)
+    return out
+
+
+def chart_05_downward_size_frontier(
+    pilot: Dict[str, Any],
+    h6: Dict[str, Any],
+    h6_onnx: Dict[str, Any],
+    frontier: Dict[str, Any],
+    s4_onnx: Dict[str, Any],
+    s2_onnx: Dict[str, Any],
+    inkling: Dict[str, Any],
+) -> Path:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16.0, 6.4), dpi=300, gridspec_kw={"width_ratios": [1.32, 1.0]})
+
+    # --- Left Panel: Downward Size-Frontier Curve (5.23M -> 9.12M -> 10.70M -> 13.07M -> 18.86M) ---
+    fm = frontier["models"]
+    t_h6 = h6["models"]["P3a_H6_full131_Inkling2Mini"]
+    p2 = pilot["models"]["P2_PointerIR_30M_Scratch"]
+    p3b = pilot["models"]["P3b_PointerIR_34M_MiniLM"]
+
+    ladder = [
+        ("S1\n5.2M\n(0L)", fm["S1_Scratch_5M_KD"]["params"]["total"] / 1e6,
+         fm["S1_Scratch_5M_KD"]["synthetic_v2_validation"],
+         fm["S1_Scratch_5M_KD"]["spider_v1_slice"]["spider_dev_tier1_beam4_rerank"]["beam4_rerank_exact_pct"],
+         fm["S1_Scratch_5M_KD"]["spider_v1_slice"]["spider_syn_dev_tier1_beam4_rerank"]["beam4_rerank_exact_pct"]),
+        ("S2\n9.1M\n(2L)", fm["S2_PrunedEL_9M_KD"]["params"]["total"] / 1e6,
+         fm["S2_PrunedEL_9M_KD"]["synthetic_v2_validation"],
+         fm["S2_PrunedEL_9M_KD"]["spider_v1_slice"]["spider_dev_tier1_beam4_rerank"]["beam4_rerank_exact_pct"],
+         fm["S2_PrunedEL_9M_KD"]["spider_v1_slice"]["spider_syn_dev_tier1_beam4_rerank"]["beam4_rerank_exact_pct"]),
+        ("S3\n10.7M\n(4L)", fm["S3_PrunedEL_11M_KD"]["params"]["total"] / 1e6,
+         fm["S3_PrunedEL_11M_KD"]["synthetic_v2_validation"],
+         fm["S3_PrunedEL_11M_KD"]["spider_v1_slice"]["spider_dev_tier1_beam4_rerank"]["beam4_rerank_exact_pct"],
+         fm["S3_PrunedEL_11M_KD"]["spider_v1_slice"]["spider_syn_dev_tier1_beam4_rerank"]["beam4_rerank_exact_pct"]),
+        ("S4\n13.1M\n(6L)", fm["S4_PrunedEL_13M_KD"]["params"]["total"] / 1e6,
+         fm["S4_PrunedEL_13M_KD"]["synthetic_v2_validation"],
+         fm["S4_PrunedEL_13M_KD"]["spider_v1_slice"]["spider_dev_tier1_beam4_rerank"]["beam4_rerank_exact_pct"],
+         fm["S4_PrunedEL_13M_KD"]["spider_v1_slice"]["spider_syn_dev_tier1_beam4_rerank"]["beam4_rerank_exact_pct"]),
+        ("P3a_H6\n18.9M\n(12L)", t_h6["params"]["total"] / 1e6,
+         t_h6["synthetic_v2_validation"],
+         t_h6["spider_v1_slice"]["spider_dev_tier1_beam4_rerank"]["beam4_rerank_exact_pct"],
+         t_h6["spider_v1_slice"]["spider_syn_dev_tier1_beam4_rerank"]["beam4_rerank_exact_pct"]),
+    ]
+
+    xs = [r[1] for r in ladder]
+    y_iid = [r[2]["val_iid"]["exec_acc_pct"] for r in ladder]
+    y_us = [r[2]["val_unseen_schema"]["exec_acc_pct"] for r in ladder]
+    y_up = [r[2]["val_unseen_paraphrase"]["exec_acc_pct"] for r in ladder]
+    y_sp = [r[3] for r in ladder]
+    y_syn = [r[4] for r in ladder]
+
+    # Highlight Pareto knee at 13.07M
+    ax1.axvspan(12.25, 13.85, color="#ECFDF5", alpha=0.85, zorder=1)
+    ax1.axvline(13.07, color="#10B981", linestyle=":", linewidth=1.6, zorder=2)
+
+    ax1.plot(xs, y_iid, "o-", lw=2.0, ms=6.5, color="#64748B", label="Synth val_iid Exec (%)", zorder=4)
+    ax1.plot(xs, y_us, "s-", lw=2.4, ms=7.2, color="#8B5CF6", label="Synth val_unseen_schema Exec (%)", zorder=4)
+    ax1.plot(xs, y_up, "^-", lw=2.4, ms=7.5, color="#10B981", label="Synth val_unseen_paraphrase Exec (%)", zorder=4)
+    ax1.plot(xs, y_sp, "D-", lw=2.5, ms=7.2, color="#2563EB", label="Spider Dev Exact IR (Beam-4, n=583)", zorder=5)
+    ax1.plot(xs, y_syn, "P-", lw=2.5, ms=7.8, color="#F59E0B", label="Spider-Syn Exact IR (Beam-4, n=570)", zorder=5)
+
+    # Reference dashed lines for larger prior models
+    p2_sp = p2["spider_v1_slice"]["spider_dev_tier1"]["ir_exact_pct"]
+    p3b_sp = p3b["spider_v1_slice"]["spider_dev_tier1"]["ir_exact_pct"]
+    ink_up = inkling["synthetic_v2_validation"]["val_unseen_paraphrase"]["exec_acc_pct"]
+    ax1.axhline(p2_sp, color="#94A3B8", linestyle="--", linewidth=1.1, zorder=2)
+    ax1.text(19.45, p2_sp + 0.9, f"P2 Scratch 29.2M Spider ({p2_sp:.1f}%)", ha="right", fontsize=7.5, color="#475569", style="italic")
+    ax1.axhline(p3b_sp, color="#2563EB", linestyle=":", linewidth=1.1, alpha=0.65, zorder=2)
+    ax1.text(4.55, p3b_sp - 1.1, f"P3b MiniLM 34.8M Spider ({p3b_sp:.1f}%)", ha="left", va="top", fontsize=7.4, color="#1D4ED8", style="italic")
+    ax1.axhline(ink_up, color="#0F172A", linestyle="-.", linewidth=1.0, alpha=0.55, zorder=2)
+    ax1.text(15.9, ink_up + 1.0, f"Inkling 26.4B Paraphrase ({ink_up:.1f}%)", ha="center", va="bottom", fontsize=7.4, color="#0F172A", style="italic")
+
+    # Direct clean value labels for Spider & Spider-Syn along the ladder
+    for x_v, sp_v, syn_v in zip(xs, y_sp, y_syn):
+        ax1.text(
+            x_v, sp_v + 1.9, f"{sp_v:.1f}%", ha="center", va="bottom", fontsize=7.6, fontweight="bold", color="#1D4ED8",
+            bbox=dict(boxstyle="round,pad=0.08", fc="#FFFFFF", ec="none", alpha=0.82), zorder=6,
+        )
+        ax1.text(
+            x_v, syn_v - 2.6, f"{syn_v:.1f}%", ha="center", va="top", fontsize=7.6, fontweight="bold", color="#B45309",
+            bbox=dict(boxstyle="round,pad=0.08", fc="#FFFFFF", ec="none", alpha=0.82), zorder=6,
+        )
+
+    # Clean non-overlapping callouts
+    ax1.annotate(
+        "+37.7 pp Paraphrase Jump\n(Pretrained WordPiece + 2L)",
+        xy=(9.12, y_up[1]),
+        xytext=(6.65, 79.5),
+        ha="center", fontsize=8.0, fontweight="bold", color="#047857",
+        bbox=dict(boxstyle="round,pad=0.25", fc="#ECFDF5", ec="#10B981", lw=1.0),
+        arrowprops=dict(arrowstyle="->", color="#047857", lw=1.2),
+    )
+    ax1.annotate(
+        "Pareto Knee (13.07M, 6L)\nBeats 18.9M Teacher on Unseen Synth\n& Matches 34.8M MiniLM on Spider!",
+        xy=(13.07, y_us[3] + 1.0),
+        xytext=(14.4, 86.0),
+        ha="center", fontsize=8.0, fontweight="bold", color="#065F46",
+        bbox=dict(boxstyle="round,pad=0.28", fc="#FFFFFF", ec="#10B981", lw=1.3),
+        arrowprops=dict(arrowstyle="->", color="#065F46", lw=1.3),
+    )
+    ax1.annotate(
+        "5.2M KD beats\n29.2M Scratch!",
+        xy=(5.23, y_sp[0]),
+        xytext=(6.95, 11.0),
+        ha="center", fontsize=7.8, fontweight="bold", color="#1E40AF",
+        bbox=dict(boxstyle="round,pad=0.22", fc="#EFF6FF", ec="#3B82F6", lw=1.0),
+        arrowprops=dict(arrowstyle="->", color="#1E40AF", lw=1.1),
+    )
+
+    ax1.set_xticks(xs)
+    ax1.set_xticklabels([r[0] for r in ladder], fontsize=8.4, fontweight="bold")
+    ax1.set_xlim(4.4, 19.8)
+    ax1.set_ylim(5, 107)
+    ax1.set_xlabel("Total Model Parameters (Millions, incl. Embeddings & Heads) & ELECTRA Depth")
+    ax1.set_ylabel("Accuracy (%)")
+    ax1.set_title("Downward Size Frontier via Soft-Logit KD (5.2M -> 18.9M)\n(Monotonic +6.5 pp per +2L on Spider; Diminishing Returns Past 6L / 13.1M)")
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=3, fontsize=8.0)
+    ax1.set_axisbelow(True)
+
+    # --- Right Panel: Verified Pure-CPU ONNX INT8 Bundle Ladder (10.56 MB -> 14.95 MB -> 21.39 MB) ---
+    bundles = [
+        ("S2_9M INT8\n10.56 MB\n(2L+1R+2D)", s2_onnx),
+        ("S4_13M INT8\n14.95 MB\n(6L+2R+2D)", s4_onnx),
+        ("P3a_H6 INT8\n21.39 MB\n(12L+2R+3D)", h6_onnx),
+    ]
+    bx = np.arange(len(bundles))
+    bw = 0.19
+    m_us = [b[1]["cpu_benchmarks"]["onnx_int8_cpu"]["val_unseen_schema"]["exec_acc_pct"] for b in bundles]
+    m_up = [b[1]["cpu_benchmarks"]["onnx_int8_cpu"]["val_unseen_paraphrase"]["exec_acc_pct"] for b in bundles]
+    m_sp = [b[1]["cpu_benchmarks"]["onnx_int8_cpu"]["spider_dev_tier1"]["ir_exact_pct"] for b in bundles]
+    m_syn = [b[1]["cpu_benchmarks"]["onnx_int8_cpu"]["spider_syn_dev_tier1"]["ir_exact_pct"] for b in bundles]
+    lat_us = [b[1]["cpu_benchmarks"]["onnx_int8_cpu"]["val_unseen_schema"]["total_p50_ms"] for b in bundles]
+    lat_sp = [b[1]["cpu_benchmarks"]["onnx_int8_cpu"]["spider_dev_tier1"]["total_p50_ms"] for b in bundles]
+
+    r1 = ax2.bar(bx - 1.5 * bw, m_us, width=bw, color="#8B5CF6", label="Unseen Schema Exec (%)", zorder=3)
+    r2 = ax2.bar(bx - 0.5 * bw, m_up, width=bw, color="#10B981", label="Unseen Paraphrase Exec (%)", zorder=3)
+    r3 = ax2.bar(bx + 0.5 * bw, m_sp, width=bw, color="#2563EB", label="Spider Dev Exact IR (%)", zorder=3)
+    r4 = ax2.bar(bx + 1.5 * bw, m_syn, width=bw, color="#F59E0B", label="Spider-Syn Exact IR (%)", zorder=3)
+
+    for bars in (r1, r2, r3, r4):
+        for b in bars:
+            h = b.get_height()
+            ax2.text(b.get_x() + b.get_width() / 2.0, h + 1.1, f"{h:.1f}%", ha="center", va="bottom", fontsize=7.4, fontweight="bold")
+
+    ax2_r = ax2.twinx()
+    ax2_r.grid(False)
+    ax2_r.plot(bx, lat_sp, "o--", color="#DC2626", lw=2.2, ms=7.5, label="Spider CPU p50 Latency (ms)", zorder=5)
+    ax2_r.plot(bx, lat_us, "s:", color="#0F172A", lw=1.8, ms=6.2, label="Unseen-Schema CPU p50 (ms)", zorder=5)
+    for xi, ls, lu in zip(bx, lat_sp, lat_us):
+        ax2_r.text(xi + 0.14, ls + 0.75, f"{ls:.1f} ms", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color="#DC2626",
+                   bbox=dict(boxstyle="round,pad=0.15", fc="#FEF2F2", ec="#FCA5A5", lw=0.8), zorder=6)
+
+    ax2.set_xticks(bx)
+    ax2.set_xticklabels([b[0] for b in bundles], fontsize=8.6, fontweight="bold")
+    ax2.set_ylabel("Pure-CPU ONNX INT8 Accuracy (%)")
+    ax2.set_ylim(0, 108)
+    ax2_r.set_ylabel("Pure-CPU p50 Latency (ms, 4 threads)", color="#DC2626")
+    ax2_r.set_ylim(0, 19.0)
+    ax2_r.tick_params(axis="y", colors="#DC2626")
+    ax2.set_title("Verified Pure-CPU ONNX INT8 Bundles (incl. Tokenizer)\n(Sub-15 MB S4 Runs in 8.5-9.8 ms CPU; 10.6 MB S2 in 6.4-7.3 ms)")
+
+    h_l, l_l = ax2.get_legend_handles_labels()
+    h_r, l_r = ax2_r.get_legend_handles_labels()
+    ax2.legend(h_l + h_r, l_l + l_r, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=7.8)
+    ax2.set_axisbelow(True)
+
+    fig.tight_layout()
+    out = OUT_DIR / "05_downward_size_frontier.png"
+    fig.savefig(out, bbox_inches="tight")
+    plt.close(fig)
+    return out
+
+
+def chart_06_spider_real_execution(
+    sp_exec: Dict[str, Any],
+    s2_onnx: Dict[str, Any],
+    s4_onnx: Dict[str, Any],
+    h6_onnx: Dict[str, Any],
+) -> Path:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16.2, 6.5), dpi=300, gridspec_kw={"width_ratios": [1.35, 1.0]})
+
+    m = sp_exec["models"]
+    oracle_sp = sp_exec["oracle_pointer_ir_ceiling"]["spider_dev_tier1"]["oracle_match_raw_gold_full_pct"]
+
+    # --- Left Panel: Full Tier-1 True SQLite EX vs IR-EX across the Tiny Ladder ---
+    ladder_keys = [
+        ("P0\n0M", "P0_Heuristic_0M"),
+        ("P2\n29.2M\nScratch", "P2_Scratch_29M_Greedy"),
+        ("S1\n5.2M\nKD", "S1_Scratch_5M_KD_Beam4"),
+        ("S2\n10.6MB\nINT8 CPU", "S2_9M_ONNX_INT8_CPU_10.6MB"),
+        ("S3\n10.7M\nKD", "S3_PrunedEL_11M_KD_Beam4"),
+        ("P3b\n34.8M\nMiniLM", "P3b_MiniLM_35M_Greedy"),
+        ("S4\n15.0MB\nINT8 CPU", "S4_13M_ONNX_INT8_CPU_15.0MB"),
+        ("P3a_H6\n21.4MB\nINT8 CPU", "P3a_H6_19M_ONNX_INT8_CPU_21.4MB"),
+        ("P3a_H6\n18.9M\nBeam-4", "P3a_H6_19M_Beam4"),
+    ]
+    x = np.arange(len(ladder_keys))
+    w = 0.36
+
+    sp_ex = [m[k]["spider_dev_tier1"]["full"]["exec_raw_gold_pct"] for _, k in ladder_keys]
+    sp_irex = [m[k]["spider_dev_tier1"]["full"]["exec_compiled_ir_pct"] for _, k in ladder_keys]
+    syn_ex = [m[k]["spider_syn_dev_tier1"]["full"]["exec_raw_gold_pct"] for _, k in ladder_keys]
+    syn_irex = [m[k]["spider_syn_dev_tier1"]["full"]["exec_compiled_ir_pct"] for _, k in ladder_keys]
+
+    b1 = ax1.bar(x - w / 2, sp_ex, width=w, color="#2563EB", label="Spider Dev Raw SQLite EX (n=583)", zorder=3)
+    b2 = ax1.bar(x + w / 2, syn_ex, width=w, color="#10B981", label="Spider-Syn Dev Raw SQLite EX (n=570)", zorder=3)
+
+    # Overlay IR-EX (compiler-ceiling-adjusted SQLite EX) markers cleanly
+    ax1.scatter(x - w / 2, sp_irex, marker="D", s=34, color="#1E3A8A", edgecolors="#FFFFFF", linewidths=0.7,
+                label="Spider IR-EX (vs Compiled Gold IR)", zorder=5)
+    ax1.scatter(x + w / 2, syn_irex, marker="o", s=34, color="#065F46", edgecolors="#FFFFFF", linewidths=0.7,
+                label="Spider-Syn IR-EX (vs Compiled Gold IR)", zorder=5)
+
+    for i, (bv1, bv2, ir1, ir2) in enumerate(zip(b1, b2, sp_irex, syn_irex)):
+        h1 = bv1.get_height()
+        h2 = bv2.get_height()
+        ax1.text(bv1.get_x() + bv1.get_width() / 2, max(h1, ir1) + 1.6, f"{h1:.1f}%",
+                 ha="center", va="bottom", fontsize=7.2, fontweight="bold", color="#1D4ED8")
+        ax1.text(bv2.get_x() + bv2.get_width() / 2, max(h2, ir2) + 1.6, f"{h2:.1f}%",
+                 ha="center", va="bottom", fontsize=7.2, fontweight="bold", color="#047857")
+
+    # Oracle ceiling line
+    ax1.axhline(oracle_sp, color="#DC2626", linestyle="--", linewidth=1.4, zorder=2)
+    ax1.text(0.05, oracle_sp + 1.4, f"Tier-1 Pointer-IR Compiler Oracle Ceiling: {oracle_sp:.1f}% (missing existential JOINs / LIT_SPAN punct)",
+             ha="left", va="bottom", fontsize=7.8, fontweight="bold", color="#B91C1C")
+
+    # Highlight S4 (15 MB) tying 35M MiniLM & beating it on Spider-Syn
+    ax1.annotate(
+        "15.0 MB S4 ties 34.8M MiniLM\non Spider EX & beats it +4.7 pp on Syn!",
+        xy=(6 - w / 2, sp_irex[6] + 4.5),
+        xytext=(3.55, 79.0),
+        ha="center", fontsize=8.0, fontweight="bold", color="#065F46",
+        bbox=dict(boxstyle="round,pad=0.26", fc="#ECFDF5", ec="#10B981", lw=1.1),
+        arrowprops=dict(arrowstyle="->", color="#065F46", lw=1.2),
+    )
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([lbl for lbl, _ in ladder_keys], fontsize=8.0, fontweight="bold")
+    ax1.set_ylabel("True SQLite Execution Accuracy (%)")
+    ax1.set_ylim(0, 104)
+    ax1.set_title("Official Spider & Spider-Syn Dev: True SQLite Execution Accuracy\n(20 Official .sqlite DBs; Diamonds/Dots = IR-EX Showing ~4.5-5.0 pp Compiler Ceiling)")
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=8.0)
+    ax1.set_axisbelow(True)
+
+    # --- Right Panel: Apples-to-Apples Paired n=150 EX vs Log Latency (Pure-CPU INT8 vs 26.4B Inkling) ---
+    ink = m["Inkling_2_Mini_26.4B_Paired150"]
+    frontier_pts = [
+        ("S2 (10.6 MB CPU)", s2_onnx["cpu_benchmarks"]["onnx_int8_cpu"]["spider_dev_tier1"]["total_p50_ms"],
+         s2_onnx["cpu_benchmarks"]["onnx_int8_cpu"]["spider_syn_dev_tier1"]["total_p50_ms"],
+         m["S2_9M_ONNX_INT8_CPU_10.6MB"]["spider_dev_tier1"]["paired_150"]["exec_raw_gold_pct"],
+         m["S2_9M_ONNX_INT8_CPU_10.6MB"]["spider_syn_dev_tier1"]["paired_150"]["exec_raw_gold_pct"]),
+        ("S4 (15.0 MB CPU)", s4_onnx["cpu_benchmarks"]["onnx_int8_cpu"]["spider_dev_tier1"]["total_p50_ms"],
+         s4_onnx["cpu_benchmarks"]["onnx_int8_cpu"]["spider_syn_dev_tier1"]["total_p50_ms"],
+         m["S4_13M_ONNX_INT8_CPU_15.0MB"]["spider_dev_tier1"]["paired_150"]["exec_raw_gold_pct"],
+         m["S4_13M_ONNX_INT8_CPU_15.0MB"]["spider_syn_dev_tier1"]["paired_150"]["exec_raw_gold_pct"]),
+        ("P3a_H6 (21.4 MB CPU)", h6_onnx["cpu_benchmarks"]["onnx_int8_cpu"]["spider_dev_tier1"]["total_p50_ms"],
+         h6_onnx["cpu_benchmarks"]["onnx_int8_cpu"]["spider_syn_dev_tier1"]["total_p50_ms"],
+         m["P3a_H6_19M_ONNX_INT8_CPU_21.4MB"]["spider_dev_tier1"]["paired_150"]["exec_raw_gold_pct"],
+         m["P3a_H6_19M_ONNX_INT8_CPU_21.4MB"]["spider_syn_dev_tier1"]["paired_150"]["exec_raw_gold_pct"]),
+        ("Inkling-2-Mini\n(26.4B / 16.8 GB GB10)", ink["spider_dev_tier1"]["paired_150"]["p50_ms"],
+         ink["spider_syn_dev_tier1"]["paired_150"]["p50_ms"],
+         ink["spider_dev_tier1"]["paired_150"]["exec_raw_gold_pct"],
+         ink["spider_syn_dev_tier1"]["paired_150"]["exec_raw_gold_pct"]),
+    ]
+
+    lat_sp = [p[1] for p in frontier_pts]
+    lat_syn = [p[2] for p in frontier_pts]
+    ex_sp = [p[3] for p in frontier_pts]
+    ex_syn = [p[4] for p in frontier_pts]
+
+    ax2.plot(lat_sp, ex_sp, "D-", lw=2.3, ms=8.5, color="#2563EB", label="Spider Dev Paired n=150 EX (%)", zorder=4)
+    ax2.plot(lat_syn, ex_syn, "o--", lw=2.3, ms=8.0, color="#10B981", label="Spider-Syn Dev Paired n=150 EX (%)", zorder=4)
+
+    # Clean non-overlapping point annotations
+    ann_sp = [
+        (lat_sp[0], ex_sp[0], (4.4, 51.0), "S2 10.6MB\n40.0% | 7.3ms"),
+        (lat_sp[1], ex_sp[1], (10.5, 72.5), "S4 15.0MB\n53.3% | 9.8ms"),
+        (lat_sp[2], ex_sp[2], (95.0, 74.0), "P3a_H6 21.4MB\n52.7% | 14.8ms\n(57.3% full EX)"),
+        (lat_sp[3], ex_sp[3], (2600.0, 88.5), "Inkling-2-Mini (26.4B)\n78.0% | 10,716 ms"),
+    ]
+    for xi, yi, xy_t, txt in ann_sp:
+        ax2.annotate(
+            txt, xy=(xi, yi), xytext=xy_t, ha="center", fontsize=7.6, fontweight="bold", color="#1E3A8A",
+            bbox=dict(boxstyle="round,pad=0.2", fc="#EFF6FF", ec="#93C5FD", lw=0.9),
+            arrowprops=dict(arrowstyle="->", color="#2563EB", lw=1.0),
+        )
+
+    ann_syn = [
+        (lat_syn[0], ex_syn[0], (9.0, 15.5), "S2 Syn: 28.7%"),
+        (lat_syn[1], ex_syn[1], (52.0, 24.5), "S4 Syn: 38.7%\n(42.6% full)"),
+        (lat_syn[2], ex_syn[2], (200.0, 38.0), "P3a_H6 Syn: 40.0%\n(47.2% full / 48.8% B4)"),
+        (lat_syn[3], ex_syn[3], (2500.0, 50.0), "Inkling Syn: 75.3%\n(12,607 ms, -2.7 pp drop)"),
+    ]
+    for xi, yi, xy_t, txt in ann_syn:
+        ax2.annotate(
+            txt, xy=(xi, yi), xytext=xy_t, ha="center", fontsize=7.5, fontweight="bold", color="#065F46",
+            bbox=dict(boxstyle="round,pad=0.2", fc="#ECFDF5", ec="#6EE7B7", lw=0.9),
+            arrowprops=dict(arrowstyle="->", color="#10B981", lw=1.0),
+        )
+
+    # Speed/Size summary callout
+    ax2.text(
+        52.0, 93.5,
+        "S4 (15 MB CPU) = 68% of 26.4B LLM EX\nat ~1,127x Smaller Size & ~1,095x Faster Speed",
+        ha="center", va="center", fontsize=8.0, fontweight="bold", color="#0F172A",
+        bbox=dict(boxstyle="round,pad=0.3", fc="#FEFCE8", ec="#EAB308", lw=1.2),
+    )
+
+    ax2.set_xscale("log")
+    ax2.set_xlim(2.5, 25000)
+    ax2.set_ylim(8, 102)
+    ax2.xaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{int(v):,} ms" if v >= 1 else f"{v:.1f} ms"))
+    ax2.set_xlabel("Median Inference Latency p50 (ms, Log Scale)")
+    ax2.set_ylabel("Paired n=150 Real SQLite Execution Accuracy (%)")
+    ax2.set_title("Apples-to-Apples Real Spider Execution (Paired n=150)\n(10.6-21.4 MB Pure-CPU Specialists vs. 26.4B / 16.8 GB Inkling-2-Mini)")
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, fontsize=8.0)
+    ax2.set_axisbelow(True)
+
+    fig.tight_layout()
+    out = OUT_DIR / "06_spider_real_execution_accuracy.png"
+    fig.savefig(out, bbox_inches="tight")
+    plt.close(fig)
+    return out
+
+
+def chart_07_h7_breakthrough(
+    h6: Dict[str, Any],
+    frontier: Dict[str, Any],
+    h7: Dict[str, Any],
+    sp_exec: Dict[str, Any],
+    inkling: Dict[str, Any],
+) -> Path:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16.2, 6.4), dpi=300, gridspec_kw={"width_ratios": [1.38, 1.0]})
+
+    m_ex = sp_exec["models"]
+    s4_h7 = h7["models"]["S4_H7_13M_KD"]
+    p3_h7 = h7["models"]["P3a_H7_19M"]
+    s4_old = frontier["models"]["S4_PrunedEL_13M_KD"]
+    p3_old = h6["models"]["P3a_H6_full131_Inkling2Mini"]
+    ink_ex = m_ex["Inkling_2_Mini_26.4B_Paired150"]
+
+    # --- Left Panel: 5-Metric Before (H6) -> After (H7) Breakthrough ---
+    cats = [
+        "Unseen Skeleton\n(H3 Compositional)",
+        "Spider Dev\nTrue SQLite EX*",
+        "Spider-Syn Dev\nTrue SQLite EX*",
+        "Cross-Schema\nRefusal (Synth)",
+        "Cross-Schema\nRefusal (Spider)",
+    ]
+    v_s4_bef = [
+        s4_old["synthetic_v2_validation"]["val_unseen_skeleton"]["exec_acc_pct"],
+        m_ex["S4_PrunedEL_13M_KD_Beam4"]["spider_dev_tier1"]["full"]["exec_raw_gold_pct"],
+        m_ex["S4_PrunedEL_13M_KD_Beam4"]["spider_syn_dev_tier1"]["full"]["exec_raw_gold_pct"],
+        1.0,  # Entry #012 verified pre-healing S4 cross-schema refusal
+        0.0,
+    ]
+    v_s4_aft = [
+        s4_h7["synthetic_v2_validation"]["val_unseen_skeleton"]["exec_acc_pct"],
+        s4_h7["spider_v1_1_slice"]["spider_dev_beam4_forced"]["exec_raw_gold_pct"],
+        s4_h7["spider_v1_1_slice"]["spider_syn_beam4_forced"]["exec_raw_gold_pct"],
+        s4_h7["cross_schema_abstain"]["unseen_synth_100"]["refused_any_pct"],
+        s4_h7["cross_schema_abstain"]["spider_dev_100"]["refused_any_pct"],
+    ]
+    v_p3_bef = [
+        p3_old["synthetic_v2_validation"]["val_unseen_skeleton"]["exec_acc_pct"],
+        m_ex["P3a_H6_19M_Beam4"]["spider_dev_tier1"]["full"]["exec_raw_gold_pct"],
+        m_ex["P3a_H6_19M_Beam4"]["spider_syn_dev_tier1"]["full"]["exec_raw_gold_pct"],
+        1.0,  # Entry #012 verified pre-healing P3a_H6 cross-schema refusal
+        1.0,
+    ]
+    v_p3_aft = [
+        p3_h7["synthetic_v2_validation"]["val_unseen_skeleton"]["exec_acc_pct"],
+        p3_h7["spider_v1_1_slice"]["spider_dev_beam4_forced"]["exec_raw_gold_pct"],
+        p3_h7["spider_v1_1_slice"]["spider_syn_beam4_forced"]["exec_raw_gold_pct"],
+        p3_h7["cross_schema_abstain"]["unseen_synth_100"]["refused_any_pct"],
+        p3_h7["cross_schema_abstain"]["spider_dev_100"]["refused_any_pct"],
+    ]
+    v_ink = [
+        inkling["synthetic_v2_validation"]["val_unseen_skeleton"]["exec_acc_pct"],
+        ink_ex["spider_dev_tier1"]["paired_150"]["exec_raw_gold_pct"],
+        ink_ex["spider_syn_dev_tier1"]["paired_150"]["exec_raw_gold_pct"],
+        None,
+        None,
+    ]
+
+    x = np.arange(len(cats))
+    w = 0.165
+    b1 = ax1.bar(x - 2 * w, v_s4_bef, width=w, color="#BFDBFE", edgecolor="#60A5FA", lw=0.8, label="S4 Before (15.0 MB)", zorder=3)
+    b2 = ax1.bar(x - 1 * w, v_s4_aft, width=w, color="#2563EB", label="S4_H7 After (15.0 MB)", zorder=3)
+    b3 = ax1.bar(x + 0 * w, v_p3_bef, width=w, color="#A7F3D0", edgecolor="#34D399", lw=0.8, label="P3a_H6 Before (21.4 MB)", zorder=3)
+    b4 = ax1.bar(x + 1 * w, v_p3_aft, width=w, color="#059669", edgecolor="#064E3B", lw=1.1, label="P3a_H7 After (21.4 MB)", zorder=3)
+
+    ink_x = [i for i, v in enumerate(v_ink) if v is not None]
+    ink_y = [v for v in v_ink if v is not None]
+    b5 = ax1.bar([i + 2 * w for i in ink_x], ink_y, width=w, color="#1E293B", hatch="//", edgecolor="#000000", lw=1.0,
+                 label="Inkling-2-Mini (26.4B / 16.8 GB)", zorder=3)
+
+    for bars, bold in [(b2, True), (b4, True), (b5, True)]:
+        for bar in bars:
+            h = bar.get_height()
+            ax1.text(bar.get_x() + bar.get_width() / 2, h + 1.3, f"{h:.0f}%" if h >= 80 else f"{h:.1f}%",
+                     ha="center", va="bottom", fontsize=7.2, fontweight="bold" if bold else "normal", color="#0F172A")
+
+    # Clean delta callouts
+    ax1.annotate(
+        "+42.2 pp!\n(16.7% -> 58.9%)",
+        xy=(0 + w, v_p3_aft[0] + 5.5),
+        xytext=(0.15, 93.0),
+        ha="center", fontsize=8.0, fontweight="bold", color="#065F46",
+        bbox=dict(boxstyle="round,pad=0.22", fc="#ECFDF5", ec="#10B981", lw=1.1),
+        arrowprops=dict(arrowstyle="->", color="#065F46", lw=1.2),
+    )
+    ax1.annotate(
+        "+8.4 pp EX!\n(57.5% -> 65.9%)",
+        xy=(1 + w, v_p3_aft[1] + 5.5),
+        xytext=(1.15, 93.0),
+        ha="center", fontsize=8.0, fontweight="bold", color="#065F46",
+        bbox=dict(boxstyle="round,pad=0.22", fc="#ECFDF5", ec="#10B981", lw=1.1),
+        arrowprops=dict(arrowstyle="->", color="#065F46", lw=1.2),
+    )
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(cats, fontsize=8.3, fontweight="bold")
+    ax1.set_ylabel("Accuracy / Refusal Rate (%)")
+    ax1.set_ylim(0, 112)
+    ax1.set_title("Phase 4 (H7) Breakthrough: Compiler v1.1 + Compositional H3 + Balanced Abstain\n(*Tiny models = full 583/570 Beam-4 EX; Inkling = paired n=150 EX)")
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=3, fontsize=8.0)
+    ax1.set_axisbelow(True)
+
+    # --- Right Panel: Closing the Gap to 26.4B LLM on Exact Paired n=150 Real Spider EX ---
+    prog = [
+        ("P0 Heuristic\n(0 MB · <1 ms)", m_ex["P0_Heuristic_0M"]["spider_dev_tier1"]["paired_150"]["exec_raw_gold_pct"], "#94A3B8"),
+        ("S2 INT8 CPU\n(10.6 MB · 7.3 ms)", m_ex["S2_9M_ONNX_INT8_CPU_10.6MB"]["spider_dev_tier1"]["paired_150"]["exec_raw_gold_pct"], "#60A5FA"),
+        ("P3a_H6 INT8 CPU\n(21.4 MB · 14.8 ms)", m_ex["P3a_H6_19M_ONNX_INT8_CPU_21.4MB"]["spider_dev_tier1"]["paired_150"]["exec_raw_gold_pct"], "#34D399"),
+        ("S4_H7 INT8 CPU\n(15.0 MB · 10.0 ms)", m_ex["S4_H7_13M_ONNX_INT8_CPU_15.0MB"]["spider_dev_tier1"]["paired_150"]["exec_raw_gold_pct"], "#2563EB"),
+        ("P3a_H7 INT8 CPU\n(21.4 MB · 14.6 ms)", m_ex["P3a_H7_19M_ONNX_INT8_CPU_21.4MB"]["spider_dev_tier1"]["paired_150"]["exec_raw_gold_pct"], "#059669"),
+        ("Inkling-2-Mini\n(16,845 MB · 10.7 s)", ink_ex["spider_dev_tier1"]["paired_150"]["exec_raw_gold_pct"], "#0F172A"),
+    ]
+    y = np.arange(len(prog))
+    vals_r = [p[1] for p in prog]
+    cols_r = [p[2] for p in prog]
+
+    bars_r = ax2.barh(y, vals_r, height=0.58, color=cols_r, edgecolor="#0F172A", linewidth=0.8, zorder=3)
+    bars_r[-1].set_hatch("//")
+
+    for i, (bar, v) in enumerate(zip(bars_r, vals_r)):
+        pct_of_llm = 100.0 * v / vals_r[-1]
+        suffix = f" ({pct_of_llm:.0f}% of 26.4B)" if i in (3, 4) else ""
+        ax2.text(v + 1.2, bar.get_y() + bar.get_height() / 2, f"{v:.1f}%{suffix}",
+                 va="center", ha="left", fontsize=8.1, fontweight="bold" if i >= 3 else "normal", color="#0F172A")
+
+    ax2.axvline(vals_r[-1], color="#0F172A", linestyle=":", linewidth=1.2, alpha=0.6, zorder=2)
+    ax2.set_yticks(y)
+    ax2.set_yticklabels([p[0] for p in prog], fontsize=8.3, fontweight="bold")
+    ax2.set_xlim(0, 108)
+    ax2.set_xlabel("Exact Paired n=150 Real Spider SQLite EX (%)")
+    ax2.set_title("Pure-CPU ONNX INT8 Closing the Gap to 26.4B LLM\n(21.4 MB P3a_H7 Reaches 84% of Inkling EX at ~787x Smaller Size)")
+    ax2.set_axisbelow(True)
+
+    fig.tight_layout()
+    out = OUT_DIR / "08_h7_ceiling_breakthrough.png"
+    fig.savefig(out, bbox_inches="tight")
+    plt.close(fig)
+    return out
+
+
+def main() -> None:
+    _setup_style()
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    p0 = _load("p0_baseline_results.json")
+    pilot = _load("pilot_results.json")
+    diag = _load("p3a_diagnostics_and_quant.json")
+    presplit_onnx = _load("p3a_onnx_presplit_report.json")
+    h6 = _load("p3a_h6_teacher_results.json")
+    h6_onnx = _load("p3a_h6_onnx_report.json")
+    inkling = _load("inkling_baseline_results.json")
+    frontier = _load("size_frontier_results.json")
+    s4_onnx = _load("s4_13m_onnx_report.json")
+    s2_onnx = _load("s2_9m_onnx_report.json")
+    sp_exec = _load("spider_real_exec_results.json")
+    h7 = _load("h7_upgrade_results.json")
+
+    paths = [
+        chart_01_synthetic_before_after(p0, pilot, h6, h6_onnx, inkling),
+        chart_02_spider_and_errors(p0, pilot, diag, h6, h6_onnx, inkling),
+        chart_03_size_latency_pareto(p0, pilot, h6, h6_onnx, inkling),
+        chart_04_quantization_and_calibration(diag, presplit_onnx),
+        chart_05_downward_size_frontier(pilot, h6, h6_onnx, frontier, s4_onnx, s2_onnx, inkling),
+        chart_06_spider_real_execution(sp_exec, s2_onnx, s4_onnx, h6_onnx),
+        chart_07_h7_breakthrough(h6, frontier, h7, sp_exec, inkling),
+    ]
+    print("Generated 7 publication-grade charts:")
+    for p in paths:
+        print(f"  - {p} ({p.stat().st_size / 1024:.1f} KB)")
+
+
+if __name__ == "__main__":
+    main()

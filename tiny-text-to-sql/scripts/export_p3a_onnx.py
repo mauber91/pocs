@@ -443,7 +443,9 @@ def export_and_benchmark() -> None:
 
     val_iid = load_jsonl(synth_dir / "val_iid.jsonl")
     val_unseen = load_jsonl(synth_dir / "val_unseen_schema.jsonl")
+    val_para = load_jsonl(synth_dir / "val_unseen_paraphrase.jsonl")
     spider_dev = load_jsonl(spider_slice_dir / "spider_dev_tier1.jsonl")
+    spider_syn = load_jsonl(spider_slice_dir / "spider_syn_dev_tier1.jsonl")
 
     benchmarks: Dict[str, Any] = {}
     for variant_name, ep, dp, hp in [
@@ -528,17 +530,23 @@ def export_and_benchmark() -> None:
 
         r_iid = eval_synth(val_iid)
         r_uns = eval_synth(val_unseen)
+        r_par = eval_synth(val_para)
         r_sp = eval_spider(spider_dev)
+        r_syn = eval_spider(spider_syn)
         benchmarks[variant_name] = {
             "val_iid": r_iid,
             "val_unseen_schema": r_uns,
+            "val_unseen_paraphrase": r_par,
             "spider_dev_tier1": r_sp,
+            "spider_syn_dev_tier1": r_syn,
         }
         print(
             f"\n[{variant_name}] "
-            f"val_iid={r_iid['exec_acc_pct']:.1f}% ({r_iid['total_p50_ms']:.1f}ms p50) | "
-            f"unseen={r_uns['exec_acc_pct']:.1f}% ({r_uns['total_p50_ms']:.1f}ms p50) | "
-            f"spider={r_sp['ir_exact_pct']:.2f}% (enc={r_sp['enc_p50_ms']:.1f}ms, tot={r_sp['total_p50_ms']:.1f}ms p50, {r_sp['total_p95_ms']:.1f}ms p95)"
+            f"val_iid={r_iid['exec_acc_pct']:.1f}% ({r_iid['total_p50_ms']:.1f}ms) | "
+            f"unseen={r_uns['exec_acc_pct']:.1f}% ({r_uns['total_p50_ms']:.1f}ms) | "
+            f"paraphrase={r_par['exec_acc_pct']:.1f}% | "
+            f"spider={r_sp['ir_exact_pct']:.2f}% ({r_sp['total_p50_ms']:.1f}ms p50) | "
+            f"spider_syn={r_syn['ir_exact_pct']:.2f}% ({r_syn['total_p50_ms']:.1f}ms p50, {r_syn['total_p95_ms']:.1f}ms p95)"
         )
 
     out_report = {

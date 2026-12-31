@@ -1,0 +1,55 @@
+{
+  "models": {
+    "Inkling_2_Mini_26.4B_Paired150": {
+      "spider_dev_tier1": {
+        "paired_150": {
+          "api_errors": 1,
+          "exec_compiled_ir": 115,
+          "exec_compiled_ir_pct": 76.67,
+          "exec_raw_gold": 117,
+          "exec_raw_gold_pct": 78.0,
+          "p50_ms": 10716.2,
+          "p95_ms": 20392.9,
+          "sqlite_exec_ok_pct": 99.33,
+          "total": 150
+        }
+      },
+      "spider_syn_dev_tier1": {
+        "paired_150": {
+          "api_errors": 4,
+          "exec_compiled_ir": 109,
+          "exec_compiled_ir_pct": 72.67,
+          "exec_raw_gold": 113,
+          "exec_raw_gold_pct": 75.33,
+          "p50_ms": 12606.6,
+          "p95_ms": 35444.0,
+          "sqlite_exec_ok_pct": 96.0,
+          "total": 150
+        }
+      }
+    }
+  },
+  "oracle_pointer_ir_ceiling": {
+    "spider_dev_tier1": {
+      "compiled_ir_exec_ok": 583,
+      "oracle_match_raw_gold_full": 537,
+      "oracle_match_raw_gold_full_pct": 92.11,
+      "oracle_match_raw_gold_paired_150": 140,
+      "oracle_match_raw_gold_paired_150_pct": 93.33,
+      "raw_gold_exec_ok": 583,
+      "total": 583
+    },
+    "spider_syn_dev_tier1": {
+      "compiled_ir_exec_ok": 570,
+      "oracle_match_raw_gold_full": 531,
+      "oracle_match_raw_gold_full_pct": 93.16,
+      "oracle_match_raw_gold_paired_150": 142,
+      "oracle_match_raw_gold_paired_150_pct": 94.67,
+      "raw_gold_exec_ok": 570,
+      "total": 570
+    }
+  },
+  "paired_n": 150,
+  "seed": 42,
+  "sqlite_dev_dbs_count": 20
+}

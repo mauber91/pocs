@@ -1,0 +1,164 @@
+{
+  "col_in_proj.bias": {
+    "shape": [
+      256
+    ],
+    "dtype": "float16",
+    "byteOffset": 0,
+    "length": 256
+  },
+  "col_in_proj.weight": {
+    "shape": [
+      256,
+      256
+    ],
+    "dtype": "float16",
+    "byteOffset": 512,
+    "length": 65536
+  },
+  "fk_combine.bias": {
+    "shape": [
+      256
+    ],
+    "dtype": "float16",
+    "byteOffset": 131584,
+    "length": 256
+  },
+  "fk_combine.weight": {
+    "shape": [
+      256,
+      512
+    ],
+    "dtype": "float16",
+    "byteOffset": 132096,
+    "length": 131072
+  },
+  "ir_emb.weight": {
+    "shape": [
+      54,
+      256
+    ],
+    "dtype": "float16",
+    "byteOffset": 394240,
+    "length": 13824
+  },
+  "ir_out.bias": {
+    "shape": [
+      54
+    ],
+    "dtype": "float16",
+    "byteOffset": 421888,
+    "length": 54
+  },
+  "ir_out.weight": {
+    "shape": [
+      54,
+      256
+    ],
+    "dtype": "float16",
+    "byteOffset": 421996,
+    "length": 13824
+  },
+  "ptr_k.bias": {
+    "shape": [
+      256
+    ],
+    "dtype": "float16",
+    "byteOffset": 449644,
+    "length": 256
+  },
+  "ptr_k.weight": {
+    "shape": [
+      256,
+      256
+    ],
+    "dtype": "float16",
+    "byteOffset": 450156,
+    "length": 65536
+  },
+  "ptr_q.bias": {
+    "shape": [
+      256
+    ],
+    "dtype": "float16",
+    "byteOffset": 581228,
+    "length": 256
+  },
+  "ptr_q.weight": {
+    "shape": [
+      256,
+      256
+    ],
+    "dtype": "float16",
+    "byteOffset": 581740,
+    "length": 65536
+  },
+  "span_in_proj.bias": {
+    "shape": [
+      256
+    ],
+    "dtype": "float16",
+    "byteOffset": 712812,
+    "length": 256
+  },
+  "span_in_proj.weight": {
+    "shape": [
+      256,
+      256
+    ],
+    "dtype": "float16",
+    "byteOffset": 713324,
+    "length": 65536
+  },
+  "span_k.bias": {
+    "shape": [
+      256
+    ],
+    "dtype": "float16",
+    "byteOffset": 844396,
+    "length": 256
+  },
+  "span_k.weight": {
+    "shape": [
+      256,
+      256
+    ],
+    "dtype": "float16",
+    "byteOffset": 844908,
+    "length": 65536
+  },
+  "span_q.bias": {
+    "shape": [
+      256
+    ],
+    "dtype": "float16",
+    "byteOffset": 975980,
+    "length": 256
+  },
+  "span_q.weight": {
+    "shape": [
+      256,
+      256
+    ],
+    "dtype": "float16",
+    "byteOffset": 976492,
+    "length": 65536
+  },
+  "table_in_proj.bias": {
+    "shape": [
+      256
+    ],
+    "dtype": "float16",
+    "byteOffset": 1107564,
+    "length": 256
+  },
+  "table_in_proj.weight": {
+    "shape": [
+      256,
+      256
+    ],
+    "dtype": "float16",
+    "byteOffset": 1108076,
+    "length": 65536
+  }
+}

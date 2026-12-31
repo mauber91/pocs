@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Tiny Text-to-SQL — Live In-Browser WebAssembly Demo (10.6–21.4 MB)</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="./node_modules/sql.js/dist/sql-wasm-browser.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-badge">100% LOCAL WASM</span>
+        <div>
+          <h1>Tiny Text-to-SQL</h1>
+          <p class="subtitle">Zero-backend English &rarr; Pointer-IR &rarr; SQLite running in ONNX Runtime Web + sql.js</p>
+        </div>
+      </div>
+      <div class="header-status" aria-live="polite">
+        <span id="wasm-env-pill" class="pill pill-muted">Checking WASM…</span>
+        <span id="model-status-pill" class="pill pill-idle">Model not loaded</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Column: Model + Database + Schema Explorer -->
+    <aside class="sidebar" aria-label="Model and database controls">
+      <section class="card">
+        <div class="card-head">
+          <h2>1. Tiny ONNX INT8 Model</h2>
+          <button id="clear-cache-btn" type="button" class="btn-ghost" title="Clear browser Cache API weights">Clear Cache</button>
+        </div>
+        <div id="model-cards" class="model-cards" role="radiogroup" aria-label="Select ONNX INT8 model"></div>
+
+        <div class="load-row">
+          <button id="load-model-btn" type="button" class="btn-secondary">Load Selected Model</button>
+          <span id="load-meta" class="muted-small">On-demand &middot; cached locally</span>
+        </div>
+        <div id="progress-wrap" class="progress-wrap" hidden>
+          <div class="progress-bar-bg"><div id="progress-bar" class="progress-bar-fill"></div></div>
+          <div id="progress-text" class="muted-small">Downloading…</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>2. Playable SQLite Database</h2>
+        </div>
+        <label class="field-label" for="db-select">Choose a real Spider dev or unseen-schema DB</label>
+        <select id="db-select" class="select-control"></select>
+        <p id="db-desc" class="muted-small db-desc"></p>
+
+        <div class="schema-header">
+          <h3>Schema Explorer</h3>
+          <span class="muted-small">Click any table to preview rows</span>
+        </div>
+        <div id="schema-tree" class="schema-tree"></div>
+      </section>
+    </aside>
+
+    <!-- Right Column: Question Prompt, Pointer-IR, SQL, Live Execution -->
+    <section class="workspace" aria-label="Interactive query workspace">
+      <section class="card prompt-card">
+        <form id="query-form" class="query-form">
+          <div class="prompt-top">
+            <label class="field-label" for="question-input">3. Ask an English Question</label>
+            <div class="tau-control">
+              <label for="tau-slider" title="Calibrated H7 threshold tau=0.85: refuses writes & cross-schema queries at 99.9%+ while maximizing synonym accuracy">
+                Abstain &tau;: <strong id="tau-val">0.85</strong>
+              </label>
+              <input id="tau-slider" type="range" min="0.10" max="1.05" step="0.05" value="0.85">
+            </div>
+          </div>
+          <div class="input-row">
+            <input
+              id="question-input"
+              type="text"
+              class="question-input"
+              placeholder="e.g., What are the names and countries of singers ordered by age descending?"
+              autocomplete="off"
+              required
+            >
+            <button id="run-btn" type="submit" class="btn-primary">Run Locally</button>
+          </div>
+        </form>
+
+        <div class="presets-wrap">
+          <span class="presets-label">Try examples:</span>
+          <div id="preset-chips" class="preset-chips"></div>
+        </div>
+      </section>
+
+      <!-- Live Telemetry Strip -->
+      <section class="metrics-strip" aria-label="Live inference latency and size metrics">
+        <div class="metric-tile">
+          <span class="metric-label">Bundle Size</span>
+          <strong id="m-size" class="metric-value">14.95 MB</strong>
+          <span id="m-size-sub" class="metric-sub">1,127&times; smaller than 26.4B</span>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label">WASM Encode</span>
+          <strong id="m-enc" class="metric-value">—</strong>
+          <span class="metric-sub">ELECTRA + RAT-SQL</span>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label">WASM Decode</span>
+          <strong id="m-dec" class="metric-value">—</strong>
+          <span class="metric-sub">Grammar-masked steps</span>
+        </div>
+        <div class="metric-tile">
+          <span class="metric-label">SQLite Exec</span>
+          <strong id="m-sql" class="metric-value">—</strong>
+          <span class="metric-sub">In-browser sql.js</span>
+        </div>
+        <div class="metric-tile metric-highlight">
+          <span class="metric-label">Total Local Time</span>
+          <strong id="m-total" class="metric-value">—</strong>
+          <span id="m-abstain" class="metric-sub">p(abstain): —</span>
+        </div>
+      </section>
+
+      <!-- Pointer-IR & Compiled SQL -->
+      <div class="output-grid">
+        <section class="card">
+          <div class="card-head">
+            <h2>Pointer-IR Sequence (Grammar-Masked)</h2>
+            <span id="ir-step-count" class="muted-small"></span>
+          </div>
+          <div id="ir-tokens" class="ir-tokens">
+            <span class="muted-small">Run a question to inspect the exact constrained Pointer-IR tokens.</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>Compiled SQLite SQL</h2>
+            <div class="sql-head-actions">
+              <label class="inline-toggle" title="Preview bound parameter values inline (execution always uses safe parameterized bindings)">
+                <input id="inline-params-toggle" type="checkbox" checked>
+                <span>Show bound values</span>
+              </label>
+              <button id="copy-sql-btn" type="button" class="btn-ghost" disabled>Copy SQL</button>
+            </div>
+          </div>
+          <div id="abstain-banner" class="abstain-banner" hidden></div>
+          <pre id="sql-output" class="sql-code"><code>-- Waiting for query…</code></pre>
+          <div id="params-output" class="params-row" hidden></div>
+        </section>
+      </div>
+
+      <!-- Live SQLite Results Table -->
+      <section class="card results-card">
+        <div class="card-head">
+          <h2 id="results-caption">Live SQLite Execution Results</h2>
+          <span id="results-meta" class="muted-small">Executed client-side via sql.js</span>
+        </div>
+        <div id="results-error" class="error-banner" hidden></div>
+        <div id="results-empty" class="muted-small empty-state">
+          Select a preset or type a question above and click <strong>Run Locally</strong>.
+        </div>
+        <div
+          id="results-table-wrap"
+          class="table-wrapper"
+          tabindex="0"
+          role="region"
+          aria-labelledby="results-caption"
+          hidden
+        >
+          <table id="results-table">
+            <caption class="sr-only">SQLite query execution results</caption>
+            <thead id="results-thead"></thead>
+            <tbody id="results-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>
+      <strong>Tiny Text-to-SQL Research PoC</strong> &middot; All inference, grammar masking, FK Steiner-tree compilation, and SQLite execution run 100% inside your browser tab (zero network calls after weight caching).
+    </p>
+  </footer>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
