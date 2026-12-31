@@ -1,0 +1,108 @@
+{
+  "revision": "8b0bd895c65dc91c2d51929c9e80e23749394b72",
+  "projects": [
+    {
+      "title": "Browser personalization",
+      "question": "Can a small model learn a user\u2019s preferences on a laptop?",
+      "overview": "I\u2019m studying how much local training a browser needs to adapt one feature to an individual user. The key test is whether that preference carries over to new examples.",
+      "status": "Planned",
+      "phase": "Experiment design",
+      "next": "Compare lightweight adaptation methods for a single browser feature.",
+      "id": "browser-model-personalization",
+      "updated": 1798323627000,
+      "brief": true,
+      "protocol": true,
+      "figures": []
+    },
+    {
+      "title": "Composable small models",
+      "question": "Which combinations of specialized models are worth the cost?",
+      "overview": "I\u2019m studying whether combining independently tested techniques improves accuracy enough to justify the extra memory and latency.",
+      "status": "Planned",
+      "phase": "Experiment design",
+      "next": "Select two validated components and compare their combination with each component alone.",
+      "id": "composable-small-models",
+      "updated": 1798324187000,
+      "brief": true,
+      "protocol": true,
+      "figures": []
+    },
+    {
+      "title": "Encoder-decoder models",
+      "question": "When do two small stacks outperform a single decoder?",
+      "overview": "I\u2019m comparing models that read and generate separately with models that do both in a single stack. Matching the compute budget helps isolate the effect of architecture.",
+      "status": "Planned",
+      "phase": "Experiment design",
+      "next": "Compare compact models on the same tasks under matched training budgets.",
+      "id": "encoder-decoder-models",
+      "updated": 1798740597000,
+      "brief": true,
+      "protocol": true,
+      "figures": []
+    },
+    {
+      "title": "Engram memory",
+      "question": "When does learned memory beat extra computation?",
+      "overview": "I\u2019m comparing models that look up familiar sequences in a learned memory with models that spend the same resources on additional computation.",
+      "status": "Planned",
+      "phase": "Experiment design",
+      "next": "Define a compute-matched baseline for a small backbone.",
+      "id": "engram-memory",
+      "updated": 1798323627000,
+      "brief": true,
+      "protocol": true,
+      "figures": []
+    },
+    {
+      "title": "Tiny text-to-SQL",
+      "question": "How small can a model get and still write accurate SQL?",
+      "overview": "I\u2019m testing whether a model small enough to run in a browser can translate questions into SQL on unfamiliar databases.",
+      "status": "Ongoing",
+      "phase": "Phase 7 \u00b7 Encoder comparison",
+      "next": "Test whether compressing the UltraBERT embedding table preserves accuracy and reduces latency.",
+      "update": "UltraBERT reached 80.62% execution accuracy on Spider development queries (470 of 583). The 21.39 MB Phase 6 model remains the strongest option under 45 MB. The sealed test set was untouched.",
+      "figures": [
+        {
+          "path": "results/charts/12_h10_modern_encoders_frontier.png",
+          "alt": "Phase 7 comparison of EdgeCoder, Ettin and UltraBERT against the compact SQL model",
+          "caption": "Phase 7 \u00b7 UltraBERT leads on accuracy while the Phase 6 model leads under 45 MB."
+        },
+        {
+          "path": "results/charts/11_h9_expanded_schemas_mbr.png",
+          "alt": "Phase 6 results comparing SQL accuracy after schema expansion and consensus decoding",
+          "caption": "Phase 6 \u00b7 Training on 16,350 schemas and comparing decoding methods."
+        }
+      ],
+      "id": "tiny-text-to-sql",
+      "updated": 1798753924000,
+      "brief": true,
+      "protocol": true
+    },
+    {
+      "title": "Weight-space mapping",
+      "question": "Can we edit one behavior without changing others?",
+      "overview": "I\u2019m investigating how to locate the weights responsible for a behavior and verify that a targeted edit leaves unrelated skills intact.",
+      "status": "Planned",
+      "phase": "Experiment design",
+      "next": "Test causal localization on a toy transformer.",
+      "id": "weight-space-mapping",
+      "updated": 1798323627000,
+      "brief": true,
+      "protocol": true,
+      "figures": []
+    },
+    {
+      "title": "Weight-space programming",
+      "question": "How do direct weight edits compare with fine-tuning?",
+      "overview": "This study compares direct edits with prompting, LoRA and full fine-tuning. A synthetic grammar lets me test whether a model learned a rule or memorized examples.",
+      "status": "Planned",
+      "phase": "Experiment design",
+      "next": "Run the grammar experiment with at least three random seeds.",
+      "id": "wsp-small-model-eval",
+      "updated": 1798578848000,
+      "brief": true,
+      "protocol": true,
+      "figures": []
+    }
+  ]
+}
