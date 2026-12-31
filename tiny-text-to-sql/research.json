@@ -3,10 +3,15 @@
   "question": "How small can a model get and still write accurate SQL?",
   "overview": "I’m testing whether a model small enough to run in a browser can translate questions into SQL on unfamiliar databases.",
   "status": "Ongoing",
-  "phase": "Phase 6 · Evaluation",
-  "next": "Check how reliably the model handles paraphrased questions.",
-  "update": "The 21.39 MB model reached 76.84% execution accuracy on Spider development queries with consensus decoding. This run left the sealed test set untouched.",
+  "phase": "Phase 7 · Encoder comparison",
+  "next": "Test whether compressing the UltraBERT embedding table preserves accuracy and reduces latency.",
+  "update": "UltraBERT reached 80.62% execution accuracy on Spider development queries (470 of 583). The 21.39 MB Phase 6 model remains the strongest option under 45 MB. The sealed test set was untouched.",
   "figures": [
+    {
+      "path": "results/charts/12_h10_modern_encoders_frontier.png",
+      "alt": "Phase 7 comparison of EdgeCoder, Ettin and UltraBERT against the compact SQL model",
+      "caption": "Phase 7 · UltraBERT leads on accuracy while the Phase 6 model leads under 45 MB."
+    },
     {
       "path": "results/charts/11_h9_expanded_schemas_mbr.png",
       "alt": "Phase 6 results comparing SQL accuracy after schema expansion and consensus decoding",
