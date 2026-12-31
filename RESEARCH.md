@@ -39,3 +39,10 @@ The website reads the index on load and focus. GitHub may cache the response for
 Images use the source commit in the index so replacements get a new URL.
 To refresh the portfolio's fallback after publication, copy the generated index from a published
 revision to src/data/research.json in the portfolio source and rebuild.
+
+The portal displays Stale for every project at least 14 × 24 hours past its last research
+change. The recorded status remains visible in the details and returns automatically on
+new activity. Stale is calculated by the browser and cannot be set in research.json.
+
+Include zero to three figures per project. Revisit the selection after each run using
+the importance and recency criteria in [AGENTS.md](AGENTS.md).

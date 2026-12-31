@@ -26,6 +26,8 @@ def project(folder):
     figures = data.get('figures', [])
     if not isinstance(figures, list):
         raise ValueError('Expected figures array')
+    if len(figures) > 3:
+        raise ValueError('Include at most three figures per project')
     for figure in figures:
         for key in ('path', 'alt', 'caption'):
             require_text(figure, key)

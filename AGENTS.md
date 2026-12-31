@@ -35,3 +35,32 @@ Every substantive unit of research, engineering, analysis, or experimental work 
 4. **Immutability & Scientific Honesty:**
    - Never retroactively delete or silently rewrite earlier journal entries or v1/v2 proposals to hide discarded hypotheses. Record revisions, retractions, or pivots in new sequential entries (or clearly dated addenda) so the full intellectual history remains auditable.
    - Only trigger on substantive work (code changes, experiments, benchmark runs, architectural specs, or design revisions) — skip for trivial one-line Q&A or read-only lookups that produce no artifacts or findings.
+
+## Research portal maintenance
+
+Create `research.json` for every new top-level research project. Before substantive work,
+read the project's manifest and [RESEARCH.md](RESEARCH.md). At each milestone, compare
+the manifest with the latest verified results and journal entry. Update it in the same
+change when the project has moved forward. Keep the overview and question accessible,
+the phase current, the update specific about evidence and limitations, and the next
+step actionable. Distinguish targets from measurements and report material negative results.
+
+Use Planned before work starts, Ongoing during active investigation, Parked for a deliberate
+pause, Completed when evidence answers the research question, and Archived for retired work.
+Never infer a deliberate pause or completion from inactivity. Never write Stale or timestamps
+to the manifest. The portal shows Stale after 14 days without project activity and restores
+the recorded status when work resumes. Manifest-only edits do not count as activity.
+
+### Figure selection
+
+Include **at most three figures per project**. Reassess the full selection after every run.
+Rank candidates by how much they explain the main finding or decision and how current the
+evidence is. Prefer the latest verified run for comparable plots. Keep an older baseline,
+breakthrough or failure analysis only when it adds important context the newer plots lack.
+Lead with the strongest evidence. Avoid redundant plots and superseded results. Use fewer
+than three when appropriate. Label the run and takeaway in each caption, provide meaningful
+alt text and use tracked project-relative image paths. Remove displaced references from
+the manifest while preserving historical artifacts in the journal.
+
+Stage new images and run `python3 .github/build-index.py > /tmp/index.json` from the repo
+root. Verify the affected entries before finishing. Never edit the published index by hand.
