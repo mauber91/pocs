@@ -169,6 +169,9 @@ class PretrainedRATEncoder(nn.Module):
             local_files_only=bool(cache_dir),
             use_kernels=False,
         )
+        # Always maintain FP32 master weights (modern HF checkpoints like EdgeCoder/Ettin/UltraBERT
+        # often ship in bf16/fp16; keeping FP32 master weights ensures AMP stability, eval parity, and ONNX export).
+        self.backbone = self.backbone.float()
         if hasattr(self.backbone, "set_use_kernels"):
             self.backbone.set_use_kernels(False)
         if cfg.pretrained_num_layers is not None and hasattr(self.backbone, "encoder") and hasattr(self.backbone.encoder, "layer"):

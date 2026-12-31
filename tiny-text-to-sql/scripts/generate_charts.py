@@ -1469,6 +1469,181 @@ def chart_10_h9_expanded_schemas_mbr(
     return out
 
 
+def chart_11_h10_modern_encoders(
+    h9: Dict[str, Any],
+    h10: Dict[str, Any],
+    sp_exec: Dict[str, Any],
+    p3a_h9_onnx: Dict[str, Any],
+    ec_onnx: Dict[str, Any],
+    ub_onnx: Dict[str, Any],
+) -> Path:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16.8, 6.8), dpi=300, gridspec_kw={"width_ratios": [1.18, 1.05]})
+
+    m10 = h10["models"]
+    p3_h9 = h9["models"]["P3a_H9_GRPO_19M"]
+    ink_ex = sp_exec["models"]["Inkling_2_Mini_26.4B_Paired150"]
+
+    # --- Left Panel: 4-Way Modern Encoder Bake-Off + GRPO Boost (Official Spider Dev & Spider-Syn) ---
+    labels = [
+        "Ettin-32M\n(37.4M · SFT)",
+        "Ettin-68M\n(80.4M · SFT)",
+        "EdgeCoder-31M\n(36.5M · SFT)",
+        "EdgeCoder-31M\n+ GRPO",
+        "P3a_H9 ELECTRA\n(18.9M · GRPO)",
+        "UltraBERT-150M\n(163.4M · SFT)",
+        "UltraBERT-150M\n+ GRPO",
+    ]
+    sp_dev_best = [
+        m10["M2_Ettin_32M"]["spider_dev"]["beam8_top1_ex_pct"],
+        m10["M3_Ettin_68M"]["spider_dev"]["beam8_top1_ex_pct"],
+        m10["M1_EdgeCoder_31M"]["spider_dev"]["beam8_top1_ex_pct"],
+        m10["M1_EdgeCoder_31M_GRPO"]["spider_dev"]["mbr_ne_ex_pct"],
+        p3_h9["spider_dev"]["mbr_ne_ex_pct"],
+        m10["M4_UltraBERT_150M"]["spider_dev"]["beam8_top1_ex_pct"],
+        m10["M4_UltraBERT_150M_GRPO"]["spider_dev"]["beam8_top1_ex_pct"],
+    ]
+    sp_syn_best = [
+        m10["M2_Ettin_32M"]["spider_syn"]["beam8_top1_ex_pct"],
+        m10["M3_Ettin_68M"]["spider_syn"]["beam8_top1_ex_pct"],
+        m10["M1_EdgeCoder_31M"]["spider_syn"]["mbr_ne_ex_pct"],
+        m10["M1_EdgeCoder_31M_GRPO"]["spider_syn"]["mbr_ne_ex_pct"],
+        p3_h9["spider_syn"]["mbr_ne_ex_pct"],
+        m10["M4_UltraBERT_150M"]["spider_syn"]["beam8_top1_ex_pct"],
+        m10["M4_UltraBERT_150M_GRPO"]["spider_syn"]["beam8_top1_ex_pct"],
+    ]
+    orac8_dev = [
+        m10["M2_Ettin_32M"]["spider_dev"]["oracle_beam8_ex_pct"],
+        m10["M3_Ettin_68M"]["spider_dev"]["oracle_beam8_ex_pct"],
+        m10["M1_EdgeCoder_31M"]["spider_dev"]["oracle_beam8_ex_pct"],
+        m10["M1_EdgeCoder_31M_GRPO"]["spider_dev"]["oracle_beam8_ex_pct"],
+        p3_h9["spider_dev"]["oracle_beam8_ex_pct"],
+        m10["M4_UltraBERT_150M"]["spider_dev"]["oracle_beam8_ex_pct"],
+        m10["M4_UltraBERT_150M_GRPO"]["spider_dev"]["oracle_beam8_ex_pct"],
+    ]
+
+    x = np.arange(len(labels))
+    w = 0.34
+    dev_cols = ["#93C5FD", "#60A5FA", "#A5B4FC", "#4F46E5", "#10B981", "#F59E0B", "#DC2626"]
+    syn_cols = ["#DBEAFE", "#BFDBFE", "#E0E7FF", "#818CF8", "#6EE7B7", "#FDE68A", "#FCA5A5"]
+
+    b_dev = ax1.bar(x - w / 2, sp_dev_best, width=w, color=dev_cols, edgecolor="#0F172A", lw=0.8, label="Spider Dev Best EX (n=583)", zorder=3)
+    b_syn = ax1.bar(x + w / 2, sp_syn_best, width=w, color=syn_cols, edgecolor="#334155", lw=0.7, hatch="..", label="Spider-Syn Best EX (n=570)", zorder=3)
+    ax1.plot(x - w / 2, orac8_dev, "D--", color="#B45309", lw=1.4, ms=6.0, label="Spider Dev Beam-8 Oracle (%)", zorder=5)
+
+    for i, bar in enumerate(b_dev):
+        h = bar.get_height()
+        ax1.text(bar.get_x() + bar.get_width() / 2, h + 1.0, f"{h:.1f}%", ha="center", va="bottom",
+                 fontsize=7.3, fontweight="bold" if i in (4, 6) else "normal",
+                 color="#991B1B" if i == 6 else ("#065F46" if i == 4 else "#0F172A"))
+    for i, bar in enumerate(b_syn):
+        h = bar.get_height()
+        ax1.text(bar.get_x() + bar.get_width() / 2, h + 1.0, f"{h:.1f}%", ha="center", va="bottom",
+                 fontsize=6.9, color="#334155")
+    for xi, yi in zip(x - w / 2, orac8_dev):
+        ax1.text(xi, yi + 1.6, f"{yi:.1f}%", ha="center", va="bottom", fontsize=6.7, fontweight="bold", color="#B45309")
+
+    ax1.axhline(80.0, color="#DC2626", linestyle="--", lw=1.3, alpha=0.75, zorder=2, label="80.0% Unseen-DB Milestone")
+    ax1.axhline(ink_ex["spider_dev_tier1"]["paired_150"]["exec_raw_gold_pct"], color="#0F172A", linestyle=":", lw=1.2, alpha=0.65, zorder=2, label="26.4B Inkling-2-Mini (78.0% p150)")
+
+    ax1.annotate(
+        "80.62% Official Spider Dev!\n(92.1% Orac8 · 67.2% Spider-Syn\n100% H3 · 100%/93% Safety)",
+        xy=(6 - w / 2, sp_dev_best[6] + 3.5),
+        xytext=(4.3, 103.5),
+        ha="center", fontsize=7.6, fontweight="bold", color="#991B1B",
+        bbox=dict(boxstyle="round,pad=0.25", fc="#FEF2F2", ec="#DC2626", lw=1.1),
+        arrowprops=dict(arrowstyle="->", color="#DC2626", lw=1.2),
+    )
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(labels, fontsize=7.4, fontweight="bold")
+    ax1.set_ylabel("Official Real SQLite Execution Accuracy (%)")
+    ax1.set_ylim(35, 114)
+    ax1.set_title("Phase 7 (H10): 4-Way Modern Encoder Bake-Off + Execution-Verified GRPO\n(16,350 Real Schemas + Value Grounding; 0% Spider Dev Peeking)", fontsize=10.5)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=3, fontsize=7.6)
+    ax1.set_axisbelow(True)
+
+    # --- Right Panel: 2-Tier Pure-CPU Size-Accuracy Frontier + UltraBERT SwiGLU W4A32 Fix ---
+    m_ex = sp_exec["models"]
+    h9_cpu = p3a_h9_onnx["spider_real_exec_int8_cpu"]["spider_dev"]
+    ec_int8 = ec_onnx["cpu_benchmarks"]["onnx_int8_cpu"]["spider_dev_tier1"]
+    ec_sz = ec_onnx["artifact_sizes"]["int8_bundle"]["total_with_tokenizer_mb"]
+    ub_fp32 = ub_onnx["cpu_benchmarks"]["onnx_fp32_cpu"]["spider_dev_tier1"]
+    ub_fp32_sz = ub_onnx["artifact_sizes"]["fp32_bundle"]["total_with_tokenizer_mb"]
+    ub_int8 = ub_onnx["cpu_benchmarks"]["onnx_int8_cpu"]["spider_dev_tier1"]
+    ub_int8_sz = ub_onnx["artifact_sizes"]["int8_bundle"]["total_with_tokenizer_mb"]
+    ub_w4 = ub_onnx["cpu_benchmarks"]["onnx_w4a32_cpu"]["spider_dev_tier1"]
+    ub_w4_sz = ub_onnx["artifact_sizes"]["onnx_w4a32_cpu"]["total_with_tokenizer_mb"]
+
+    pts = [
+        ("S2_9M INT8\n(10.6 MB · 7.3 ms)", 10.56, m_ex["S2_9M_ONNX_INT8_CPU_10.6MB"]["spider_dev_tier1"]["full"]["exec_raw_gold_pct"], "#60A5FA", "o"),
+        ("S4_H8 INT8\n(15.0 MB · 11.4 ms)", 14.95, 62.26, "#2563EB", "o"),
+        ("P3a_H9_GRPO INT8\n(21.4 MB · 17.3 ms)", 21.39, h9_cpu["exec_raw_gold_pct"], "#10B981", "s"),
+        ("P3a_H9 + MBR+NE\n(21.4 MB)", 21.39, p3_h9["spider_dev"]["mbr_ne_ex_pct"], "#047857", "D"),
+        ("EdgeCoder-31M INT8\n(53.8 MB · 22.2 ms)", ec_sz, ec_int8["ex_raw_gold_pct"], "#6366F1", "^"),
+        ("UltraBERT-150M W4A32\n(227.3 MB · 94.3 ms)", ub_w4_sz, ub_w4["ex_raw_gold_pct"], "#EA580C", "s"),
+        ("UltraBERT-150M + B8\n(227 MB W4 / 630 FP32)", ub_w4_sz, m10["M4_UltraBERT_150M_GRPO"]["spider_dev"]["beam8_top1_ex_pct"], "#DC2626", "*"),
+        ("Inkling-2-Mini (26.4B)\n(16,845 MB · 10.7 s)", 16845.0, ink_ex["spider_dev_tier1"]["paired_150"]["exec_raw_gold_pct"], "#0F172A", "P"),
+    ]
+
+    # Plot Pareto envelope line (best achievable at each size tier)
+    pareto_x = [10.56, 14.95, 21.39, ub_w4_sz, ub_fp32_sz]
+    pareto_y = [43.22, 62.26, p3_h9["spider_dev"]["mbr_ne_ex_pct"], m10["M4_UltraBERT_150M_GRPO"]["spider_dev"]["beam8_top1_ex_pct"], m10["M4_UltraBERT_150M_GRPO"]["spider_dev"]["beam8_top1_ex_pct"]]
+    ax2.plot(pareto_x, pareto_y, "-", lw=2.2, color="#059669", alpha=0.55, zorder=2, label="2-Tier Pure-CPU Pareto Frontier")
+
+    for lbl, sz, ex, col, mk in pts:
+        ms = 14 if mk == "*" else 9
+        ax2.scatter([sz], [ex], color=col, marker=mk, s=ms**2, edgecolor="#0F172A", lw=0.8, zorder=4)
+
+    # Show SwiGLU naive W8A8 collapse & W4A32 rescue arrow!
+    ax2.scatter([ub_int8_sz], [ub_int8["ex_raw_gold_pct"]], color="#EF4444", marker="X", s=130, edgecolor="#7F1D1D", lw=1.0, zorder=5,
+                label="UltraBERT Naive W8A8 Collapse (25.4%)")
+    ax2.annotate(
+        "SwiGLU A8 Collapse (25.4%)\nRescued by W4A32 -> 78.9%!\n(227.3 MB · 94.3 ms CPU)",
+        xy=(ub_w4_sz, ub_w4["ex_raw_gold_pct"] - 1.5),
+        xytext=(ub_int8_sz * 1.4, 42.0),
+        ha="center", fontsize=7.4, fontweight="bold", color="#9A3412",
+        bbox=dict(boxstyle="round,pad=0.25", fc="#FFF7ED", ec="#EA580C", lw=1.1),
+        arrowprops=dict(arrowstyle="->", color="#EA580C", lw=1.3, connectionstyle="arc3,rad=-0.18"),
+    )
+    ax2.annotate("", xy=(ub_int8_sz, ub_int8["ex_raw_gold_pct"] + 2.5), xytext=(ub_int8_sz * 1.25, 36.5),
+                 arrowprops=dict(arrowstyle="->", color="#EF4444", lw=1.1, ls="--"))
+
+    # Clean point annotations
+    ax2.annotate("Tier 1 Browser Champion\nP3a_H9 (21.4 MB · 17.3 ms)\n72.7% CPU / 76.8% MBR",
+                 xy=(21.39, 76.84), xytext=(38.0, 91.5), ha="center", fontsize=7.3, fontweight="bold", color="#065F46",
+                 bbox=dict(boxstyle="round,pad=0.22", fc="#ECFDF5", ec="#10B981", lw=1.0),
+                 arrowprops=dict(arrowstyle="->", color="#059669", lw=1.1))
+    ax2.annotate("Tier 2 Desktop Champion\nUltraBERT-150M (227 MB W4)\n78.9% CPU / 80.6% B8!",
+                 xy=(ub_w4_sz, 80.62), xytext=(1500.0, 94.5), ha="center", fontsize=7.4, fontweight="bold", color="#991B1B",
+                 bbox=dict(boxstyle="round,pad=0.22", fc="#FEF2F2", ec="#DC2626", lw=1.0),
+                 arrowprops=dict(arrowstyle="->", color="#DC2626", lw=1.1))
+    ax2.annotate("EdgeCoder-31M\n(53.8 MB INT8)\n69.8% CPU",
+                 xy=(ec_sz, ec_int8["ex_raw_gold_pct"]), xytext=(56.0, 56.0), ha="center", fontsize=7.0, color="#3730A3",
+                 bbox=dict(boxstyle="round,pad=0.2", fc="#EEF2FF", ec="#818CF8", lw=0.9),
+                 arrowprops=dict(arrowstyle="->", color="#6366F1", lw=0.9))
+    ax2.annotate("26.4B Inkling-2-Mini\n(16.8 GB · 10.7 s)\n78.0% p150",
+                 xy=(16845.0, 78.0), xytext=(5500.0, 62.0), ha="center", fontsize=7.2, fontweight="bold", color="#0F172A",
+                 bbox=dict(boxstyle="round,pad=0.22", fc="#F1F5F9", ec="#475569", lw=1.0),
+                 arrowprops=dict(arrowstyle="->", color="#0F172A", lw=1.1))
+
+    ax2.axhline(80.0, color="#DC2626", linestyle="--", lw=1.2, alpha=0.65, zorder=1)
+    ax2.set_xscale("log")
+    ax2.set_xlim(7, 32000)
+    ax2.set_ylim(18, 105)
+    ax2.xaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{int(v):,} MB" if v >= 1 else f"{v:.1f} MB"))
+    ax2.set_xlabel("Real On-Disk Deployment Bundle Size (MB, Log Scale, incl. Tokenizer)")
+    ax2.set_ylabel("Official Spider Dev Real SQLite EX (%)")
+    ax2.set_title("2-Tier Local CPU Frontier & SwiGLU Weight-Only Quantization Fix\n(21.4 MB Browser vs 227 MB Desktop vs 16,845 MB 26.4B LLM)", fontsize=10.5)
+    ax2.legend(loc="lower left", fontsize=7.6)
+    ax2.set_axisbelow(True)
+
+    fig.tight_layout()
+    out = OUT_DIR / "12_h10_modern_encoders_frontier.png"
+    fig.savefig(out, bbox_inches="tight")
+    plt.close(fig)
+    return out
+
+
 def main() -> None:
     _setup_style()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -1490,6 +1665,9 @@ def main() -> None:
     p3a_h8_onnx = _load("p3a_h8_grpo_onnx_report.json")
     h9 = _load("h9_expanded_reranker_results.json")
     p3a_h9_onnx = _load("p3a_h9_grpo_onnx_report.json")
+    h10 = _load("h10_modern_encoders_results.json")
+    ec_onnx = _load("h10_edgecoder31m_onnx_report.json")
+    ub_onnx = _load("h10_ultrabert150m_onnx_report.json")
 
     paths = [
         chart_01_synthetic_before_after(p0, pilot, h6, h6_onnx, inkling),
@@ -1502,8 +1680,9 @@ def main() -> None:
         chart_08_sealed_test_capstone(sealed),
         chart_09_h8_value_grounding_rlvr(h7, h8, sp_exec, inkling, p3a_h8_onnx),
         chart_10_h9_expanded_schemas_mbr(h7, h8, h9, sp_exec, inkling, p3a_h9_onnx),
+        chart_11_h10_modern_encoders(h9, h10, sp_exec, p3a_h9_onnx, ec_onnx, ub_onnx),
     ]
-    print("Generated 10 publication-grade charts:")
+    print(f"Generated {len(paths)} publication-grade charts:")
     for p in paths:
         print(f"  - {p} ({p.stat().st_size / 1024:.1f} KB)")
 

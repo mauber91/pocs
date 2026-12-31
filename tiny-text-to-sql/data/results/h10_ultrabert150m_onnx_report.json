@@ -1,0 +1,238 @@
+{
+  "artifact_sizes": {
+    "fp32_bundle": {
+      "decoder_mb": 27.41,
+      "encoder_mb": 593.94,
+      "heads_mb": 5.24,
+      "total_with_tokenizer_mb": 629.95
+    },
+    "int8_bundle": {
+      "decoder_mb": 7.07,
+      "encoder_mb": 150.66,
+      "heads_fp16_mb": 2.62,
+      "total_with_tokenizer_mb": 163.71
+    },
+    "onnx_qint8_perchannel_cpu": {
+      "decoder_mb": 7.14,
+      "encoder_mb": 151.37,
+      "heads_fp16_mb": 2.62,
+      "total_with_tokenizer_mb": 164.49
+    },
+    "onnx_w4a32_cpu": {
+      "decoder_mb": 4.6,
+      "encoder_mb": 216.71,
+      "heads_fp16_mb": 2.62,
+      "total_with_tokenizer_mb": 227.29
+    },
+    "onnx_w8a32_cpu": {
+      "decoder_mb": 7.97,
+      "encoder_mb": 272.54,
+      "heads_fp16_mb": 2.62,
+      "total_with_tokenizer_mb": 286.49
+    },
+    "tokenizer_dir_mb": 3.36
+  },
+  "checkpoint": "checkpoints\\h10\\M4_UltraBERT_150M_GRPO.pt",
+  "cpu_benchmarks": {
+    "onnx_fp32_cpu": {
+      "spider_dev_tier1": {
+        "compile_ok_pct": 97.43,
+        "enc_p50_ms": 69.44,
+        "ex_ir_gold_pct": 80.1,
+        "ex_raw_gold_pct": 79.07,
+        "ir_exact": 422,
+        "ir_exact_pct": 72.38,
+        "total": 583,
+        "total_p50_ms": 92.19,
+        "total_p95_ms": 174.0
+      },
+      "spider_syn_dev_tier1": {
+        "compile_ok_pct": 95.09,
+        "enc_p50_ms": 70.73,
+        "ex_ir_gold_pct": 64.74,
+        "ex_raw_gold_pct": 64.56,
+        "ir_exact": 326,
+        "ir_exact_pct": 57.19,
+        "total": 570,
+        "total_p50_ms": 89.36,
+        "total_p95_ms": 186.83
+      },
+      "val_iid": {
+        "compile_ok_pct": 100.0,
+        "enc_p50_ms": 64.42,
+        "exec_acc_pct": 100.0,
+        "exec_correct": 154,
+        "exec_total": 154,
+        "overall_acc_pct": 100.0,
+        "total_p50_ms": 80.11,
+        "total_p95_ms": 105.99
+      },
+      "val_unseen_paraphrase": {
+        "compile_ok_pct": 99.66,
+        "enc_p50_ms": 66.66,
+        "exec_acc_pct": 41.63,
+        "exec_correct": 97,
+        "exec_total": 233,
+        "overall_acc_pct": 53.58,
+        "total_p50_ms": 78.64,
+        "total_p95_ms": 102.75
+      },
+      "val_unseen_schema": {
+        "compile_ok_pct": 99.67,
+        "enc_p50_ms": 69.22,
+        "exec_acc_pct": 74.39,
+        "exec_correct": 183,
+        "exec_total": 246,
+        "overall_acc_pct": 79.0,
+        "total_p50_ms": 83.62,
+        "total_p95_ms": 109.67
+      }
+    },
+    "onnx_int8_cpu": {
+      "spider_dev_tier1": {
+        "compile_ok_pct": 90.39,
+        "enc_p50_ms": 61.09,
+        "ex_ir_gold_pct": 26.59,
+        "ex_raw_gold_pct": 25.39,
+        "ir_exact": 115,
+        "ir_exact_pct": 19.73,
+        "total": 583,
+        "total_p50_ms": 82.73,
+        "total_p95_ms": 155.0
+      },
+      "spider_syn_dev_tier1": {
+        "compile_ok_pct": 89.82,
+        "enc_p50_ms": 60.26,
+        "ex_ir_gold_pct": 19.3,
+        "ex_raw_gold_pct": 18.42,
+        "ir_exact": 67,
+        "ir_exact_pct": 11.75,
+        "total": 570,
+        "total_p50_ms": 82.5,
+        "total_p95_ms": 155.97
+      },
+      "val_iid": {
+        "compile_ok_pct": 95.88,
+        "enc_p50_ms": 53.86,
+        "exec_acc_pct": 40.91,
+        "exec_correct": 63,
+        "exec_total": 154,
+        "overall_acc_pct": 40.21,
+        "total_p50_ms": 71.38,
+        "total_p95_ms": 91.42
+      },
+      "val_unseen_paraphrase": {
+        "compile_ok_pct": 97.27,
+        "enc_p50_ms": 52.81,
+        "exec_acc_pct": 11.16,
+        "exec_correct": 26,
+        "exec_total": 233,
+        "overall_acc_pct": 20.48,
+        "total_p50_ms": 65.29,
+        "total_p95_ms": 85.86
+      },
+      "val_unseen_schema": {
+        "compile_ok_pct": 95.0,
+        "enc_p50_ms": 56.8,
+        "exec_acc_pct": 22.76,
+        "exec_correct": 56,
+        "exec_total": 246,
+        "overall_acc_pct": 26.0,
+        "total_p50_ms": 71.92,
+        "total_p95_ms": 95.39
+      }
+    },
+    "onnx_qint8_perchannel_cpu": {
+      "spider_dev_tier1": {
+        "compile_ok_pct": 91.08,
+        "enc_p50_ms": 36.51,
+        "ex_ir_gold_pct": 25.9,
+        "ex_raw_gold_pct": 24.87,
+        "total_p50_ms": 51.78,
+        "total_p95_ms": 92.35
+      },
+      "spider_syn_dev_tier1": {
+        "compile_ok_pct": 88.07,
+        "enc_p50_ms": 36.98,
+        "ex_ir_gold_pct": 17.54,
+        "ex_raw_gold_pct": 17.02,
+        "total_p50_ms": 50.88,
+        "total_p95_ms": 92.67
+      },
+      "val_iid": {
+        "exec_acc_pct": 44.16,
+        "overall_acc_pct": 41.24,
+        "total_p50_ms": 43.68
+      },
+      "val_unseen_schema": {
+        "exec_acc_pct": 22.76,
+        "overall_acc_pct": 26.0,
+        "total_p50_ms": 43.06
+      }
+    },
+    "onnx_w4a32_cpu": {
+      "spider_dev_tier1": {
+        "compile_ok_pct": 97.08,
+        "enc_p50_ms": 71.04,
+        "ex_ir_gold_pct": 79.93,
+        "ex_raw_gold_pct": 78.9,
+        "total_p50_ms": 94.31,
+        "total_p95_ms": 190.4
+      },
+      "spider_syn_dev_tier1": {
+        "compile_ok_pct": 95.26,
+        "enc_p50_ms": 71.11,
+        "ex_ir_gold_pct": 63.16,
+        "ex_raw_gold_pct": 62.81,
+        "total_p50_ms": 94.04,
+        "total_p95_ms": 190.44
+      },
+      "val_iid": {
+        "exec_acc_pct": 100.0,
+        "overall_acc_pct": 100.0,
+        "total_p50_ms": 79.67
+      },
+      "val_unseen_schema": {
+        "exec_acc_pct": 74.8,
+        "overall_acc_pct": 79.33,
+        "total_p50_ms": 86.8
+      }
+    },
+    "onnx_w8a32_cpu": {
+      "spider_dev_tier1": {
+        "compile_ok_pct": 97.43,
+        "enc_p50_ms": 195.09,
+        "ex_ir_gold_pct": 79.93,
+        "ex_raw_gold_pct": 78.9,
+        "total_p50_ms": 272.59,
+        "total_p95_ms": 369.73
+      },
+      "spider_syn_dev_tier1": {
+        "compile_ok_pct": 94.91,
+        "enc_p50_ms": 198.38,
+        "ex_ir_gold_pct": 64.56,
+        "ex_raw_gold_pct": 64.39,
+        "total_p50_ms": 275.31,
+        "total_p95_ms": 386.65
+      },
+      "val_iid": {
+        "exec_acc_pct": 100.0,
+        "overall_acc_pct": 100.0,
+        "total_p50_ms": 248.4
+      },
+      "val_unseen_schema": {
+        "exec_acc_pct": 74.39,
+        "overall_acc_pct": 79.0,
+        "total_p50_ms": 244.31
+      }
+    }
+  },
+  "model": "M4_UltraBERT_150M_GRPO",
+  "onnx_version": "1.24.0",
+  "onnxruntime_version": "1.32.0",
+  "parity": {
+    "decoder_max_abs_diff": 1.1920928955078125e-06,
+    "encoder_max_abs_diff": 8.58306884765625e-06
+  },
+  "presplit_decoder_qkv": true
+}

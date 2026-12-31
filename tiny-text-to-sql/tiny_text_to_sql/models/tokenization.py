@@ -70,9 +70,15 @@ class HFWordPieceWrapper:
             cache_dir=cache_dir,
             local_files_only=bool(cache_dir),
         )
-        self.cls_token_id = int(self._tok.cls_token_id)
-        self.sep_token_id = int(self._tok.sep_token_id)
-        self.pad_token_id = int(self._tok.pad_token_id)
+        cls_id = self._tok.cls_token_id if self._tok.cls_token_id is not None else self._tok.bos_token_id
+        sep_id = self._tok.sep_token_id if self._tok.sep_token_id is not None else self._tok.eos_token_id
+        pad_id = self._tok.pad_token_id if self._tok.pad_token_id is not None else sep_id
+        assert cls_id is not None and sep_id is not None and pad_id is not None, (
+            f"Tokenizer {model_name} missing special token IDs: cls={cls_id}, sep={sep_id}, pad={pad_id}"
+        )
+        self.cls_token_id = int(cls_id)
+        self.sep_token_id = int(sep_id)
+        self.pad_token_id = int(pad_id)
 
     @property
     def vocab_size(self) -> int:

@@ -123,6 +123,7 @@ To prove the `<30 MB` target is not merely a desktop-CPU benchmark, we built a s
 3. **Spider-Syn Lexical Gap (`51.4%–55.1%` vs `75.3%`):** Even after `5,197` teacher paraphrases, unseen domain-specific synonyms still hurt a `19M` ELECTRA encoder by `-10.8` to `-14.0 pp` relative to clean Spider (vs only `-2.7 pp` for `26.4B` `Inkling`). An optional lexical synonym memory (`Engram` / `RQ6`, deferred in v2) or domain-targeted synonym KD is a natural next experiment.
 4. **Abstention Precision vs. Terse Prompts:** Cross-schema safety training (`92–99.9%` refusal on mismatched DBs) introduced `22–28` false abstentions on terse `style_C_synonym` sealed queries (mirroring `Inkling`'s `19` false abstentions). Interactive clarification UX or per-deployment `τ` calibration remains important for terse user inputs.
 5. **Single-Seed Training:** Most frontier checkpoints were trained with a single fixed seed (`seed=42`) due to compute focus on architectural breadth; bootstrap 95% CIs capture evaluation sampling variance, not training-seed variance.
+6. **Future Encoder-Decoder Exploration (`T5Gemma` / `T5Gemma 2`):** A dedicated follow-up experiment is slated to evaluate modern pretrained encoder-decoder architectures — specifically Google's **`T5Gemma 2`** (`google/t5gemma-2-270m-270m`, `~370M` tied-embedding Gemma 3 encoder-decoder, gated on HF) and `T5Gemma-Small` (`~310M`) — comparing full generative encoder-decoder Pointer-IR/SQL decoding directly against our compact Encoder + RAT-SQL Pointer-IR frontier.
 
 ---
 
@@ -192,3 +193,26 @@ We scaled training schema diversity **`108×`** (`~150 → 16,300+` distinct sch
 ![Phase 6 H9 Expanded Schemas and MBR Consensus](../results/charts/11_h9_expanded_schemas_mbr.png)
 
 - **Headline Result:** At **`21.39 MB`** (`17.3 ms` pure-CPU INT8 Greedy, `~787×` smaller than `26.4B` `Inkling-2-Mini`), **`P3a_H9_GRPO`** reaches **`76.84%`** full official Spider Dev EX (**`73.33%`** paired-150 = **`94.0%` of `26.4B` `Inkling-2-Mini`'s `78.00%`**), **`65.79%`** full Spider-Syn EX (`+14.4 pp` over `P3a_H7`), **`100.0%`** unseen `H3` compositional skeletons, **`89.37%`** Beam-8 Oracle ceiling, and **`100% / 92%`** cross-schema safety — while proving that zero-parameter Bayesian `MBR+NE` generalizes better on unseen DBs than a train-fitted 20-feature tabular MLP reranker. Full audit in [Journal Entry `#016`](../journal/016-phase6-h9-16k-schemas-grpo-and-mbr-consensus.md).
+
+---
+
+## Addendum — Phase 7 (`H10`): Modern 2025/2026 Encoder Bake-Off + Execution-Verified GRPO + SwiGLU Weight-Only Quantization (`2026-12-31`)
+
+*Breaking the `80%+` barrier on Official Spider Dev (`n=583`, 20 strictly unseen `.sqlite` databases) while establishing a 2-tier pure-CPU Pareto frontier (`test_sealed.jsonl` remains permanently frozen).*
+
+We conducted a controlled 4-way modern encoder bake-off on the exact `30,607`-row / `16,350`-schema Value-Grounded Pointer-IR v1.1 corpus (strictly zero Spider Dev peeking; checkpoint selection on Synthetic v2 `val_unseen_schema + val_cross_synth` only): **`M1_EdgeCoder_31M`** (`knowledgator/EdgeCoder-31M`, DeBERTa-v2 ModernELECTRA, `36.51M`), **`M2_Ettin_32M`** (`jhu-clsp/ettin-encoder-32m`, ModernBERT, `37.36M`), **`M3_Ettin_68M`** (`jhu-clsp/ettin-encoder-68m`, ModernBERT, `80.39M`), and **`M4_UltraBERT_150M`** (`dmis-lab/UltraBERT-150M`, RoPE/SwiGLU, `163.37M`), followed by Execution-Verified **GRPO (`RLVR`)** on the compact (`M1_EdgeCoder_31M`) and overall (`M4_UltraBERT_150M`) winners and full pure-CPU ONNX benchmarking:
+
+| Model (`H10` Bake-Off + `H9` Ref) | Params | Real CPU Bundle (incl. Tok) | Spider Dev EX (`n=583`) Greedy / Best | Spider Dev Orac8 | Spider-Syn EX (`n=570`) Greedy / Best | Unseen `H3` | Cross-Schema (`xSy`/`xSp`) |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| *`P3a_H9_GRPO` (Tier-1 Browser Champion)* | *`18.86M`* | *`21.39 MB` INT8 (`17.3 ms`)* | *`74.1%` (`72.7%` CPU) / `76.84%` MBR* | *`89.37%`* | *`60.0%` / `65.79%` MBR* | *`100.0%`* | *`100% / 92%`* |
+| `M2_Ettin_32M` (SFT, ModernBERT) | `37.36M` | — | `66.72%` / `68.78%` B8 | `87.99%` | `48.25%` / `51.05%` B8 | `100.0%` | `94% / 76%` |
+| `M3_Ettin_68M` (SFT, ModernBERT) | `80.39M` | — | `70.15%` / `71.87%` B8 | `86.45%` | `55.44%` / `57.19%` B8 | `100.0%` | `100% / 71%` |
+| `M1_EdgeCoder_31M` (SFT → **GRPO**) | `36.51M` | `53.83 MB` INT8 (`22.2 ms`) | `68.95% → 71.36%` (`69.8%` CPU) / `73.07%` MBR | `88.16%` | `56.49% → 56.32%` / `61.75%` MBR | `100.0%` | `95% / 81%` |
+| **`M4_UltraBERT_150M` (SFT → GRPO)** | **`163.37M`** | **`227.29 MB` W4A32 (`94.3 ms`)** / `630 MB` FP32 | **`76.16% → 79.07%` (`78.9%` W4 CPU) / `80.62%` B8!** | **`92.11%`** | **`61.75% → 64.56%` (`62.8%` W4 CPU) / `67.19%` B8** | **`100.0%`** | **`100% / 93%`** |
+
+![Phase 7 H10 Modern Encoders Frontier](../results/charts/12_h10_modern_encoders_frontier.png)
+
+- **Key Scientific Findings:**
+  1. **`80%+` Unseen-DB Milestone Broken:** **`M4_UltraBERT_150M_GRPO`** (`163.37M`, `162×` smaller than `26.4B` `Inkling-2-Mini`) reaches **`80.62%` Compile-Verified Beam-8 EX** (`79.07%` Greedy, `92.11%` Beam-8 Oracle) on Official Spider Dev (`n=583`) and **`67.19%`** on Spider-Syn (`n=570`), with `100.0%` `H3` and `100%/93%` cross-schema safety.
+  2. **2-Tier Local Pareto Frontier:** At `<45 MB` for browser/WebAssembly, **`P3a_H9_GRPO_19M` (`21.39 MB` INT8, `17.3 ms`, `76.84%` MBR+NE)** beats every 31M–80M modern contender (`EdgeCoder-31M`, `Ettin-32M`, `Ettin-68M`) at `2.5×–4×` smaller size because full global attention + compact 30.5k vocab + multi-stage curriculum outperforms alternating local sliding-window ModernBERT (`Ettin`) and `128k`-vocab `EdgeCoder`. At the desktop/local-edge tier, **`M4_UltraBERT_150M_GRPO` (`227.29 MB` W4A32, `94.3 ms` pure CPU)** delivers `78.90%` Greedy / `80.62%` Beam-8 EX (`114×` faster and `74×` smaller than `16.45 GB` `Inkling-2-Mini`).
+  3. **SwiGLU Activation-Outlier Quantization Diagnosis & Fix:** Both naive per-tensor `QUInt8` (`25.39%` EX) and per-channel `QInt8` (`24.87%` EX) dynamic activation quantization (`W8A8`) catastrophically collapsed 24-layer SwiGLU `UltraBERT-150M`, whereas keeping activations in FP32 via ORT Block-32 **Weight-Only `W4A32`** (`MatMulNBitsQuantizer`) instantly recovered **`78.90%`** Greedy CPU EX (`-0.17 pp` vs FP32 `79.07%`) and **`100.0%`** IID at **`227.29 MB`** (`94.3 ms` CPU p50). Full audit in [Journal Entry `#017`](../journal/017-phase7-h10-modern-encoders-edgecoder-ettin-ultrabert.md).

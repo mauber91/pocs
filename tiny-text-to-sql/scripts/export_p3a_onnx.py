@@ -296,6 +296,7 @@ def export_and_benchmark() -> None:
     )
     parser.add_argument("--model-label", type=str, default="P3a_PointerIR_19M_ELECTRA")
     parser.add_argument("--value-grounded", action="store_true")
+    parser.add_argument("--eval-spider-exec", action="store_true")
     parser.add_argument("--spider-slice-dir", type=Path, default=ROOT / "data/spider_v1_slice")
     args = parser.parse_args()
 
@@ -307,6 +308,17 @@ def export_and_benchmark() -> None:
     cfg = PointerIRModelConfig(**ckpt["config"])
     model = PointerIRModel(cfg).eval()
     model.load_state_dict(ckpt["state_dict"])
+
+    # Ensure eager attention and no dynamo-incompatible compile wrappers for ModernBERT/DeBERTa/UltraBERT export
+    backbone = getattr(model.encoder, "backbone", None)
+    if backbone is not None:
+        if hasattr(backbone, "set_attn_implementation"):
+            try:
+                backbone.set_attn_implementation("eager")
+            except Exception:  # noqa: BLE001
+                pass
+        if hasattr(backbone, "config") and hasattr(backbone.config, "reference_compile"):
+            backbone.config.reference_compile = False
 
     tokenizer = HFWordPieceWrapper(cfg.pretrained_name)
     # Save tokenizer JSON files to measure exact real deployment bundle size
@@ -444,6 +456,11 @@ def export_and_benchmark() -> None:
     fixtures_map = {k: _fixtures_from_list(v) for k, v in raw_fixtures.items()}
     spider_schemas = load_spider_tables(spider_raw_dir / "tables.json")
     _, all_schemas = build_training_corpus(synth_dir, spider_slice_dir, synth_schemas, spider_schemas)
+    spider_schema_map = {k: v.schema for k, v in spider_schemas.items() if v.schema is not None}
+    spider_cache = None
+    if args.eval_spider_exec:
+        from scripts.eval_spider_exec import SpiderGoldCache
+        spider_cache = SpiderGoldCache(spider_raw_dir / "database", spider_schema_map)
 
     val_iid = load_jsonl(synth_dir / "val_iid.jsonl")
     val_unseen = load_jsonl(synth_dir / "val_unseen_schema.jsonl")
@@ -508,7 +525,7 @@ def export_and_benchmark() -> None:
             }
 
         def eval_spider(rows):
-            exact = comp = 0
+            exact = comp = ex_raw = ex_ir = 0
             t_enc_l, t_tot_l = [], []
             for row in rows:
                 sc = all_schemas[row["db_id"]]
@@ -525,12 +542,18 @@ def export_and_benchmark() -> None:
                 if pred_toks == expand_ir_tokens(row["pointer_ir_tokens"]):
                     exact += 1
                 try:
-                    compile_ir(parse_ir(pred_toks), sc, q_toks)
+                    c = compile_ir(parse_ir(pred_toks), sc, q_toks)
                     comp += 1
+                    if spider_cache is not None and not c.abstained and c.sql:
+                        _ok, m_raw, m_ir = spider_cache.grade_sql(row, c.sql, c.params)
+                        if m_raw:
+                            ex_raw += 1
+                        if m_ir:
+                            ex_ir += 1
                 except Exception:  # noqa: BLE001
                     pass
             t_tot_s = sorted(t_tot_l)
-            return {
+            out_d = {
                 "ir_exact": exact,
                 "total": len(rows),
                 "ir_exact_pct": round(100.0 * exact / len(rows), 2),
@@ -539,6 +562,10 @@ def export_and_benchmark() -> None:
                 "total_p50_ms": round(statistics.median(t_tot_s), 2),
                 "total_p95_ms": round(t_tot_s[int(0.95 * (len(t_tot_s) - 1))], 2),
             }
+            if spider_cache is not None:
+                out_d["ex_raw_gold_pct"] = round(100.0 * ex_raw / len(rows), 2)
+                out_d["ex_ir_gold_pct"] = round(100.0 * ex_ir / len(rows), 2)
+            return out_d
 
         r_iid = eval_synth(val_iid)
         r_uns = eval_synth(val_unseen)
