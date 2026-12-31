@@ -32,9 +32,12 @@ Use relative PNG, JPEG, WebP, GIF or SVG paths. README.md and EXPERIMENTS.md lin
 Git supplies the last commit time for each directory, excluding changes confined to research.json.
 
 Run `python3 .github/build-index.py > /tmp/index.json` from a full checkout after staging images.
-Commit new folders before checking dates. Pull requests validate the index. Pushes to main also
-publish index.json on the dedicated research-index branch using the repository token.
-Branch rules must allow that write. Re-run manually on main if publication fails.
+Commit new folders before checking dates. Pushes and pull requests do not start portal runs.
+One scheduled workflow checks all projects together at 00:17, 06:17, 12:17 and 18:17 UTC.
+Run validation locally before merging. GitHub can delay scheduled runs. If main is already
+indexed or the previous publication was less than six hours ago, the check skips the build
+and publication. Pending changes roll into the next eligible batch. Manual runs on main
+use the same limit. The repository token needs permission to write the research-index branch.
 The website reads the index on load and focus. GitHub may cache the response for several minutes.
 Images use the source commit in the index so replacements get a new URL.
 To refresh the portfolio's fallback after publication, copy the generated index from a published

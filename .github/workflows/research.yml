@@ -1,16 +1,18 @@
 name: Research index
 on:
-  push:
-    branches: [main]
-  pull_request:
+  schedule:
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 concurrency:
   group: research-index-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
   validate:
+    if: github.ref == 'refs/heads/main'
+    outputs:
+      due: ${{ steps.check.outputs.due }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -18,14 +20,18 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: python3 .github/build-index.py > index.json
-      - uses: actions/upload-artifact@v4
+      - id: check
+        run: bash .github/index-due.sh >> "$GITHUB_OUTPUT"
+      - if: steps.check.outputs.due == 'true'
+        run: python3 .github/build-index.py > index.json
+      - if: steps.check.outputs.due == 'true'
+        uses: actions/upload-artifact@v4
         with:
           name: index
           path: index.json
           retention-days: 1
   publish:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: needs.validate.outputs.due == 'true'
     needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 5
