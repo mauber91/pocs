@@ -37,20 +37,20 @@
   },
   {
     "id": "p3a_h6",
-    "label": "P3a_H8 Champion (18.86M \u00b7 Value+RLVR)",
-    "subtitle": "12L ELECTRA + 2L RAT + 3L Dec \u00b7 21.39 MB INT8 (H8 GRPO \u00b7 73.6% Spider EX)",
+    "label": "P3a_H9 Champion (18.86M \u00b7 16k+RLVR)",
+    "subtitle": "12L ELECTRA + 2L RAT + 3L Dec \u00b7 21.39 MB INT8 (H9 \u00b7 76.8% Spider EX)",
     "params_m": 18.86,
     "d_model": 256,
     "max_seq_len": 512,
     "value_grounded": true,
     "reported_int8_bundle_mb": 21.39,
-    "web_download_bytes": 21703701,
-    "encoder_bytes": 17019691,
+    "web_download_bytes": 21703702,
+    "encoder_bytes": 17019692,
     "decoder_bytes": 3444862,
     "heads_bytes": 1239148,
-    "spider_ex_pct": 73.58,
-    "unseen_schema_pct": 76.3,
-    "unseen_paraphrase_pct": 64.5,
-    "py_cpu_p50_ms": 19.7
+    "spider_ex_pct": 76.84,
+    "unseen_schema_pct": 77.0,
+    "unseen_paraphrase_pct": 60.4,
+    "py_cpu_p50_ms": 16.8
   }
 ]

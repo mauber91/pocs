@@ -17,7 +17,7 @@ import {
 import { PointerIRGrammarMask } from './engine/grammar_mask.js';
 import { compileIR, float16ToFloat32Array, parseIR } from './engine/compiler.js';
 
-const CACHE_NAME = 'tiny-text-to-sql-weights-v5';
+const CACHE_NAME = 'tiny-text-to-sql-weights-v6';
 
 // Configure ONNX Runtime Web WASM paths & thread count safely
 ort.env.wasm.wasmPaths = new URL('./node_modules/onnxruntime-web/dist/', import.meta.url).href;

@@ -14,6 +14,8 @@ venv/
 tiny-text-to-sql/data/raw/spider/*.json
 tiny-text-to-sql/data/raw/spider/*.zip
 tiny-text-to-sql/data/raw/spider/database/
+tiny-text-to-sql/data/raw/external/
+tiny-text-to-sql/data/h9_expanded/
 !tiny-text-to-sql/data/raw/spider/PROVENANCE.json
 
 # WebAssembly demo dependencies and exported model weights (rebuilt via prepare_web_demo_assets.py)

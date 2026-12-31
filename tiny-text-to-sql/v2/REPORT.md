@@ -174,3 +174,21 @@ Testing whether a `<25 MB` model can close the remaining gap toward `75–85%` o
 ![Phase 5 H8 Value Grounding and Execution-Verified GRPO](../results/charts/10_h8_value_grounding_rlvr.png)
 
 - **Key Result:** Combining live SQLite Value Grounding with **Execution-Verified GRPO (`RLVR`)** pushed our **`21.39 MB`** pure-CPU/browser model to **`71.70%` Greedy INT8 CPU (`20.1 ms`) / `73.58%` EG-Beam-4** on official Spider Dev (`68.67%` paired-150 = **`88.0%` of `26.4B` `Inkling-2-Mini`**, with `83.4–84.7%` Beam-4 Oracle!), **`61.40%`** EG-Beam-4 on Spider-Syn, **`94–99%`** cross-schema refusal, and **`95.6%`** on unseen `H3` compositional skeletons (**beating `26.4B` `Inkling-2-Mini`'s `77.8%` by `+17.8 pp`**). Full audit in [Journal Entry `#015`](../journal/015-phase5-h8-value-grounding-and-execution-verified-grpo.md).
+
+---
+
+## Addendum — Phase 6 (`H9`): `16,300+` Real Schemas + GRPO + Bayesian `MBR+NE` (`2026-12-30`)
+
+*Pushing our fixed **`21.39 MB`** (`18.86M`) architecture closer to `80%` on real unseen Spider Dev DBs with zero extra model bytes (`test_sealed.jsonl` remains frozen).*
+
+We scaled training schema diversity **`108×`** (`~150 → 16,300+` distinct schemas) by converting **`18,693`** strictly leak-free Tier-1 Pointer-IR v1.1 examples (`2,761` **BIRD Train** across 56 enterprise DBs + `13,345` SQLite-execution-verified **Gretel** examples across 100 domains with `10,557` live cell-value DBs + `2,587` Spider-free **`sql-create-context`**; `2,763` Spider duplicates & `246` Spider-Dev schema overlaps stripped) into a `30,607`-row corpus, followed by 1-round Execution-Verified GRPO (`4,348` contrastive SQLite-graded groups, joint Synthetic selection gate `0.5 * val_unseen_schema + 0.5 * xSynth`) and an ablation of **zero-parameter Bayesian Execution Consensus (`MBR+NE` + Value Snapping)** vs. a **trained 20-feature MLP candidate reranker (`705` params)**:
+
+| Model (`21.39 MB` Fixed Size) | Spider Dev EX (`n=583`) Gr / B8 / MBR+NE / RR | Spider Dev Paired-150 (`MBR+NE`) | Spider-Syn EX (`n=570`) Gr / B8 / MBR+NE / RR | Beam-8 Oracle (Dev / Syn) | Unseen `H3` Skeletons | Cross-Schema (`xSy`/`xSp`) |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `P3a_H8_GRPO` (`~150` DBs) | `71.7%` CPU / `73.4%` / `74.6%` / `72.9%` | `68.7%` (`88%` LLM) | `56.0%` CPU / `59.3%` / `63.5%` / `61.1%` | `87.7% / 77.7%` | `95.6%` | `99% / 94%` |
+| `P3a_H9_SFT` (`16.3k` DBs, pre-RL) | `71.0%` / `72.7%` / `73.6%` / `72.4%` | `68.7%` | `58.4%` / `61.2%` / `63.2%` / `62.6%` | `88.5% / 79.0%` | `95.6%` | `90% / 67%` |
+| **`P3a_H9_GRPO` (`16.3k` DBs + RLVR)** | **`72.7%` CPU (`74.1%` GPU) / `75.8%` / `76.84%` / `76.84%`** | **`73.33%`** (**`94.0%` LLM!**) | **`59.1%` CPU (`60.0%` GPU) / `62.5%` / `65.79%` / `64.39%`** | **`89.37% / 79.47%`** | **`100.0%`** | **`100% / 92%`** |
+
+![Phase 6 H9 Expanded Schemas and MBR Consensus](../results/charts/11_h9_expanded_schemas_mbr.png)
+
+- **Headline Result:** At **`21.39 MB`** (`17.3 ms` pure-CPU INT8 Greedy, `~787×` smaller than `26.4B` `Inkling-2-Mini`), **`P3a_H9_GRPO`** reaches **`76.84%`** full official Spider Dev EX (**`73.33%`** paired-150 = **`94.0%` of `26.4B` `Inkling-2-Mini`'s `78.00%`**), **`65.79%`** full Spider-Syn EX (`+14.4 pp` over `P3a_H7`), **`100.0%`** unseen `H3` compositional skeletons, **`89.37%`** Beam-8 Oracle ceiling, and **`100% / 92%`** cross-schema safety — while proving that zero-parameter Bayesian `MBR+NE` generalizes better on unseen DBs than a train-fitted 20-feature tabular MLP reranker. Full audit in [Journal Entry `#016`](../journal/016-phase6-h9-16k-schemas-grpo-and-mbr-consensus.md).

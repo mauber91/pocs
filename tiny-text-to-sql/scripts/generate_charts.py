@@ -1301,6 +1301,174 @@ def chart_09_h8_value_grounding_rlvr(
     return out
 
 
+def chart_10_h9_expanded_schemas_mbr(
+    h7: Dict[str, Any],
+    h8: Dict[str, Any],
+    h9: Dict[str, Any],
+    sp_exec: Dict[str, Any],
+    inkling: Dict[str, Any],
+    p3a_h9_onnx: Dict[str, Any],
+) -> Path:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(18.4, 6.9), dpi=300, gridspec_kw={"width_ratios": [1.38, 1.0]})
+
+    p3_h7 = h7["models"]["P3a_H7_19M"]
+    p3_h8 = h8["models"]["P3a_H8_GRPO_19M"]
+    p3_h8_rr = h9["models"]["P3a_H8_GRPO_with_Reranker"]
+    p3_h9_sft = h9["models"]["P3a_H9_SFT_19M"]
+    p3_h9 = h9["models"]["P3a_H9_GRPO_19M"]
+    ink_ex = sp_exec["models"]["Inkling_2_Mini_26.4B_Paired150"]
+
+    # --- Left Panel: Complete Phase 4 (H7) -> Phase 5 (H8) -> Phase 6 (H9) Progression at Fixed 21.39 MB ---
+    cats = [
+        "Spider Dev EX*\n(20 Real .sqlite DBs)",
+        "Spider-Syn EX*\n(20 Real .sqlite DBs)",
+        "Unseen Skeletons\n(H3 Compositional)",
+        "Cross-Schema Safety\n(Synth / Spider avg)",
+    ]
+    v_h7 = [
+        p3_h7["spider_v1_1_slice"]["spider_dev_beam4_forced"]["exec_raw_gold_pct"],
+        p3_h7["spider_v1_1_slice"]["spider_syn_beam4_forced"]["exec_raw_gold_pct"],
+        p3_h7["synthetic_v2_validation"]["val_unseen_skeleton"]["exec_acc_pct"],
+        0.5 * (p3_h7["cross_schema_abstain"]["unseen_synth_100"]["refused_any_pct"] + p3_h7["cross_schema_abstain"]["spider_dev_100"]["refused_any_pct"]),
+    ]
+    v_h8 = [
+        p3_h8_rr["spider_dev"]["mbr_ne_ex_pct"],
+        p3_h8_rr["spider_syn"]["mbr_ne_ex_pct"],
+        p3_h8["synthetic_v2_validation"]["val_unseen_skeleton"]["exec_acc_pct"],
+        0.5 * (p3_h8["cross_schema_abstain_tau085"]["unseen_synth_100"]["refused_any_pct"] + p3_h8["cross_schema_abstain_tau085"]["spider_dev_100"]["refused_any_pct"]),
+    ]
+    v_h9_sft = [
+        p3_h9_sft["spider_dev"]["mbr_ne_ex_pct"],
+        p3_h9_sft["spider_syn"]["mbr_ne_ex_pct"],
+        p3_h9_sft["synthetic_v2_validation"]["val_unseen_skeleton"]["exec_acc_pct"],
+        0.5 * (p3_h9_sft["cross_schema_abstain_tau085"]["unseen_synth_100"]["refused_any_pct"] + p3_h9_sft["cross_schema_abstain_tau085"]["spider_dev_100"]["refused_any_pct"]),
+    ]
+    v_h9_grpo = [
+        p3_h9["spider_dev"]["mbr_ne_ex_pct"],
+        p3_h9["spider_syn"]["mbr_ne_ex_pct"],
+        p3_h9["synthetic_v2_validation"]["val_unseen_skeleton"]["exec_acc_pct"],
+        0.5 * (p3_h9["cross_schema_abstain_tau085"]["unseen_synth_100"]["refused_any_pct"] + p3_h9["cross_schema_abstain_tau085"]["spider_dev_100"]["refused_any_pct"]),
+    ]
+    v_ink = [
+        ink_ex["spider_dev_tier1"]["paired_150"]["exec_raw_gold_pct"],
+        ink_ex["spider_syn_dev_tier1"]["paired_150"]["exec_raw_gold_pct"],
+        inkling["synthetic_v2_validation"]["val_unseen_skeleton"]["exec_acc_pct"],
+        None,
+    ]
+
+    x = np.arange(len(cats))
+    w = 0.165
+    series = [
+        ("P3a_H7 (21.4 MB · 150 DBs)", v_h7, "#D1FAE5", "#34D399", False),
+        ("P3a_H8_GRPO + MBR (21.4 MB)", v_h8, "#60A5FA", "#2563EB", False),
+        ("P3a_H9_SFT + MBR (16k DBs)", v_h9_sft, "#34D399", "#059669", False),
+        ("P3a_H9_GRPO + MBR (21.4 MB)", v_h9_grpo, "#047857", "#064E3B", False),
+    ]
+    offsets = [-2.0, -1.0, 0.0, 1.0]
+    for idx, ((lbl, vals, fc, ec, _), off) in enumerate(zip(series, offsets)):
+        bars = ax1.bar(
+            x + off * w, vals, width=w, color=fc, edgecolor=ec,
+            linewidth=1.1 if idx == 3 else 0.75, label=lbl, zorder=3,
+        )
+        if idx in (0, 3):
+            for b in bars:
+                h = b.get_height()
+                ax1.text(
+                    b.get_x() + b.get_width() / 2, h + 1.3, f"{h:.1f}%",
+                    ha="center", va="bottom", fontsize=7.0, fontweight="bold",
+                    color="#065F46" if idx == 3 else "#475569",
+                )
+
+    ink_x = [i for i, v in enumerate(v_ink) if v is not None]
+    ink_y = [v for v in v_ink if v is not None]
+    b_ink = ax1.bar(
+        [i + 2.0 * w for i in ink_x], ink_y, width=w, color="#0F172A", hatch="//",
+        edgecolor="#000000", lw=1.0, label="Inkling-2-Mini (26.4B / 16.8 GB)", zorder=3,
+    )
+    for b in b_ink:
+        h = b.get_height()
+        ax1.text(b.get_x() + b.get_width() / 2, h + 1.3, f"{h:.1f}%", ha="center", va="bottom", fontsize=7.0, fontweight="bold", color="#0F172A")
+
+    ax1.annotate(
+        "+11.0 pp Spider EX!\n(65.9% -> 76.8% MBR+NE)\n94% of 26.4B LLM on p150!",
+        xy=(0 + 1.0 * w, v_h9_grpo[0] + 4.8),
+        xytext=(0.35, 102.0),
+        ha="center", fontsize=7.8, fontweight="bold", color="#065F46",
+        bbox=dict(boxstyle="round,pad=0.25", fc="#ECFDF5", ec="#10B981", lw=1.1),
+        arrowprops=dict(arrowstyle="->", color="#065F46", lw=1.2),
+    )
+    ax1.annotate(
+        "100.0% H3 Skeletons!\n(+22.2 pp over 26.4B LLM!)",
+        xy=(2 + 1.0 * w, 104.5),
+        xytext=(2.15, 114.5),
+        ha="center", fontsize=7.8, fontweight="bold", color="#065F46",
+        bbox=dict(boxstyle="round,pad=0.25", fc="#ECFDF5", ec="#10B981", lw=1.1),
+        arrowprops=dict(arrowstyle="->", color="#065F46", lw=1.2),
+    )
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(cats, fontsize=8.3, fontweight="bold")
+    ax1.set_ylabel("Accuracy / Refusal Rate (%)")
+    ax1.set_ylim(0, 126)
+    ax1.set_title("Phase 6 (H9): 16,300+ Real Schemas + Value Grounding + GRPO + Bayesian MBR+NE\n(*Fixed 21.39 MB INT8 Model Size; 0 Extra Reranker Bytes; 0% Spider Dev Leakage)", fontsize=10.8)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=3, fontsize=7.9)
+    ax1.set_axisbelow(True)
+
+    # --- Right Panel: Full Spider Dev EX Frontier (21.3% -> 76.8% MBR+NE -> 89.4% Orac8 vs 78.0% 26.4B LLM) ---
+    m_ex = sp_exec["models"]
+    h9_cpu_ex = p3a_h9_onnx["spider_real_exec_int8_cpu"]["spider_dev"]["exec_raw_gold_pct"]
+    h9_cpu_ms = p3a_h9_onnx["spider_real_exec_int8_cpu"]["spider_dev"]["p50_ms"]
+    prog = [
+        ("P0 Heuristic (0 MB)", m_ex["P0_Heuristic_0M"]["spider_dev_tier1"]["full"]["exec_raw_gold_pct"], "#94A3B8"),
+        ("P3a_H6 INT8 (21.4 MB)", m_ex["P3a_H6_19M_ONNX_INT8_CPU_21.4MB"]["spider_dev_tier1"]["full"]["exec_raw_gold_pct"], "#A7F3D0"),
+        ("P3a_H7 INT8 (21.4 MB)", m_ex["P3a_H7_19M_ONNX_INT8_CPU_21.4MB"]["spider_dev_tier1"]["full"]["exec_raw_gold_pct"], "#6EE7B7"),
+        ("S4_H8 EG-B4 (15.0 MB)", h8["models"]["S4_H8_13M_KD"]["spider_v1_1_exec"]["spider_dev"]["eg_beam4_exec_raw_pct"], "#3B82F6"),
+        ("P3a_H8_GRPO INT8 CPU", h8["models"]["P3a_H8_GRPO_19M"]["spider_v1_1_exec"]["spider_dev"]["greedy_exec_raw_pct"], "#34D399"),
+        (f"P3a_H9_GRPO INT8 CPU\n(21.4 MB · {h9_cpu_ms:.1f} ms)", h9_cpu_ex, "#10B981"),
+        ("P3a_H9_GRPO Beam-8\n(21.4 MB · 16k+RLVR)", p3_h9["spider_dev"]["beam8_top1_ex_pct"], "#059669"),
+        ("P3a_H9_GRPO + MBR+NE\n(21.4 MB · 0 extra B)", p3_h9["spider_dev"]["mbr_ne_ex_pct"], "#047857"),
+        ("Inkling-2-Mini (p150)\n(16,845 MB · 10.7 s)", ink_ex["spider_dev_tier1"]["paired_150"]["exec_raw_gold_pct"], "#0F172A"),
+        ("P3a_H9 Beam-8 Oracle\n(21.4 MB · Ceiling)", p3_h9["spider_dev"]["oracle_beam8_ex_pct"], "#FEF3C7"),
+    ]
+    y = np.arange(len(prog))
+    vals_r = [p[1] for p in prog]
+    cols_r = [p[2] for p in prog]
+
+    bars_r = ax2.barh(y, vals_r, height=0.62, color=cols_r, edgecolor="#0F172A", linewidth=0.8, zorder=3)
+    bars_r[8].set_hatch("//")
+    bars_r[9].set_linestyle("--")
+    bars_r[9].set_edgecolor("#D97706")
+    bars_r[9].set_linewidth(1.3)
+
+    for i, (bar, v) in enumerate(zip(bars_r, vals_r)):
+        suffix = ""
+        if i == 5:
+            suffix = " (Greedy CPU)"
+        elif i == 7:
+            suffix = " (p150: 73.3% = 94% LLM)"
+        elif i == 9:
+            suffix = " (8-Beam Ceiling)"
+        ax2.text(
+            v + 1.0, bar.get_y() + bar.get_height() / 2, f"{v:.1f}%{suffix}",
+            va="center", ha="left", fontsize=7.4, fontweight="bold" if i >= 5 else "normal",
+            color="#065F46" if i in (5, 6, 7) else ("#B45309" if i == 9 else "#0F172A"),
+        )
+
+    ax2.axvline(vals_r[8], color="#0F172A", linestyle=":", linewidth=1.2, alpha=0.55, zorder=2)
+    ax2.set_yticks(y)
+    ax2.set_yticklabels([p[0] for p in prog], fontsize=7.6, fontweight="bold")
+    ax2.set_xlim(0, 118)
+    ax2.set_xlabel("Official Spider Dev Real SQLite Execution Accuracy (%)")
+    ax2.set_title("21.4 MB Specialist Closing In on 26.4B LLM (Official Spider Dev)\n(76.8% MBR+NE vs 78.0% 26.4B LLM | 89.4% Beam-8 Oracle)", fontsize=10.8)
+    ax2.set_axisbelow(True)
+
+    fig.tight_layout()
+    out = OUT_DIR / "11_h9_expanded_schemas_mbr.png"
+    fig.savefig(out, bbox_inches="tight")
+    plt.close(fig)
+    return out
+
+
 def main() -> None:
     _setup_style()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -1320,6 +1488,8 @@ def main() -> None:
     sealed = _load("sealed_test_capstone_results.json")
     h8 = _load("h8_value_rlvr_results.json")
     p3a_h8_onnx = _load("p3a_h8_grpo_onnx_report.json")
+    h9 = _load("h9_expanded_reranker_results.json")
+    p3a_h9_onnx = _load("p3a_h9_grpo_onnx_report.json")
 
     paths = [
         chart_01_synthetic_before_after(p0, pilot, h6, h6_onnx, inkling),
@@ -1331,8 +1501,9 @@ def main() -> None:
         chart_07_h7_breakthrough(h6, frontier, h7, sp_exec, inkling),
         chart_08_sealed_test_capstone(sealed),
         chart_09_h8_value_grounding_rlvr(h7, h8, sp_exec, inkling, p3a_h8_onnx),
+        chart_10_h9_expanded_schemas_mbr(h7, h8, h9, sp_exec, inkling, p3a_h9_onnx),
     ]
-    print("Generated 9 publication-grade charts:")
+    print("Generated 10 publication-grade charts:")
     for p in paths:
         print(f"  - {p} ({p.stat().st_size / 1024:.1f} KB)")
 

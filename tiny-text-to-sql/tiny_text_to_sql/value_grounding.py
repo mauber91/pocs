@@ -218,6 +218,23 @@ class DBValueIndex:
                 cols[col.index] = info
         return cls(db_id=db_id, columns=cols)
 
+    @classmethod
+    def from_cell_dict(
+        cls,
+        db_id: str,
+        cells_by_col_str: Dict[str, Sequence[Any]],
+        schema: Schema,
+    ) -> "DBValueIndex":
+        cols: Dict[int, ColumnValueInfo] = {}
+        for col in schema.indexed_columns:
+            raw_vals = cells_by_col_str.get(str(col.index))
+            if not raw_vals:
+                continue
+            info = _build_col_info(col.index, col.table_name, col.name, col.col_type, raw_vals)
+            if info.distinct_values:
+                cols[col.index] = info
+        return cls(db_id=db_id, columns=cols)
+
     def match_question(
         self,
         question_tokens: Sequence[str],
