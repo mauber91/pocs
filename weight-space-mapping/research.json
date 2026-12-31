@@ -1,0 +1,8 @@
+{
+  "title": "Weight-space mapping",
+  "question": "Can we edit one behavior without changing others?",
+  "overview": "I’m investigating how to locate the weights responsible for a behavior and verify that a targeted edit leaves unrelated skills intact.",
+  "status": "Planned",
+  "phase": "Experiment design",
+  "next": "Test causal localization on a toy transformer."
+}

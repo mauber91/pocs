@@ -1,0 +1,8 @@
+{
+  "title": "Weight-space programming",
+  "question": "How do direct weight edits compare with fine-tuning?",
+  "overview": "This study compares direct edits with prompting, LoRA and full fine-tuning. A synthetic grammar lets me test whether a model learned a rule or memorized examples.",
+  "status": "Planned",
+  "phase": "Experiment design",
+  "next": "Run the grammar experiment with at least three random seeds."
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Browser personalization",
+  "question": "Can a small model learn a user’s preferences on a laptop?",
+  "overview": "I’m studying how much local training a browser needs to adapt one feature to an individual user. The key test is whether that preference carries over to new examples.",
+  "status": "Planned",
+  "phase": "Experiment design",
+  "next": "Compare lightweight adaptation methods for a single browser feature."
+}

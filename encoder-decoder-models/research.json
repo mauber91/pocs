@@ -1,0 +1,8 @@
+{
+  "title": "Encoder-decoder models",
+  "question": "When do two small stacks outperform a single decoder?",
+  "overview": "I’m comparing models that read and generate separately with models that do both in a single stack. Matching the compute budget helps isolate the effect of architecture.",
+  "status": "Planned",
+  "phase": "Experiment design",
+  "next": "Compare compact models on the same tasks under matched training budgets."
+}

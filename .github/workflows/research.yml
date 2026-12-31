@@ -1,0 +1,49 @@
+name: Research index
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 .github/build-index.py > index.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: index
+          path: index.json
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: publish-research
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: index
+      - name: Publish only the current revision
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]; then exit 0; fi
+          git config user.name github-actions
+          git config user.email github-actions[bot]@users.noreply.github.com
+          git read-tree --empty
+          git add -f index.json
+          parent=()
+          if git ls-remote --exit-code origin refs/heads/research-index; then
+            git fetch origin research-index
+            parent=(-p FETCH_HEAD)
+          fi
+          commit=$(git commit-tree "$(git write-tree)" "${parent[@]}" -m "Index $GITHUB_SHA")
+          git push origin "$commit:refs/heads/research-index"

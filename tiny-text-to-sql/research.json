@@ -1,0 +1,16 @@
+{
+  "title": "Tiny text-to-SQL",
+  "question": "How small can a model get and still write accurate SQL?",
+  "overview": "I’m testing whether a model small enough to run in a browser can translate questions into SQL on unfamiliar databases.",
+  "status": "Ongoing",
+  "phase": "Phase 6 · Evaluation",
+  "next": "Check how reliably the model handles paraphrased questions.",
+  "update": "The 21.39 MB model reached 76.84% execution accuracy on Spider development queries with consensus decoding. This run left the sealed test set untouched.",
+  "figures": [
+    {
+      "path": "results/charts/11_h9_expanded_schemas_mbr.png",
+      "alt": "Phase 6 results comparing SQL accuracy after schema expansion and consensus decoding",
+      "caption": "Phase 6 · Training on 16,350 schemas and comparing decoding methods."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Engram memory",
+  "question": "When does learned memory beat extra computation?",
+  "overview": "I’m comparing models that look up familiar sequences in a learned memory with models that spend the same resources on additional computation.",
+  "status": "Planned",
+  "phase": "Experiment design",
+  "next": "Define a compute-matched baseline for a small backbone."
+}

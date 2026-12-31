@@ -1,0 +1,8 @@
+{
+  "title": "Composable small models",
+  "question": "Which combinations of specialized models are worth the cost?",
+  "overview": "I’m studying whether combining independently tested techniques improves accuracy enough to justify the extra memory and latency.",
+  "status": "Planned",
+  "phase": "Experiment design",
+  "next": "Select two validated components and compare their combination with each component alone."
+}
