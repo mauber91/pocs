@@ -1,5 +1,5 @@
 {
-  "revision": "8b0bd895c65dc91c2d51929c9e80e23749394b72",
+  "revision": "6ace4d6f5294d41935892b2d9ba948aae061cd06",
   "projects": [
     {
       "title": "Browser personalization",
@@ -74,7 +74,7 @@
         }
       ],
       "id": "tiny-text-to-sql",
-      "updated": 1798753924000,
+      "updated": 1798758202000,
       "brief": true,
       "protocol": true
     },
