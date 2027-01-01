@@ -1,7 +1,7 @@
 # Tiny schema-conditioned English-to-SQL models
 
-**Status:** research proposal · **Last revised:** 2026-12-26  
-[Experimental plan](EXPERIMENTS.md) · [Version 2 (Episode 2)](v2/README.md) · [Lab journal](journal/README.md)
+**Status:** active research (Phases 1–7 verified; 2-track model family proposed) · **Last revised:** 2026-12-31  
+[Experimental plan](EXPERIMENTS.md) · [Version 2 (Episode 2)](v2/README.md) · [v2 Report](v2/REPORT.md) · [Developer integration guide](INTEGRATION_GUIDE.md) · [Lab journal](journal/README.md)
 
 ## Central research question
 
@@ -74,6 +74,39 @@ Start with English, SQLite-compatible, read-only SELECT queries: projection, typ
 Provide table names, columns, data types, primary/foreign keys; initially no row contents or value retrieval. Questions needing information unavailable in English + schema must be rejected or marked ambiguous. A later evidence-assisted condition may retrieve value candidates to cover harder benchmarks such as BIRD; report that separately.
 
 No production database access. A query is executed only in an isolated read-only SQLite database with enforced schema policy, complexity/time/row limits and a validated single statement. Server-side authorization remains independent from the model or browser when deployed elsewhere.
+
+## Proposed 2-Track Model Family (Updated 2026-12-31)
+
+Based on Phases 1–7 empirical results ([v2/REPORT.md](v2/REPORT.md), [Journal `#001`–`#017`](journal/README.md)), the project proposition has evolved into a **2-track, multi-size Tiny Text-to-SQL model family** spanning browser WebAssembly tabs to zero-SDK Hugging Face / `Ollama` drop-ins:
+
+### Track A — Pointer-IR Neuro-Symbolic Family *(Verified Today)*
+
+*Smallest footprint, fastest pure-CPU/WASM latency, `100%` EBNF grammar-valid parameterized `?` SQL, dynamic schema conditioning at inference time ([INTEGRATION_GUIDE.md](INTEGRATION_GUIDE.md)). Distributed via a thin Python/JS SDK (plus optional HF `trust_remote_code`).*
+
+| Tier | Model | Params | Real Disk Size (incl. Tok) | Pure-CPU Latency (p50) | Spider Dev EX (`n=583`) | Spider-Syn EX (`n=570`) | Unseen `H3` | Cross-Schema Safety (`xSy`/`xSp`) | Target Role |
+| --- | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | --- |
+| **Nano** *(legacy H6)* | `S2_9M` | `9.12M` | `10.56 MB` INT8 | `7.3 ms` | `43.2%` CPU | `31.6%` CPU | `13.3%` | — | Minimum-viable size PoC |
+| **Mini** *(Browser-Light)* | **`S4_H8_13M_KD`** | `13.07M` | **`14.95 MB`** INT8 | **`11.4 ms`** | `62.3%` CPU / **`66.9%`** EG-B4 | `52.6%` / `55.8%` | `90.0%` | `99% / 92%` | Ultra-light browser / mobile embeds |
+| **Small** *(Browser Champion)* | **`P3a_H9_GRPO_19M`** | `18.86M` | **`21.39 MB`** INT8 | **`17.3 ms`** *(~`30 ms` WASM)* | `72.7%` CPU / **`76.8%`** `MBR+NE` *(Orac8 `89.4%`)* | `59.1%` / **`65.8%`** | **`100.0%`** | **`100% / 92%`** | **Flagship zero-backend browser / WASM / edge** |
+| **Base** *(Desktop Champion)* | **`M4_UltraBERT_150M_GRPO`** | `163.37M` | **`227.29 MB`** `W4A32` *(`630 MB` FP32)* | **`94.3 ms`** | `78.9%` W4 CPU / **`80.6%`** B8 *(Orac8 `92.1%`)* | `62.8%` / **`67.2%`** | **`100.0%`** | **`100% / 93%`** | **Flagship local desktop / CLI / server CPU** |
+| *Reference LLM* | *`Inkling-2-Mini`* | *`26.4B`* | *`16,845 MB` NVFP4 (GPU)* | *`10,716 ms`* | *`78.0%` (p150)* | *`75.3%` (p150)* | *`77.8%`* | — | *Upper-bound general LLM comparator* |
+
+**Planned Track A Refinements (`v2.5`):**
+- **Soft-Logit KD (`UltraBERT-150M → P3a_H9`):** Distill `M4_UltraBERT_150M_GRPO` into the `21.4 MB` browser tier (`0 MB` extra size; target `~78–79%` Spider Dev EX).
+- **INT8 Embedding Compression (`UltraBERT-150M`):** Compress the untouched `144 MB` FP32 token embedding table in `W4A32` (`227 MB → ~115 MB`).
+- **Input-Side N-Gram Engram (`RQ6` / `H4`):** Hashed 2-gram/3-gram encoder-input phrase lookup to close the `-11` to `-13 pp` Spider-Syn synonym gap.
+- **Thin Python/JS SDK + Stage-1 Schema Pruner:** 3-line API (`from_pretrained` → `register_database` → `query`) with BM25/embedding table pruning + 1-hop FK expansion for `50–500+` table databases, human-friendly column aliases, and Postgres/MySQL compiler emitters.
+
+### Track B — Standard Hugging Face Zero-SDK Family *(Proposed `v3`)*
+
+*Plain-text `CREATE TABLE ... + Question → SQL` following stock Hugging Face `transformers` conventions — works natively out of the box in `transformers` (no `trust_remote_code`), `Ollama`, `llama.cpp`, `vLLM`, and `Transformers.js`, and unlocks Tier-2 SQL (`LEFT JOIN`, nested subqueries, `UNION`/`INTERSECT`/`EXCEPT`, window functions).*
+
+| Proposed Tier | Candidate Backbones | Est. Quantized Size | Target Role |
+| --- | --- | :---: | --- |
+| **Seq2Seq Encoder-Decoder** | **`T5Gemma 2` (`270M-270M`)** / `T5Gemma-Small` | `~200–350 MB` | Target **`85%+`** unseen-DB EX + Tier-2 SQL in stock `transformers` |
+| **Drop-In Causal GGUF/HF** | Compact `0.5B–1.5B` causal fine-tune | `~350–900 MB` | Zero-SDK `Ollama` / `llama.cpp` / `vLLM` deployment option |
+
+---
 
 ## Starting references
 
