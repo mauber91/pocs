@@ -187,11 +187,12 @@ def _decode_track_a_one(
     db_index: Optional[DBValueIndex],
     device: torch.device,
     use_mbr: bool,
-) -> Tuple[Optional[str], Tuple[Any, ...], Optional[str], Tuple[Any, ...], float]:
+) -> Tuple[Optional[str], Tuple[Any, ...], Optional[str], Tuple[Any, ...], float, bool]:
     """
-    Returns (greedy_sql, greedy_params, best_b8_sql, best_b8_params, latency_ms_greedy).
+    Returns (greedy_sql, greedy_params, best_b8_sql, best_b8_params, latency_ms_greedy, had_cell_hit).
     """
     vg = db_index.match_question(q_tokens, schema) if db_index is not None else None
+    had_cell_hit = bool(vg is not None and vg.col_matched_values)
     enc = encode_example(q_tokens, schema, tok, max_seq_len=model.cfg.max_seq_len, value_grounding=vg)
 
     t0 = time.perf_counter()
@@ -232,7 +233,7 @@ def _decode_track_a_one(
                         break
                 except Exception:  # noqa: BLE001
                     continue
-    return g_sql, g_params, b8_sql, b8_params, lat_ms
+    return g_sql, g_params, b8_sql, b8_params, lat_ms, had_cell_hit
 
 
 def evaluate_track_a_model(
@@ -273,13 +274,14 @@ def evaluate_track_a_model(
         "total_params_m": total_params_m,
         "quantized_cpu_bundle_mb": bundle_mb,
         "best_decoder": "MBR+NE" if use_mbr else "CompileVerified_Beam8",
+        "value_grounding_active": True,
     }
 
     # --- Suites 1 & 2: Spider 1.0 Dev & Spider-Syn Dev (Full 1,034 + Tier-1) ---
     for sname in ("spider_dev", "spider_syn"):
         rows = suites[sname]
         t0 = time.perf_counter()
-        g_ok = g_hit = b_ok = b_hit = t1_n = t1_g = t1_b = 0
+        g_ok = g_hit = b_ok = b_hit = t1_n = t1_g = t1_b = vg_hits = 0
         lats = []
         for r in rows:
             db_id = r["db_id"]
@@ -288,7 +290,9 @@ def evaluate_track_a_model(
             if sc is None:
                 sc, _ = catalog.build_track_a_schema(db_id, db_p, r["question"])
             db_idx = get_vg_idx(db_id, db_p, sc)
-            gsql, gpar, bsql, bpar, lms = _decode_track_a_one(model, tok, sc, r["question_tokens"], db_p, db_idx, device, use_mbr)
+            gsql, gpar, bsql, bpar, lms, had_hit = _decode_track_a_one(model, tok, sc, r["question_tokens"], db_p, db_idx, device, use_mbr)
+            if had_hit:
+                vg_hits += 1
             lats.append(lms)
             ok1, h1 = spider_cache.grade(db_id, r["gold_sql"], gsql, gpar)
             ok2, h2 = spider_cache.grade(db_id, r["gold_sql"], bsql, bpar)
@@ -309,17 +313,18 @@ def evaluate_track_a_model(
             "tier1_greedy_ex_pct": round(100.0 * t1_g / max(1, t1_n), 2),
             "tier1_best_ex_pct": round(100.0 * t1_b / max(1, t1_n), 2),
             "exec_valid_pct": round(100.0 * b_ok / n, 2),
+            "vg_cell_hit_pct": round(100.0 * vg_hits / n, 2),
             "gpu_greedy_p50_ms": round(statistics.median(lats), 2),
             "eval_seconds": round(time.perf_counter() - t0, 1),
         }
-        print(f"  [{label}] {sname}: Full(1034) Gr={out[sname]['full_greedy_ex_pct']}% Best={out[sname]['full_best_ex_pct']}% | Tier1({t1_n}) Gr={out[sname]['tier1_greedy_ex_pct']}% Best={out[sname]['tier1_best_ex_pct']}% | valid={out[sname]['exec_valid_pct']}%", flush=True)
+        print(f"  [{label}] {sname}: Full(1034) Gr={out[sname]['full_greedy_ex_pct']}% Best={out[sname]['full_best_ex_pct']}% | Tier1({t1_n}) Gr={out[sname]['tier1_greedy_ex_pct']}% Best={out[sname]['tier1_best_ex_pct']}% | valid={out[sname]['exec_valid_pct']}% | vg_hit={out[sname]['vg_cell_hit_pct']}%", flush=True)
 
     # --- Suite 3: BIRD Dev SQLite (Full 1,534 + Mini-Dev 500, WITH & WITHOUT evidence) ---
     bird_res = {}
     for ev_mode in ("without_evidence", "with_evidence"):
         rows = suites["bird_dev"]
         t0 = time.perf_counter()
-        g_hit = b_hit = b_ok = pruned_n = mini_n = mini_g = mini_b = 0
+        g_hit = b_hit = b_ok = pruned_n = mini_n = mini_g = mini_b = vg_hits = 0
         diff_tot: Dict[str, int] = {}
         diff_hit: Dict[str, int] = {}
         lats = []
@@ -332,7 +337,9 @@ def evaluate_track_a_model(
             if was_pruned:
                 pruned_n += 1
             db_idx = get_vg_idx(db_id, db_p, sc)
-            gsql, gpar, bsql, bpar, lms = _decode_track_a_one(model, tok, sc, q_toks, db_p, db_idx, device, use_mbr)
+            gsql, gpar, bsql, bpar, lms, had_hit = _decode_track_a_one(model, tok, sc, q_toks, db_p, db_idx, device, use_mbr)
+            if had_hit:
+                vg_hits += 1
             lats.append(lms)
             _ok1, h1, _e1 = bird_cache.grade(db_id, r["gold_sql"], gsql, gpar)
             ok2, h2, _e2 = bird_cache.grade(db_id, r["gold_sql"], bsql, bpar)
@@ -357,29 +364,32 @@ def evaluate_track_a_model(
             "mini_dev_500_best_ex_pct": round(100.0 * mini_b / max(1, mini_n), 2),
             "by_difficulty_best_ex_pct": {k: round(100.0 * diff_hit.get(k, 0) / v, 2) for k, v in sorted(diff_tot.items())},
             "exec_valid_pct": round(100.0 * b_ok / n, 2),
+            "vg_cell_hit_pct": round(100.0 * vg_hits / n, 2),
             "schema_pruned_pct": round(100.0 * pruned_n / n, 2),
             "gpu_greedy_p50_ms": round(statistics.median(lats), 2),
             "eval_seconds": round(time.perf_counter() - t0, 1),
         }
-        print(f"  [{label}] BIRD Dev ({ev_mode}): Full(1534) Gr={bird_res[ev_mode]['full_1534_greedy_ex_pct']}% Best={bird_res[ev_mode]['full_1534_best_ex_pct']}% | Mini(500) Best={bird_res[ev_mode]['mini_dev_500_best_ex_pct']}% | valid={bird_res[ev_mode]['exec_valid_pct']}% | pruned={bird_res[ev_mode]['schema_pruned_pct']}%", flush=True)
+        print(f"  [{label}] BIRD Dev ({ev_mode}): Full(1534) Gr={bird_res[ev_mode]['full_1534_greedy_ex_pct']}% Best={bird_res[ev_mode]['full_1534_best_ex_pct']}% | Mini(500) Best={bird_res[ev_mode]['mini_dev_500_best_ex_pct']}% | valid={bird_res[ev_mode]['exec_valid_pct']}% | vg_hit={bird_res[ev_mode]['vg_cell_hit_pct']}% | pruned={bird_res[ev_mode]['schema_pruned_pct']}%", flush=True)
     out["bird_dev"] = bird_res
 
     # --- Suite 4: Spider 2.0-Lite Local SQLite (n=135) ---
     s2g: Spider2LiteGrader = suites["s2_grader"]
     s2_tasks = suites["spider2_local"]
     t0 = time.perf_counter()
-    g_hit = b_hit = b_ok = pruned_n = 0
+    g_hit = b_hit = b_ok = pruned_n = vg_hits = 0
     lats = []
     for t in s2_tasks:
         db_id = t["db"]
         db_p = s2g.db_path(db_id)
         q_text = t["question"]
-        q_toks = tokenize_question(q_text)[:96]
+        q_toks = _safe_qtoks(q_text, cap=96)
         sc, was_pruned = catalog.build_track_a_schema(db_id, db_p, q_text)
         if was_pruned:
             pruned_n += 1
         db_idx = get_vg_idx(db_id, db_p, sc)
-        gsql, gpar, bsql, bpar, lms = _decode_track_a_one(model, tok, sc, q_toks, db_p, db_idx, device, use_mbr)
+        gsql, gpar, bsql, bpar, lms, had_hit = _decode_track_a_one(model, tok, sc, q_toks, db_p, db_idx, device, use_mbr)
+        if had_hit:
+            vg_hits += 1
         lats.append(lms)
         _ok1, h1, _e1 = s2g.grade(t, gsql, gpar)
         ok2, h2, _e2 = s2g.grade(t, bsql, bpar)
@@ -394,11 +404,12 @@ def evaluate_track_a_model(
         "greedy_ex_pct": round(100.0 * g_hit / n2, 2),
         "best_ex_pct": round(100.0 * b_hit / n2, 2),
         "exec_valid_pct": round(100.0 * b_ok / n2, 2),
+        "vg_cell_hit_pct": round(100.0 * vg_hits / n2, 2),
         "schema_pruned_pct": round(100.0 * pruned_n / n2, 2),
         "gpu_greedy_p50_ms": round(statistics.median(lats), 2),
         "eval_seconds": round(time.perf_counter() - t0, 1),
     }
-    print(f"  [{label}] Spider 2.0-Lite Local(135): Gr={out['spider2_lite_local']['greedy_ex_pct']}% ({g_hit}/135) | Best={out['spider2_lite_local']['best_ex_pct']}% ({b_hit}/135) | valid={out['spider2_lite_local']['exec_valid_pct']}% | pruned={out['spider2_lite_local']['schema_pruned_pct']}%", flush=True)
+    print(f"  [{label}] Spider 2.0-Lite Local(135): Gr={out['spider2_lite_local']['greedy_ex_pct']}% ({g_hit}/135) | Best={out['spider2_lite_local']['best_ex_pct']}% ({b_hit}/135) | valid={out['spider2_lite_local']['exec_valid_pct']}% | vg_hit={out['spider2_lite_local']['vg_cell_hit_pct']}% | pruned={out['spider2_lite_local']['schema_pruned_pct']}%", flush=True)
 
     del model
     gc.collect()

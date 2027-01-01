@@ -1700,18 +1700,18 @@ def chart_12_four_suite_benchmark(four_suite: Dict[str, Any]) -> Path:
     # Spider 2.0-Lite 2-line summary box cleanly inside axes
     s2_str = (
         "Spider 2.0-Lite Local SQLite (n=135, Enterprise Multi-CTE):\n"
-        f"P3a_H9 {s2_ex[0]:.1f}% (2/135) · UltraBERT {s2_ex[1]:.1f}% (1/135) · "
+        f"P3a_H9 {s2_ex[0]:.1f}% (2/135) · UltraBERT {s2_ex[1]:.1f}% (2/135) · "
         f"Qwen3.5/LFM2.5 0.0% (0/135) · Gemma 4 E2B {s2_ex[5]:.1f}% (3/135)"
     )
     ax1.text(
-        2.5, 91.0, s2_str, ha="center", va="center", fontsize=6.9, fontweight="bold", color="#334155",
+        2.5, 93.0, s2_str, ha="center", va="center", fontsize=6.9, fontweight="bold", color="#334155",
         bbox=dict(boxstyle="round,pad=0.25", fc="#F8FAFC", ec="#94A3B8", lw=0.9),
     )
 
     ax1.set_xticks(x)
     ax1.set_xticklabels(labels, fontsize=7.3, fontweight="bold")
     ax1.set_ylabel("Official Real SQLite Execution Accuracy (%)")
-    ax1.set_ylim(0, 115)
+    ax1.set_ylim(0, 117)
     ax1.set_title("Phase 8 (E9b): 4-Suite Standing Benchmark — Track A vs. 2026 Zero-Shot Causal LLMs\n(22,422 Live SQLite Executions; 0% Dev Peeking; test_sealed.jsonl Frozen)", fontsize=10.3)
     ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=2, fontsize=7.8)
     ax1.set_axisbelow(True)

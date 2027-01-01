@@ -105,7 +105,7 @@ Based on Phases 1–7 empirical results ([v2/REPORT.md](v2/REPORT.md), [Journal 
 | Proposed Tier | Candidate Backbones | Est. Quantized Size | Target Role |
 | --- | --- | :---: | --- |
 | **Seq2Seq Encoder-Decoder (`E9a`)** | **`T5Gemma 2` (`270M-270M`)** / `T5Gemma-Small` | `~200–350 MB` | Target **`85%+`** unseen-DB EX + Tier-2 SQL in stock `transformers` |
-| **Zero-Shot Modern Causal Baselines (`E9b` · *Verified*)** | **`Gemma 4 E2B`** (`5.1B`), **`Qwen3.5-2B`**, `LFM2.5-1.2B`, `Qwen3.5-0.8B` | `~456 MB–2.73 GB` Q4 | Verified 4-suite baseline ([Journal `#019`](journal/019-phase8-e9b-four-suite-benchmark-bird-spider2-and-2026-baselines.md)): `Gemma 4 E2B` leads Full Spider (`70.0%`) & BIRD Dev (`40.2%`); Track A beats `0.8B–1.2B` everywhere & beats `5.1B` `Gemma 4` on Tier-1 SQL! |
+| **Zero-Shot Modern Causal Baselines (`E9b` · *Verified*)** | **`Gemma 4 E2B`** (`5.1B`), **`Qwen3.5-2B`**, `LFM2.5-1.2B`, `Qwen3.5-0.8B` | `~456 MB–2.73 GB` Q4 | Verified 4-suite baseline ([Journals `#019`](journal/019-phase8-e9b-four-suite-benchmark-bird-spider2-and-2026-baselines.md) & [`#020`](journal/020-phase8b-track-a-value-grounding-restored-four-suite-eval.md)): `Gemma 4 E2B` leads Full Spider (`70.0%`) & BIRD With-Ev (`40.2%`); value-grounded `103.5 MB` Track A beats `2.2B` `Qwen3.5-2B` on Full Spider-Syn (`44.2%`) & BIRD No-Ev (`11.0%`) and beats `5.1B` `Gemma 4` on all Tier-1 SQL (`80.6%` / `67.2%`)! |
 
 ---
 
