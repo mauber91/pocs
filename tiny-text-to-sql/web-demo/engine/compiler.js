@@ -1,6 +1,6 @@
 /**
  * Exact JS port of `tiny_text_to_sql/ir.py` (`parse_ir`, `normalize_literal`)
- * and `tiny_text_to_sql/compiler.py` (FK Steiner-tree join synthesizer + parameterized SQLite compiler).
+ * and `tiny_text_to_sql/compiler.py` (Pointer-IR v1.1 & v1.2 Tier-1.5 compiler).
  */
 
 import { isComparableType, isNumericType } from './grammar_mask.js';
@@ -16,14 +16,20 @@ const TRUE_WORDS = new Set(['true', 'yes', '1', 'y', 'on']);
 const FALSE_WORDS = new Set(['false', 'no', '0', 'n', 'off']);
 
 const AGG_OPS = new Set(['NONE', 'COUNT', 'COUNT_DISTINCT', 'SUM', 'AVG', 'MIN', 'MAX']);
+const ORDER_AGG_OPS = new Set(['COUNT', 'COUNT_DISTINCT', 'SUM', 'AVG', 'MIN', 'MAX']);
+const ARITH_OPS = new Set(['EXPR_ADD', 'EXPR_SUB', 'EXPR_MUL', 'EXPR_DIV']);
+const SET_OPS = new Set(['UNION', 'INTERSECT', 'EXCEPT']);
 const COMP_OPS = new Set([
   'EQ', 'NEQ', 'LT', 'LTE', 'GT', 'GTE',
-  'LIKE_CONTAINS', 'LIKE_PREFIX', 'LIKE_SUFFIX',
-  'IS_NULL', 'IS_NOT_NULL', 'IN_LIST',
+  'LIKE_CONTAINS', 'LIKE_PREFIX', 'LIKE_SUFFIX', 'NOT_LIKE_CONTAINS',
+  'IS_NULL', 'IS_NOT_NULL', 'IN_LIST', 'NOT_IN_LIST', 'IN_SUBQ', 'NOT_IN_SUBQ',
 ]);
+const SCALAR_COMP_OPS = new Set(['EQ', 'NEQ', 'LT', 'LTE', 'GT', 'GTE']);
 const OP_SQL = {
   EQ: '=', NEQ: '!=', LT: '<', LTE: '<=', GT: '>', GTE: '>=',
+  LIKE_CONTAINS: 'LIKE', LIKE_PREFIX: 'LIKE', LIKE_SUFFIX: 'LIKE', NOT_LIKE_CONTAINS: 'NOT LIKE',
 };
+const ARITH_SQL = { EXPR_ADD: '+', EXPR_SUB: '-', EXPR_MUL: '*', EXPR_DIV: '/' };
 const FORBIDDEN_KEYWORDS = new Set([
   'INSERT', 'UPDATE', 'DELETE', 'DROP', 'ALTER', 'CREATE', 'ATTACH', 'DETACH',
   'PRAGMA', 'REPLACE', 'VACUUM', 'REINDEX', 'TRIGGER', 'TRANSACTION', 'BEGIN',
@@ -84,7 +90,7 @@ function normalizeLiteral(lit, questionTokens, targetType, op = null) {
   }
   const raw = questionTokens.slice(lit.start, lit.end + 1).join(' ');
 
-  if (op === 'LIKE_CONTAINS') return `%${raw}%`;
+  if (op === 'LIKE_CONTAINS' || op === 'NOT_LIKE_CONTAINS') return `%${raw}%`;
   if (op === 'LIKE_PREFIX') return `${raw}%`;
   if (op === 'LIKE_SUFFIX') return `%${raw}`;
 
@@ -125,16 +131,6 @@ export function parseIR(tokens) {
     };
   }
 
-  let distinct = false;
-  if (first === 'SELECT') {
-    consume();
-  } else if (first === 'SELECT_DISTINCT') {
-    distinct = true;
-    consume();
-  } else {
-    throw new Error(`Unexpected token after <BOS>: ${first}`);
-  }
-
   const parseLit = () => {
     const t = consume();
     if (t === 'LIT_TRUE') return { kind: 'const', value: true };
@@ -151,93 +147,201 @@ export function parseIR(tokens) {
     throw new Error(`Invalid literal token: ${t}`);
   };
 
-  const selectItems = [];
-  while (peek() && !['VIA', 'WHERE', 'ORDER', 'LIMIT', '<EOS>'].includes(peek())) {
+  const parseSimpleAggOperand = () => {
     const t = consume();
-    if (t === 'COUNT_ALL') {
-      selectItems.push({ agg: 'COUNT_ALL', colIndex: null });
-    } else if (AGG_OPS.has(t)) {
+    if (t === 'COUNT_ALL') return { agg: 'COUNT_ALL', colIndex: null };
+    if (AGG_OPS.has(t)) {
       const cTok = consume();
       const m = /^@C(\d+)$/.exec(cTok);
       if (!m) throw new Error(`Expected @C<idx>, got ${cTok}`);
-      selectItems.push({ agg: t, colIndex: Number(m[1]) });
-    } else {
-      throw new Error(`Unexpected SELECT token: ${t}`);
+      return { agg: t, colIndex: Number(m[1]) };
     }
-  }
-  if (!selectItems.length) throw new Error('Empty SELECT clause');
+    throw new Error(`Unexpected agg operand token: ${t}`);
+  };
 
-  const viaTables = [];
-  const viaFks = [];
-  if (peek() === 'VIA') {
-    consume();
-    while (peek() && !['WHERE', 'ORDER', 'LIMIT', '<EOS>'].includes(peek())) {
-      const t = consume();
-      const mt = /^@T(\d+)$/.exec(t);
-      const mf = /^@FK(\d+)$/.exec(t);
-      if (mt) viaTables.push(Number(mt[1]));
-      else if (mf) viaFks.push(Number(mf[1]));
-      else throw new Error(`Invalid VIA token: ${t}`);
-    }
-  }
+  const parseBlock = (isSubquery = false) => {
+    const stopSet = isSubquery ? new Set(['END_SUBQ']) : new Set(['UNION', 'INTERSECT', 'EXCEPT', '<EOS>']);
+    let distinct = false;
+    const hdr = consume();
+    if (hdr === 'SELECT_DISTINCT') distinct = true;
+    else if (hdr !== 'SELECT') throw new Error(`Expected SELECT/SELECT_DISTINCT, got ${hdr}`);
 
-  const predicates = [];
-  if (peek() === 'WHERE') {
-    consume();
-    while (peek() && !['ORDER', 'LIMIT', '<EOS>'].includes(peek())) {
-      const cTok = consume();
-      const mc = /^@C(\d+)$/.exec(cTok);
-      if (!mc) throw new Error(`Expected @C<idx> in WHERE, got ${cTok}`);
-      const op = consume();
-      if (!COMP_OPS.has(op)) throw new Error(`Invalid WHERE op: ${op}`);
-      const vals = [];
-      if (op === 'IS_NULL' || op === 'IS_NOT_NULL') {
-        // unary
-      } else if (op === 'IN_LIST') {
-        while (peek() && peek() !== 'LIT_END') vals.push(parseLit());
-        if (peek() !== 'LIT_END') throw new Error('Missing LIT_END');
-        consume();
+    const selectItems = [];
+    const selStops = new Set(['VIA', 'WHERE', 'GROUP', 'HAVING', 'ORDER', 'LIMIT', ...stopSet]);
+    while (peek() && !selStops.has(peek())) {
+      if (ARITH_OPS.has(peek())) {
+        const arithOp = consume();
+        const lhs = parseSimpleAggOperand();
+        const rhs = parseSimpleAggOperand();
+        selectItems.push({
+          agg: lhs.agg,
+          colIndex: lhs.colIndex,
+          arithOp,
+          rhsAgg: rhs.agg,
+          rhsColIndex: rhs.colIndex,
+        });
       } else {
-        vals.push(parseLit());
+        const opnd = parseSimpleAggOperand();
+        selectItems.push({ agg: opnd.agg, colIndex: opnd.colIndex, arithOp: null, rhsAgg: null, rhsColIndex: null });
       }
-      predicates.push({ colIndex: Number(mc[1]), op, values: vals });
     }
-  }
+    if (!selectItems.length) throw new Error('Empty SELECT clause');
 
-  const orderBy = [];
-  if (peek() === 'ORDER') {
-    consume();
-    while (peek() && !['LIMIT', '<EOS>'].includes(peek())) {
-      const t = consume();
-      const ms = /^@SEL_(\d+)$/.exec(t);
-      const mc = /^@C(\d+)$/.exec(t);
-      const dir = consume();
-      if (dir !== 'ASC' && dir !== 'DESC') throw new Error(`Invalid ORDER dir: ${dir}`);
-      if (ms) orderBy.push({ direction: dir, selectIndex: Number(ms[1]), colIndex: null });
-      else if (mc) orderBy.push({ direction: dir, selectIndex: null, colIndex: Number(mc[1]) });
-      else throw new Error(`Invalid ORDER target: ${t}`);
+    const viaTables = [];
+    const viaFks = [];
+    const leftJoinTables = [];
+    const viaStops = new Set(['WHERE', 'GROUP', 'HAVING', 'ORDER', 'LIMIT', ...stopSet]);
+    if (peek() === 'VIA') {
+      consume();
+      while (peek() && !viaStops.has(peek())) {
+        const t = consume();
+        if (t === 'LEFT_JOIN') {
+          const tt = consume();
+          const mt = /^@T(\d+)$/.exec(tt);
+          if (!mt) throw new Error(`Expected @T<idx> after LEFT_JOIN, got ${tt}`);
+          leftJoinTables.push(Number(mt[1]));
+          continue;
+        }
+        const mt = /^@T(\d+)$/.exec(t);
+        const mf = /^@FK(\d+)$/.exec(t);
+        if (mt) viaTables.push(Number(mt[1]));
+        else if (mf) viaFks.push(Number(mf[1]));
+        else throw new Error(`Invalid VIA token: ${t}`);
+      }
     }
-  }
 
-  let limit = null;
-  if (peek() === 'LIMIT') {
+    const predicates = [];
+    const whereStops = new Set(['GROUP', 'HAVING', 'ORDER', 'LIMIT', ...stopSet]);
+    if (peek() === 'WHERE') {
+      consume();
+      while (peek() && !whereStops.has(peek())) {
+        let connector = 'AND';
+        if (peek() === 'OR') {
+          consume();
+          connector = 'OR';
+        }
+        const cTok = consume();
+        const mc = /^@C(\d+)$/.exec(cTok);
+        if (!mc) throw new Error(`Expected @C<idx> in WHERE, got ${cTok}`);
+        const op = consume();
+        if (!COMP_OPS.has(op)) throw new Error(`Invalid WHERE op: ${op}`);
+        const vals = [];
+        let subquery = null;
+        if (op === 'IS_NULL' || op === 'IS_NOT_NULL') {
+          // unary
+        } else if (op === 'IN_SUBQ' || op === 'NOT_IN_SUBQ') {
+          subquery = parseBlock(true);
+          if (peek() !== 'END_SUBQ') throw new Error(`Missing END_SUBQ, got ${peek()}`);
+          consume();
+        } else if (op === 'IN_LIST' || op === 'NOT_IN_LIST') {
+          while (peek() && peek() !== 'LIT_END') vals.push(parseLit());
+          if (peek() !== 'LIT_END') throw new Error('Missing LIT_END');
+          consume();
+        } else if (peek() === 'SUBQ') {
+          consume();
+          subquery = parseBlock(true);
+          if (peek() !== 'END_SUBQ') throw new Error(`Missing END_SUBQ, got ${peek()}`);
+          consume();
+        } else {
+          vals.push(parseLit());
+        }
+        predicates.push({ colIndex: Number(mc[1]), op, values: vals, connector, subquery });
+      }
+    }
+
+    const groupBy = [];
+    const groupStops = new Set(['HAVING', 'ORDER', 'LIMIT', ...stopSet]);
+    if (peek() === 'GROUP') {
+      consume();
+      while (peek() && !groupStops.has(peek())) {
+        const cTok = consume();
+        const mc = /^@C(\d+)$/.exec(cTok);
+        if (!mc) throw new Error(`Expected @C<idx> in GROUP, got ${cTok}`);
+        groupBy.push(Number(mc[1]));
+      }
+    }
+
+    const having = [];
+    const havingStops = new Set(['ORDER', 'LIMIT', ...stopSet]);
+    if (peek() === 'HAVING') {
+      consume();
+      while (peek() && !havingStops.has(peek())) {
+        let connector = 'AND';
+        if (peek() === 'OR') {
+          consume();
+          connector = 'OR';
+        }
+        const opnd = parseSimpleAggOperand();
+        const op = consume();
+        if (!SCALAR_COMP_OPS.has(op)) throw new Error(`Invalid HAVING op: ${op}`);
+        const value = parseLit();
+        having.push({ agg: opnd.agg, colIndex: opnd.colIndex, op, value, connector });
+      }
+    }
+
+    const orderBy = [];
+    const orderStops = new Set(['LIMIT', ...stopSet]);
+    if (peek() === 'ORDER') {
+      consume();
+      while (peek() && !orderStops.has(peek())) {
+        const t = consume();
+        if (t === 'COUNT_ALL') {
+          const dir = consume();
+          orderBy.push({ direction: dir, selectIndex: null, colIndex: null, agg: 'COUNT_ALL' });
+          continue;
+        }
+        if (ORDER_AGG_OPS.has(t)) {
+          const cTok = consume();
+          const mc = /^@C(\d+)$/.exec(cTok);
+          if (!mc) throw new Error(`Expected @C<idx> after ORDER ${t}, got ${cTok}`);
+          const dir = consume();
+          orderBy.push({ direction: dir, selectIndex: null, colIndex: Number(mc[1]), agg: t });
+          continue;
+        }
+        const ms = /^@SEL_(\d+)$/.exec(t);
+        const mc = /^@C(\d+)$/.exec(t);
+        const dir = consume();
+        if (dir !== 'ASC' && dir !== 'DESC') throw new Error(`Invalid ORDER dir: ${dir}`);
+        if (ms) orderBy.push({ direction: dir, selectIndex: Number(ms[1]), colIndex: null, agg: null });
+        else if (mc) orderBy.push({ direction: dir, selectIndex: null, colIndex: Number(mc[1]), agg: null });
+        else throw new Error(`Invalid ORDER target: ${t}`);
+      }
+    }
+
+    let limit = null;
+    if (peek() === 'LIMIT') {
+      consume();
+      limit = parseLit();
+    }
+
+    return {
+      abstained: false,
+      compound: false,
+      distinct,
+      selectItems,
+      viaTables,
+      viaFks,
+      leftJoinTables,
+      predicates,
+      groupBy,
+      having,
+      orderBy,
+      limit,
+    };
+  };
+
+  const left = parseBlock(false);
+  if (SET_OPS.has(peek())) {
+    const setOp = consume();
+    const right = parseBlock(false);
+    if (peek() !== '<EOS>') throw new Error(`Expected <EOS>, got ${peek()}`);
     consume();
-    limit = parseLit();
+    return { abstained: false, compound: true, setOp, left, right };
   }
 
   if (peek() !== '<EOS>') throw new Error(`Expected <EOS>, got ${peek()}`);
   consume();
-
-  return {
-    abstained: false,
-    distinct,
-    selectItems,
-    viaTables,
-    viaFks,
-    predicates,
-    orderBy,
-    limit,
-  };
+  return left;
 }
 
 function isAcyclic(edges) {
@@ -305,8 +409,9 @@ function* combinations(arr, k, start = 0, chosen = []) {
   }
 }
 
-function synthesizeJoinTree(schema, requiredTables, viaTables, viaFks) {
-  const terminals = new Set([...requiredTables, ...viaTables]);
+function synthesizeJoinTree(schema, requiredTables, viaTables, viaFks, leftJoinTables = []) {
+  const leftSet = new Set(leftJoinTables);
+  const terminals = new Set([...requiredTables, ...viaTables, ...leftSet]);
   const explicitFkSet = new Set(viaFks);
   for (const fkIdx of explicitFkSet) {
     if (fkIdx < 0 || fkIdx >= schema.foreign_keys.length) {
@@ -356,7 +461,16 @@ function synthesizeJoinTree(schema, requiredTables, viaTables, viaFks) {
 
   const chosenSet = new Set(bestTrees[0]);
   const chosenFks = candidateFks.filter((fk) => chosenSet.has(fk.index));
-  const root = requiredTables.size ? Math.min(...requiredTables) : Math.min(...terminals);
+  const nonLeftReq = [...requiredTables].filter((t) => !leftSet.has(t));
+  const nonLeftTerm = [...terminals].filter((t) => !leftSet.has(t));
+  const root = nonLeftReq.length
+    ? Math.min(...nonLeftReq)
+    : nonLeftTerm.length
+      ? Math.min(...nonLeftTerm)
+      : requiredTables.size
+        ? Math.min(...requiredTables)
+        : Math.min(...terminals);
+
   const adj = new Map();
   for (const fk of chosenFks) {
     if (!adj.has(fk.from_table_index)) adj.set(fk.from_table_index, []);
@@ -369,15 +483,16 @@ function synthesizeJoinTree(schema, requiredTables, viaTables, viaFks) {
   }
 
   const visited = new Set([root]);
-  const queue = [root];
+  const queue = [[root, false]];
   const joinPlan = [];
   while (queue.length) {
-    const curr = queue.shift();
+    const [curr, parentIsLeft] = queue.shift();
     for (const [nxt, fk] of adj.get(curr) ?? []) {
       if (!visited.has(nxt)) {
         visited.add(nxt);
-        joinPlan.push([nxt, fk]);
-        queue.push(nxt);
+        const isLeft = parentIsLeft || leftSet.has(nxt);
+        joinPlan.push([nxt, fk, isLeft]);
+        queue.push([nxt, isLeft]);
       }
     }
   }
@@ -390,7 +505,6 @@ function validateReadonlySqlPolicy(sql) {
   if (!upper.startsWith('SELECT ') && !upper.startsWith('WITH ')) {
     throw new Error('POLICY_VIOLATION: Only SELECT queries allowed');
   }
-  // Strip single/double quoted segments before keyword scan
   const stripped = s.replace(/'(?:''|[^'])*'|"(?:""|[^"])*"/g, ' ');
   const body = stripped.endsWith(';') ? stripped.slice(0, -1) : stripped;
   if (body.includes(';')) throw new Error('POLICY_VIOLATION: Multi-statement SQL blocked');
@@ -401,20 +515,39 @@ function validateReadonlySqlPolicy(sql) {
   }
 }
 
-export function compileIR(program, schema, questionTokens) {
-  if (program.abstained) {
-    return { abstained: true, abstainReason: program.reason, sql: null, params: [] };
+function compileQueryBlock(program, schema, questionTokens, params, isSubquery = false) {
+  if (isSubquery && program.selectItems.length !== 1) {
+    throw new Error('POLICY_VIOLATION: Subquery must select 1 column');
   }
-
   const requiredTables = new Set();
   const qualifyCol = (ci) => {
     const col = schema.columns[ci];
     return `${quoteIdent(col.table_name)}.${quoteIdent(col.name)}`;
   };
 
-  for (const ti of program.viaTables) {
+  for (const ti of [...program.viaTables, ...(program.leftJoinTables || [])]) {
     if (ti < 0 || ti >= schema.tables.length) throw new Error(`VIA @T${ti} out of bounds`);
   }
+
+  const renderSimple = (agg, colIndex, requireNumeric = false) => {
+    if (agg === 'COUNT_ALL') return ['COUNT(*)', true, null];
+    const col = schema.columns[colIndex];
+    if (!col) throw new Error(`Column @C${colIndex} out of bounds`);
+    requiredTables.add(col.table_index);
+    const qcol = qualifyCol(colIndex);
+    if (agg === 'NONE') {
+      if (requireNumeric && !isNumericType(col.col_type)) throw new Error(`TYPE_MISMATCH: arith on ${col.col_type}`);
+      return [qcol, false, colIndex];
+    }
+    if ((agg === 'SUM' || agg === 'AVG') && !isNumericType(col.col_type)) {
+      throw new Error(`TYPE_MISMATCH: ${agg} on ${col.col_type}`);
+    }
+    if ((agg === 'MIN' || agg === 'MAX') && (requireNumeric ? !isNumericType(col.col_type) : !isComparableType(col.col_type))) {
+      throw new Error(`TYPE_MISMATCH: ${agg} on ${col.col_type}`);
+    }
+    const expr = agg === 'COUNT_DISTINCT' ? `COUNT(DISTINCT ${qcol})` : `${agg}(${qcol})`;
+    return [expr, true, null];
+  };
 
   let hasAggregate = false;
   const bareSelectCols = [];
@@ -423,77 +556,91 @@ export function compileIR(program, schema, questionTokens) {
 
   for (let idx = 0; idx < program.selectItems.length; idx++) {
     const item = program.selectItems[idx];
-    if (item.agg === 'COUNT_ALL') {
-      hasAggregate = true;
+    if (item.arithOp) {
+      const [lhsSql, lhsAgg, lhsBare] = renderSimple(item.agg, item.colIndex, true);
+      const [rhsSql, rhsAgg, rhsBare] = renderSimple(item.rhsAgg, item.rhsColIndex, true);
+      if (lhsAgg || rhsAgg) hasAggregate = true;
+      if (lhsBare !== null) bareSelectCols.push(lhsBare);
+      if (rhsBare !== null) bareSelectCols.push(rhsBare);
       const alias = `agg_${idx}`;
-      selectExprs.push(`COUNT(*) AS ${quoteIdent(alias)}`);
+      const exprSql = item.arithOp === 'EXPR_DIV'
+        ? `(CAST(${lhsSql} AS REAL) / ${rhsSql})`
+        : `(${lhsSql} ${ARITH_SQL[item.arithOp]} ${rhsSql})`;
+      selectExprs.push(`${exprSql} AS ${quoteIdent(alias)}`);
       selectAliases.push(alias);
       continue;
     }
-    const col = schema.columns[item.colIndex];
-    if (!col) throw new Error(`SELECT @C${item.colIndex} out of bounds`);
-    requiredTables.add(col.table_index);
-    const qcol = qualifyCol(item.colIndex);
-
-    if (item.agg === 'NONE') {
-      bareSelectCols.push(item.colIndex);
-      selectExprs.push(qcol);
-      selectAliases.push(null);
-    } else {
+    const [exprSql, isAgg, bareCol] = renderSimple(item.agg, item.colIndex, false);
+    if (isAgg) {
       hasAggregate = true;
-      if ((item.agg === 'SUM' || item.agg === 'AVG') && !isNumericType(col.col_type)) {
-        throw new Error(`TYPE_MISMATCH: ${item.agg} on ${col.col_type}`);
-      }
-      if ((item.agg === 'MIN' || item.agg === 'MAX') && !isComparableType(col.col_type)) {
-        throw new Error(`TYPE_MISMATCH: ${item.agg} on ${col.col_type}`);
-      }
       const alias = `agg_${idx}`;
-      if (item.agg === 'COUNT_DISTINCT') {
-        selectExprs.push(`COUNT(DISTINCT ${qcol}) AS ${quoteIdent(alias)}`);
-      } else {
-        selectExprs.push(`${item.agg}(${qcol}) AS ${quoteIdent(alias)}`);
-      }
+      selectExprs.push(`${exprSql} AS ${quoteIdent(alias)}`);
       selectAliases.push(alias);
+    } else {
+      bareSelectCols.push(bareCol);
+      selectExprs.push(exprSql);
+      selectAliases.push(null);
     }
   }
 
-  const whereClauses = [];
-  const params = [];
+  const whereParts = [];
   for (const pred of program.predicates) {
     const col = schema.columns[pred.colIndex];
     if (!col) throw new Error(`WHERE @C${pred.colIndex} out of bounds`);
     requiredTables.add(col.table_index);
     const qcol = qualifyCol(pred.colIndex);
+    const conn = pred.connector === 'OR' ? 'OR' : 'AND';
 
     if (pred.op === 'IS_NULL') {
-      whereClauses.push(`${qcol} IS NULL`);
+      whereParts.push([conn, `${qcol} IS NULL`]);
     } else if (pred.op === 'IS_NOT_NULL') {
-      whereClauses.push(`${qcol} IS NOT NULL`);
-    } else if (pred.op.startsWith('LIKE_')) {
+      whereParts.push([conn, `${qcol} IS NOT NULL`]);
+    } else if (pred.op === 'IN_SUBQ' || pred.op === 'NOT_IN_SUBQ') {
+      const subSql = compileQueryBlock(pred.subquery, schema, questionTokens, params, true);
+      const kw = pred.op === 'IN_SUBQ' ? 'IN' : 'NOT IN';
+      whereParts.push([conn, `${qcol} ${kw} (\n${subSql}\n)`]);
+    } else if (pred.subquery) {
+      const subSql = compileQueryBlock(pred.subquery, schema, questionTokens, params, true);
+      whereParts.push([conn, `${qcol} ${OP_SQL[pred.op]} (\n${subSql}\n)`]);
+    } else if (pred.op.includes('LIKE_')) {
       if (col.col_type !== 'TEXT') throw new Error(`TYPE_MISMATCH: LIKE on ${col.col_type}`);
       const bound = normalizeLiteral(pred.values[0], questionTokens, col.col_type, pred.op);
-      whereClauses.push(`${qcol} LIKE ?`);
+      whereParts.push([conn, `${qcol} ${OP_SQL[pred.op]} ?`]);
       params.push(bound);
-    } else if (pred.op === 'IN_LIST') {
+    } else if (pred.op === 'IN_LIST' || pred.op === 'NOT_IN_LIST') {
       const ph = [];
       for (const lit of pred.values) {
         params.push(normalizeLiteral(lit, questionTokens, col.col_type, pred.op));
         ph.push('?');
       }
-      whereClauses.push(`${qcol} IN (${ph.join(', ')})`);
+      const kw = pred.op === 'IN_LIST' ? 'IN' : 'NOT IN';
+      whereParts.push([conn, `${qcol} ${kw} (${ph.join(', ')})`]);
     } else {
       if (['LT', 'LTE', 'GT', 'GTE'].includes(pred.op) && !isComparableType(col.col_type)) {
         throw new Error(`TYPE_MISMATCH: ${pred.op} on ${col.col_type}`);
       }
       const bound = normalizeLiteral(pred.values[0], questionTokens, col.col_type, pred.op);
       const collate = col.col_type === 'TEXT' && (pred.op === 'EQ' || pred.op === 'NEQ') ? ' COLLATE NOCASE' : '';
-      whereClauses.push(`${qcol} ${OP_SQL[pred.op]} ?${collate}`);
+      whereParts.push([conn, `${qcol} ${OP_SQL[pred.op]} ?${collate}`]);
       params.push(bound);
     }
   }
 
   const groupByCols = [];
-  if (hasAggregate && bareSelectCols.length) {
+  const hasOrderAgg = (program.orderBy || []).some((o) => o.agg && o.agg !== 'NONE');
+  const explicitGb = program.groupBy || [];
+  if (explicitGb.length) {
+    const seen = new Set();
+    for (const ci of explicitGb) {
+      const col = schema.columns[ci];
+      if (!col) throw new Error(`GROUP @C${ci} out of bounds`);
+      requiredTables.add(col.table_index);
+      if (!seen.has(ci)) {
+        seen.add(ci);
+        groupByCols.push(ci);
+      }
+    }
+  } else if ((hasAggregate || (program.having && program.having.length) || hasOrderAgg) && bareSelectCols.length) {
     const seen = new Set();
     for (const ci of bareSelectCols) {
       if (!seen.has(ci)) {
@@ -503,9 +650,32 @@ export function compileIR(program, schema, questionTokens) {
     }
   }
 
+  const havingParts = [];
+  for (const h of program.having || []) {
+    const [hExpr] = renderSimple(h.agg, h.colIndex, false);
+    const tType = ['COUNT_ALL', 'COUNT', 'COUNT_DISTINCT'].includes(h.agg)
+      ? 'INT'
+      : ['SUM', 'AVG'].includes(h.agg)
+        ? 'REAL'
+        : schema.columns[h.colIndex].col_type;
+    let bound;
+    try {
+      bound = normalizeLiteral(h.value, questionTokens, tType, h.op);
+    } catch (err) {
+      if (tType === 'INT') bound = normalizeLiteral(h.value, questionTokens, 'REAL', h.op);
+      else throw err;
+    }
+    const conn = h.connector === 'OR' ? 'OR' : 'AND';
+    havingParts.push([conn, `${hExpr} ${OP_SQL[h.op]} ?`]);
+    params.push(bound);
+  }
+
   const orderClauses = [];
   for (const o of program.orderBy) {
-    if (o.selectIndex !== null) {
+    if (o.agg && o.agg !== 'NONE') {
+      const [aggSql] = renderSimple(o.agg, o.colIndex, false);
+      orderClauses.push(`${aggSql} ${o.direction}`);
+    } else if (o.selectIndex !== null) {
       const alias = selectAliases[o.selectIndex];
       const targetExpr = alias ? quoteIdent(alias) : selectExprs[o.selectIndex];
       orderClauses.push(`${targetExpr} ${o.direction}`);
@@ -513,7 +683,7 @@ export function compileIR(program, schema, questionTokens) {
       const col = schema.columns[o.colIndex];
       if (!col) throw new Error(`ORDER @C${o.colIndex} out of bounds`);
       requiredTables.add(col.table_index);
-      if (hasAggregate && !groupByCols.includes(o.colIndex)) {
+      if (hasAggregate && !explicitGb.length && !groupByCols.includes(o.colIndex)) {
         throw new Error('INVALID_ORDER_BY_AGG');
       }
       orderClauses.push(`${qualifyCol(o.colIndex)} ${o.direction}`);
@@ -531,7 +701,8 @@ export function compileIR(program, schema, questionTokens) {
     schema,
     requiredTables,
     program.viaTables,
-    program.viaFks
+    program.viaFks,
+    program.leftJoinTables || []
   );
 
   const selectKw = program.distinct ? 'SELECT DISTINCT' : 'SELECT';
@@ -539,21 +710,45 @@ export function compileIR(program, schema, questionTokens) {
     `${selectKw} ${selectExprs.join(', ')}`,
     `FROM ${quoteIdent(schema.tables[rootIdx].name)}`,
   ];
-  for (const [joinedIdx, fk] of joinPlan) {
+  for (const [joinedIdx, fk, isLeft] of joinPlan) {
     const joinedName = schema.tables[joinedIdx].name;
     const leftRef = `${quoteIdent(fk.from_table)}.${quoteIdent(fk.from_column)}`;
     const rightRef = `${quoteIdent(fk.to_table)}.${quoteIdent(fk.to_column)}`;
-    sqlParts.push(`INNER JOIN ${quoteIdent(joinedName)} ON ${leftRef} = ${rightRef}`);
+    const kw = isLeft ? 'LEFT JOIN' : 'INNER JOIN';
+    sqlParts.push(`${kw} ${quoteIdent(joinedName)} ON ${leftRef} = ${rightRef}`);
   }
-  if (whereClauses.length) sqlParts.push('WHERE ' + whereClauses.join(' AND '));
+  if (whereParts.length) {
+    let wStr = whereParts[0][1];
+    for (let j = 1; j < whereParts.length; j++) wStr += ` ${whereParts[j][0]} ${whereParts[j][1]}`;
+    sqlParts.push('WHERE ' + wStr);
+  }
   if (groupByCols.length) sqlParts.push('GROUP BY ' + groupByCols.map(qualifyCol).join(', '));
+  if (havingParts.length) {
+    let hStr = havingParts[0][1];
+    for (let j = 1; j < havingParts.length; j++) hStr += ` ${havingParts[j][0]} ${havingParts[j][1]}`;
+    sqlParts.push('HAVING ' + hStr);
+  }
   if (orderClauses.length) sqlParts.push('ORDER BY ' + orderClauses.join(', '));
   if (limitVal !== null) {
     sqlParts.push('LIMIT ?');
     params.push(limitVal);
   }
+  return sqlParts.join('\n');
+}
 
-  const sql = sqlParts.join('\n') + ';';
+export function compileIR(program, schema, questionTokens) {
+  if (program.abstained) {
+    return { abstained: true, abstainReason: program.reason, sql: null, params: [] };
+  }
+  const params = [];
+  let sql;
+  if (program.compound) {
+    const leftSql = compileQueryBlock(program.left, schema, questionTokens, params, false);
+    const rightSql = compileQueryBlock(program.right, schema, questionTokens, params, false);
+    sql = `${leftSql}\n${program.setOp}\n${rightSql};`;
+  } else {
+    sql = compileQueryBlock(program, schema, questionTokens, params, false) + ';';
+  }
   validateReadonlySqlPolicy(sql);
   return { abstained: false, abstainReason: null, sql, params };
 }

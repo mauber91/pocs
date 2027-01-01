@@ -1,6 +1,6 @@
 # Tiny schema-conditioned English-to-SQL models
 
-**Status:** active research (Phases 1–7 verified; 2-track model family proposed) · **Last revised:** 2026-12-31  
+**Status:** active research (Phases 1–9 verified; Pointer-IR v1.2 Tier-1.5 + 4-suite standing benchmark complete) · **Last revised:** 2027-01-01  
 [Experimental plan](EXPERIMENTS.md) · [Version 2 (Episode 2)](v2/README.md) · [v2 Report](v2/REPORT.md) · [Developer integration guide](INTEGRATION_GUIDE.md) · [Lab journal](journal/README.md)
 
 ## Central research question
@@ -87,8 +87,8 @@ Based on Phases 1–7 empirical results ([v2/REPORT.md](v2/REPORT.md), [Journal 
 | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | --- |
 | **Nano** *(legacy H6)* | `S2_9M` | `9.12M` | `10.56 MB` INT8 | `7.3 ms` | `43.2%` CPU | `31.6%` CPU | `13.3%` | — | Minimum-viable size PoC |
 | **Mini** *(Browser-Light)* | **`S4_H8_13M_KD`** | `13.07M` | **`14.95 MB`** INT8 | **`11.4 ms`** | `62.3%` CPU / **`66.9%`** EG-B4 | `52.6%` / `55.8%` | `90.0%` | `99% / 92%` | Ultra-light browser / mobile embeds |
-| **Small** *(Browser Champion)* | **`P3a_H9_GRPO_19M`** | `18.86M` | **`21.39 MB`** INT8 | **`17.3 ms`** *(~`30 ms` WASM)* | `72.7%` CPU / **`76.8%`** `MBR+NE` *(Orac8 `89.4%`)* | `59.1%` / **`65.8%`** | **`100.0%`** | **`100% / 92%`** | **Flagship zero-backend browser / WASM / edge** |
-| **Base** *(Desktop Champion)* | **`M4_UltraBERT_150M_GRPO`** | `163.37M` | **`103.54 MB`** `W4A32+Emb4` *(`227 MB` W4 / `630 MB` FP32)* | **`99.9 ms`** *(`96.2 ms` Syn)* | `78.9%` W4E4 CPU / **`80.6%`** B8 *(Orac8 `92.1%`)* | `64.0%` / **`67.2%`** | **`100.0%`** | **`100% / 93%`** | **Flagship local desktop / CLI / server CPU** |
+| **Small** *(Browser Champion · v1.2)* | **`P3a_H11_v12_19M_GRPO`** | `18.88M` | **`20.96 MB`** INT8 | **`18.8 ms`** *(~`30 ms` WASM)* | **`65.0%` Full** / `76.5%` Tier-1 | **`55.7%` Full** / **`66.7%`** Tier-1 | **`100.0%`** | `99% / 83%` | **Flagship zero-backend browser / WASM (`22.6%` BIRD)** |
+| **Base** *(Desktop Champion · v1.2)* | **`M4_UltraBERT_v12_150M_GRPO`** | `163.40M` | **`104.29 MB`** `W4A32+Emb4` | **`69.5 ms`** | **`68.9%` Full** / **`81.8%`** Tier-1 | **`54.1%` Full** / `66.7%` Tier-1 | **`100.0%`** | **`100% / 96%`** | **Flagship local desktop CPU (`26.2%` BIRD, `3/135` S2)** |
 | *Reference LLM* | *`Inkling-2-Mini`* | *`26.4B`* | *`16,845 MB` NVFP4 (GPU)* | *`10,716 ms`* | *`78.0%` (p150)* | *`75.3%` (p150)* | *`77.8%`* | — | *Upper-bound general LLM comparator* |
 
 **Prioritized Track A & Track B Roadmap (`v2.5` → `v3`, see [EXPERIMENTS.md](EXPERIMENTS.md)):**

@@ -38,8 +38,8 @@ for (const fx of fixtures) {
   assert.deepEqual(enc.fkPairs, fx.encoded.fk_pairs, `fk_pairs mismatch on ${fx.id}`);
   assert.deepEqual(enc.relMatrix, fx.encoded.rel_matrix, `rel_matrix mismatch on ${fx.id}`);
 
-  // 3. Grammar mask at every decoding step
-  const mask = new PointerIRGrammarMask(fx.schema, qToks.length, { typeConstrained: true });
+  // 3. Grammar mask at every decoding step (legacy v1.1 fixtures use allowV12: false)
+  const mask = new PointerIRGrammarMask(fx.schema, qToks.length, { typeConstrained: true, allowV12: false });
   for (let s = 1; s < fx.gold_tokens.length; s++) {
     const allowed = [...mask.allowedTokens(fx.gold_tokens.slice(0, s))].sort();
     assert.deepEqual(allowed, fx.gold_step_allowed[s - 1], `mask mismatch on ${fx.id} step ${s}`);
@@ -54,6 +54,29 @@ for (const fx of fixtures) {
 }
 
 console.log(
-  `PASS: 100% bit-for-bit Python-to-JS parity across ${fixtures.length}/${fixtures.length} fixtures ` +
+  `PASS: 100% bit-for-bit Python-to-JS parity across ${fixtures.length}/${fixtures.length} v1.1 fixtures ` +
     `(${totalStepsChecked} grammar-mask steps, full RAT-SQL matrices, WordPiece IDs, and compiled SQL+params)!`
 );
+
+const v12Path = path.join(__dirname, 'parity_fixtures_v12.json');
+if (fs.existsSync(v12Path)) {
+  const v12Fixtures = JSON.parse(fs.readFileSync(v12Path, 'utf8'));
+  let v12Steps = 0;
+  for (const fx of v12Fixtures) {
+    const qToks = tokenizeQuestion(fx.question);
+    assert.deepEqual(qToks, fx.question_tokens, `v1.2 tokenizeQuestion mismatch on ${fx.id}`);
+    const mask = new PointerIRGrammarMask(fx.schema, qToks.length, { typeConstrained: true, allowV12: true });
+    for (let s = 1; s < fx.gold_tokens.length; s++) {
+      const allowed = [...mask.allowedTokens(fx.gold_tokens.slice(0, s))].sort();
+      assert.deepEqual(allowed, fx.gold_step_allowed[s - 1], `v1.2 mask mismatch on ${fx.id} step ${s}`);
+      v12Steps += 1;
+    }
+    const comp = compileIR(parseIR(fx.gold_tokens), fx.schema, qToks);
+    assert.equal(comp.abstained, fx.gold_abstained, `v1.2 abstained mismatch on ${fx.id}`);
+    assert.equal(comp.sql, fx.gold_compiled_sql, `v1.2 compiled SQL mismatch on ${fx.id}`);
+    assert.deepEqual(comp.params, fx.gold_compiled_params, `v1.2 compiled params mismatch on ${fx.id}`);
+  }
+  console.log(
+    `PASS: 100% bit-for-bit Python-to-JS v1.2 parity across ${v12Fixtures.length}/${v12Fixtures.length} Tier-1.5 fixtures (${v12Steps} grammar-mask steps + compiled SQL+params)!`
+  );
+}

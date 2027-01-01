@@ -12,7 +12,10 @@ if TYPE_CHECKING:
     from ..value_grounding import ValueGroundingResult
 
 
-# Closed fixed Pointer-IR vocabulary (54 tokens <= 64 spec budget)
+# Closed fixed Pointer-IR vocabulary:
+#   IDs 0..53: legacy v1.0 / v1.1 Tier-1 tokens (frozen for 100% checkpoint backward compatibility)
+#   IDs 54..70: v1.2 Tier-1.5 extension tokens (+17 tokens)
+V11_IR_VOCAB_SIZE = 54
 FIXED_IR_VOCAB: Tuple[str, ...] = (
     "<PAD>",
     "<BOS>",
@@ -68,6 +71,24 @@ FIXED_IR_VOCAB: Tuple[str, ...] = (
     "@SEL_3",
     "@SEL_4",
     "@SEL_5",
+    # --- v1.2 Tier-1.5 extension (IDs 54..70) ---
+    "GROUP",
+    "HAVING",
+    "OR",
+    "NOT_IN_LIST",
+    "NOT_LIKE_CONTAINS",
+    "UNION",
+    "INTERSECT",
+    "EXCEPT",
+    "SUBQ",
+    "IN_SUBQ",
+    "NOT_IN_SUBQ",
+    "END_SUBQ",
+    "LEFT_JOIN",
+    "EXPR_ADD",
+    "EXPR_SUB",
+    "EXPR_MUL",
+    "EXPR_DIV",
 )
 FIXED_IR_TO_ID: Dict[str, int] = {tok: i for i, tok in enumerate(FIXED_IR_VOCAB)}
 
@@ -94,6 +115,7 @@ class ActionSpace:
     num_q_tokens: int
     tok_to_id: Dict[str, int]
     id_to_tok: Tuple[str, ...]
+    ir_vocab_size: int = len(FIXED_IR_VOCAB)
 
     @property
     def size(self) -> int:
@@ -101,7 +123,7 @@ class ActionSpace:
 
     @property
     def fixed_end(self) -> int:
-        return len(FIXED_IR_VOCAB)
+        return self.ir_vocab_size
 
     @property
     def table_start(self) -> int:
@@ -120,8 +142,12 @@ class ActionSpace:
         return self.fk_start + self.num_fks
 
 
-def build_action_space(schema: Schema, num_q_tokens: int) -> ActionSpace:
-    id_to_tok: List[str] = list(FIXED_IR_VOCAB)
+def build_action_space(
+    schema: Schema,
+    num_q_tokens: int,
+    ir_vocab_size: int = len(FIXED_IR_VOCAB),
+) -> ActionSpace:
+    id_to_tok: List[str] = list(FIXED_IR_VOCAB[:ir_vocab_size])
     for i in range(schema.num_tables):
         id_to_tok.append(f"@T{i}")
     for j in range(schema.num_columns):
@@ -138,6 +164,7 @@ def build_action_space(schema: Schema, num_q_tokens: int) -> ActionSpace:
         num_q_tokens=num_q_tokens,
         tok_to_id=tok_to_id,
         id_to_tok=tuple(id_to_tok),
+        ir_vocab_size=ir_vocab_size,
     )
 
 

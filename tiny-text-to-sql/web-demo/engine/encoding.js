@@ -3,6 +3,7 @@
  * Produces bit-for-bit identical `inputIds`, anchor positions, `fkPairs`, `relMatrix`, and `ActionSpace`.
  */
 
+export const V11_IR_VOCAB_SIZE = 54;
 export const FIXED_IR_VOCAB = Object.freeze([
   '<PAD>',
   '<BOS>',
@@ -58,6 +59,24 @@ export const FIXED_IR_VOCAB = Object.freeze([
   '@SEL_3',
   '@SEL_4',
   '@SEL_5',
+  // --- v1.2 Tier-1.5 extension (IDs 54..70) ---
+  'GROUP',
+  'HAVING',
+  'OR',
+  'NOT_IN_LIST',
+  'NOT_LIKE_CONTAINS',
+  'UNION',
+  'INTERSECT',
+  'EXCEPT',
+  'SUBQ',
+  'IN_SUBQ',
+  'NOT_IN_SUBQ',
+  'END_SUBQ',
+  'LEFT_JOIN',
+  'EXPR_ADD',
+  'EXPR_SUB',
+  'EXPR_MUL',
+  'EXPR_DIV',
 ]);
 
 export const FIXED_IR_TO_ID = Object.freeze(
@@ -78,8 +97,8 @@ export function tokenizeQuestion(question) {
  * @param {object} schema
  * @param {number} numQTokens
  */
-export function buildActionSpace(schema, numQTokens) {
-  const idToTok = [...FIXED_IR_VOCAB];
+export function buildActionSpace(schema, numQTokens, irVocabSize = FIXED_IR_VOCAB.length) {
+  const idToTok = FIXED_IR_VOCAB.slice(0, irVocabSize);
   for (let i = 0; i < schema.tables.length; i++) idToTok.push(`@T${i}`);
   for (let j = 0; j < schema.columns.length; j++) idToTok.push(`@C${j}`);
   for (let k = 0; k < schema.foreign_keys.length; k++) idToTok.push(`@FK${k}`);
@@ -91,6 +110,7 @@ export function buildActionSpace(schema, numQTokens) {
     numColumns: schema.columns.length,
     numFks: schema.foreign_keys.length,
     numQTokens,
+    irVocabSize,
     idToTok,
     tokToId,
     size: idToTok.length,

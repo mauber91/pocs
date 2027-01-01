@@ -22,6 +22,7 @@ from .encoding import (
     FIXED_IR_TO_ID,
     FIXED_IR_VOCAB,
     NUM_RAT_RELATIONS,
+    V11_IR_VOCAB_SIZE,
     build_action_space,
 )
 
@@ -44,7 +45,8 @@ class PointerIRModelConfig:
     freeze_encoder: bool = False
     use_aux_linking: bool = False  # training-only auxiliary table/column linking heads (0 inference params)
     pretrained_num_layers: Optional[int] = None  # optional structured layer pruning for pretrained backbone
-    num_rat_relations: int = 16  # 16 for v1..H7 legacy checkpoints; 18 for H8 value-grounded checkpoints
+    num_rat_relations: int = 16  # 16 for v1..H7 legacy checkpoints; 18 for H8+ value-grounded checkpoints
+    ir_vocab_size: int = V11_IR_VOCAB_SIZE  # 54 for legacy v1.1 checkpoints; 71 for v1.2 Tier-1.5 checkpoints
 
 
 class RATMultiHeadAttention(nn.Module):
@@ -236,14 +238,14 @@ class PointerIRModel(nn.Module):
         self.dec_pos_emb = nn.Embedding(cfg.max_dec_len, d)
 
         # Input embeddings for decoder steps (fixed IR tokens + dynamic pointer projections)
-        self.ir_emb = nn.Embedding(len(FIXED_IR_VOCAB), d, padding_idx=0)
+        self.ir_emb = nn.Embedding(cfg.ir_vocab_size, d, padding_idx=0)
         self.table_in_proj = nn.Linear(d, d)
         self.col_in_proj = nn.Linear(d, d)
         self.fk_combine = nn.Linear(2 * d, d)
         self.span_in_proj = nn.Linear(d, d)
 
         # Output scoring heads over unified dynamic action space
-        self.ir_out = nn.Linear(d, len(FIXED_IR_VOCAB))
+        self.ir_out = nn.Linear(d, cfg.ir_vocab_size)
         self.ptr_q = nn.Linear(d, d)
         self.ptr_k = nn.Linear(d, d)
         self.span_q = nn.Linear(d, d)
@@ -493,13 +495,17 @@ class PointerIRModel(nn.Module):
 
         enc_memory = self.encoder(input_ids, rel_ids, attn_mask)  # (1, S, D)
         h_t, h_c, h_fk, h_q = self._build_dynamic_banks(enc_memory[0], encoded)
-        action_space = build_action_space(schema, num_q_tokens)
-        mask = PointerIRGrammarMask(schema, num_q_tokens, type_constrained=type_constrained)
+        allow_v12 = self.cfg.ir_vocab_size > V11_IR_VOCAB_SIZE
+        eff_max_steps = min(max_steps if not allow_v12 else max(max_steps, 88), self.cfg.max_dec_len - 1)
+        action_space = build_action_space(schema, num_q_tokens, ir_vocab_size=self.cfg.ir_vocab_size)
+        mask = PointerIRGrammarMask(
+            schema, num_q_tokens, type_constrained=type_constrained, allow_v12=allow_v12
+        )
 
         prefix_toks: List[str] = ["<BOS>"]
         prefix_ids: List[int] = [FIXED_IR_TO_ID["<BOS>"]]
 
-        for step in range(max_steps):
+        for step in range(eff_max_steps):
             allowed = mask.allowed_tokens(prefix_toks)
             if not allowed:
                 break
@@ -565,8 +571,12 @@ class PointerIRModel(nn.Module):
 
         enc_memory = self.encoder(input_ids, rel_ids, attn_mask)  # (1, S, D)
         h_t, h_c, h_fk, h_q = self._build_dynamic_banks(enc_memory[0], encoded)
-        action_space = build_action_space(schema, num_q_tokens)
-        mask = PointerIRGrammarMask(schema, num_q_tokens, type_constrained=type_constrained)
+        allow_v12 = self.cfg.ir_vocab_size > V11_IR_VOCAB_SIZE
+        eff_max_steps = min(max_steps if not allow_v12 else max(max_steps, 88), self.cfg.max_dec_len - 1)
+        action_space = build_action_space(schema, num_q_tokens, ir_vocab_size=self.cfg.ir_vocab_size)
+        mask = PointerIRGrammarMask(
+            schema, num_q_tokens, type_constrained=type_constrained, allow_v12=allow_v12
+        )
 
         # Beam item: (sum_logprob, prefix_toks, prefix_ids, finished)
         beams: List[Tuple[float, List[str], List[int], bool]] = [
@@ -574,7 +584,7 @@ class PointerIRModel(nn.Module):
         ]
         p_abstain = 0.0
 
-        for step in range(max_steps):
+        for step in range(eff_max_steps):
             if all(b[3] for b in beams):
                 break
             candidates: List[Tuple[float, List[str], List[int], bool]] = []
@@ -640,6 +650,35 @@ class PointerIRModel(nn.Module):
             for score, toks, _ids, _done in beams
         ]
         return ranked, p_abstain
+
+
+def warm_start_v11_into_v12(model: PointerIRModel, v11_state_dict: Dict[str, torch.Tensor]) -> Dict[str, int]:
+    """
+    Losslessly warm-start a Pointer-IR v1.2 model (ir_vocab_size=71, max_dec_len=96)
+    from a trained v1.1 checkpoint (ir_vocab_size=54, max_dec_len=64).
+    Copies all identical tensors verbatim and slices prefix rows for expanded IR/position tables.
+    """
+    cur = model.state_dict()
+    exact_copied = 0
+    sliced_copied = 0
+    skipped = 0
+    with torch.no_grad():
+        for k, src in v11_state_dict.items():
+            if k not in cur:
+                skipped += 1
+                continue
+            dst = cur[k]
+            if src.shape == dst.shape:
+                dst.copy_(src.to(dtype=dst.dtype, device=dst.device))
+                exact_copied += 1
+            elif src.ndim == dst.ndim and all(s <= d for s, d in zip(src.shape, dst.shape)):
+                slices = tuple(slice(0, s) for s in src.shape)
+                dst[slices].copy_(src.to(dtype=dst.dtype, device=dst.device))
+                sliced_copied += 1
+            else:
+                skipped += 1
+    model.load_state_dict(cur, strict=True)
+    return {"exact_copied": exact_copied, "sliced_copied": sliced_copied, "skipped": skipped}
 
 
 def count_parameters_breakdown(model: nn.Module) -> Dict[str, int]:

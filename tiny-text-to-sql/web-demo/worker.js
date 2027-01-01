@@ -301,14 +301,16 @@ async function runQuery({ modelInfo, schema, question, abstainThreshold, valueGr
   const schemaK = linearMatMul(schemaConcat, numSchema, D, model.heads['ptr_k.weight'], model.heads['ptr_k.bias']);
   const spanK = linearMatMul(hQ, numQ, D, model.heads['span_k.weight'], model.heads['span_k.bias']);
 
-  const actionSpace = buildActionSpace(schema, qTokens.length);
-  const mask = new PointerIRGrammarMask(schema, qTokens.length, { typeConstrained: true });
+  const allowV12 = fixedN > 54;
+  const maxSteps = allowV12 ? 88 : 48;
+  const actionSpace = buildActionSpace(schema, qTokens.length, fixedN);
+  const mask = new PointerIRGrammarMask(schema, qTokens.length, { typeConstrained: true, allowV12 });
 
   const prefixToks = ['<BOS>'];
   const prefixIds = [FIXED_IR_TO_ID['<BOS>']];
   let step0AbstainProb = 0;
 
-  for (let step = 0; step < 48; step++) {
+  for (let step = 0; step < maxSteps; step++) {
     const allowed = mask.allowedTokens(prefixToks);
     if (!allowed.size) break;
 

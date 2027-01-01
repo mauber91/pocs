@@ -16,6 +16,8 @@ tiny-text-to-sql/data/raw/spider/*.zip
 tiny-text-to-sql/data/raw/spider/database/
 tiny-text-to-sql/data/raw/external/
 tiny-text-to-sql/data/h9_expanded/
+tiny-text-to-sql/data/h11_v12_corpus/*
+!tiny-text-to-sql/data/h11_v12_corpus/build_report.json
 tiny-text-to-sql/data/results/four_suite_preds/
 !tiny-text-to-sql/data/raw/spider/PROVENANCE.json
 

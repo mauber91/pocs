@@ -672,12 +672,13 @@ def evaluate_track_b_model(
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--track-a", action="store_true")
+    parser.add_argument("--track-a-v12", action="store_true")
     parser.add_argument("--track-b", action="store_true")
     parser.add_argument("--only", type=str, default="")
     parser.add_argument("--skip-existing", action="store_true")
     parser.add_argument("--batch-size", type=int, default=0)
     args = parser.parse_args()
-    if not args.track_a and not args.track_b:
+    if not args.track_a and not args.track_a_v12 and not args.track_b:
         args.track_a = args.track_b = True
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -711,6 +712,22 @@ def main() -> None:
             ("M4_UltraBERT_150M_GRPO", ROOT / "checkpoints/h10/M4_UltraBERT_150M_GRPO.pt", False, 103.54),
         ]
         for label, ckpt, use_mbr, mb in track_a_specs:
+            if only_set and label not in only_set:
+                continue
+            if args.skip_existing and label in results["models"]:
+                print(f"Skipping existing {label}", flush=True)
+                continue
+            results["models"][label] = evaluate_track_a_model(
+                label, ckpt, use_mbr, mb, suites, catalog, spider_cache, bird_cache, device
+            )
+            out_path.write_text(json.dumps(results, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+    if args.track_a_v12:
+        v12_specs = [
+            ("P3a_H11_v12_19M_GRPO", ROOT / "checkpoints/h11/P3a_H11_v12_19M_GRPO.pt", True, 21.43),
+            ("M4_UltraBERT_v12_150M_GRPO", ROOT / "checkpoints/h11/M4_UltraBERT_v12_150M_GRPO.pt", False, 103.60),
+        ]
+        for label, ckpt, use_mbr, mb in v12_specs:
             if only_set and label not in only_set:
                 continue
             if args.skip_existing and label in results["models"]:

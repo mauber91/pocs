@@ -3,24 +3,24 @@
   "question": "How small can a model get and still write accurate SQL?",
   "overview": "I’m testing whether a model small enough to run in a browser can translate questions into SQL on unfamiliar databases.",
   "status": "Ongoing",
-  "phase": "Phase 8b · Value-grounded 4-suite baseline",
-  "next": "Train and evaluate T5Gemma 2 (after HF gated login) or fine-tune Gemma 4 E2B across the same four suites to test the 85%+ Full Spider and 55%+ BIRD frontier.",
-  "update": "Restoring live SQLite value grounding boosted 103.54 MB UltraBERT to 80.62% Tier-1 / 51.93% Full Spider 1.0, 67.19% Tier-1 / 44.20% Full Spider-Syn (beating 2.21B Qwen3.5-2B on Full Spider-Syn and BIRD Mini-500 No-Ev), and 18.12% BIRD Dev (+6.91 pp lift), while 21.39 MB P3a_H9 reached 76.84% Tier-1 Spider, 65.79% Tier-1 Spider-Syn and 13.95% BIRD No-Ev. Both beat 5.1B Gemma 4 E2B on Tier-1 Spider (74.1%) and Spider-Syn (57.9%); Gemma 4 E2B leads Full Spider (70.0%) and BIRD With-Ev (40.2%). All single-shot models score <=2.2% on Spider 2.0-Lite; the sealed test set remains untouched.",
+  "phase": "Phase 9 · Pointer-IR v1.2 (Tier-1.5)",
+  "next": "Train and evaluate T5Gemma 2 (270M-270M, Track B) across the same four standing suites to test the full Tier-2 SQL and 85%+ Full Spider / 55%+ BIRD frontier.",
+  "update": "Upgrading Pointer-IR v1.1 to v1.2 (+17 fixed tokens, ~10 KB: set ops, 1-level WHERE subqueries, GROUP/HAVING, OR, LEFT JOIN, unprojected ORDER aggregates, flat SELECT arithmetic) lifted 104.3 MB UltraBERT to 68.86% Full Spider (+16.93 pp, 81.82% Tier-1, 97.3% valid SQL), 54.06% Full Spider-Syn, 26.21% BIRD Dev With-Ev (+8.09 pp, beating 2.21B Qwen3.5-2B at 24.77%), and 2.22% (3/135) Spider 2.0-Lite (tying 5.1B Gemma 4 E2B). The 21.0 MB browser model jumped to 64.99% Full Spider (+15.28 pp), 55.71% Full Spider-Syn (+14.32 pp, nearly tying Gemma 4's 56.58%), and 22.56% BIRD Dev (+12.00 pp, 2.14x). Full Python-to-JS browser parity passes 50/50 fixtures (571 grammar steps); BIRD complex formulas and Spider 2.0 multi-CTE loops remain outside Tier-1.5, and the sealed test set remains untouched.",
   "figures": [
     {
-      "path": "results/charts/13_e9b_four_suite_benchmark.png",
-      "alt": "Phase 8b value-grounded four-suite comparison of 21.4 MB and 103.5 MB Pointer-IR models against 2026 zero-shot Qwen3.5, LFM2.5 and Gemma 4 E2B baselines",
-      "caption": "Phase 8b · Value-grounded Pointer-IR beats 5.1B Gemma 4 on Tier-1 SQL and 2.2B Qwen3.5 on Full Spider-Syn, while Gemma 4 leads Full Spider and BIRD With-Ev."
+      "path": "results/charts/14_h11_pointer_ir_v12_tier15.png",
+      "alt": "Phase 9 Pointer-IR v1.2 Tier-1.5 four-suite breakthrough and Full Spider Pareto frontier for 21.0 MB and 104.3 MB models versus 2026 zero-shot LLMs",
+      "caption": "Phase 9 · Pointer-IR v1.2 (+17 tokens) lifts 104.3 MB UltraBERT to 68.9% Full Spider and 26.2% BIRD (beating 2.2B Qwen3.5-2B) and 21.0 MB P3a to 65.0% Full Spider / 55.7% Spider-Syn."
     },
     {
       "path": "results/charts/12_h10_modern_encoders_frontier.png",
       "alt": "Phase 7 comparison of EdgeCoder, Ettin and UltraBERT (103.5 MB W4A32+Emb4) against the 21.4 MB compact SQL model",
-      "caption": "Phase 7/7b · UltraBERT reaches 80.6% Beam-8 and compresses to 103.5 MB (78.9% CPU EX) while Phase 6 leads under 45 MB."
+      "caption": "Phase 7/7b · Modern encoder bake-off and SwiGLU W4A32 + Block-32 INT4 embedding compression cutting UltraBERT 6.1x to ~104 MB with zero CPU accuracy drop."
     },
     {
-      "path": "results/charts/11_h9_expanded_schemas_mbr.png",
-      "alt": "Phase 6 results comparing SQL accuracy after schema expansion and consensus decoding",
-      "caption": "Phase 6 · Training on 16,350 schemas and comparing decoding methods."
+      "path": "results/charts/09_sealed_test_capstone.png",
+      "alt": "One-shot unsealed held-out test set comparison from 0M heuristic to 26.4B Inkling-2-Mini with 95% bootstrap confidence intervals",
+      "caption": "v2 Capstone · One-shot sealed test across 3 unseen domains (frozen) where 21.4 MB CPU P3a reaches 98.8% of 26.4B Inkling executable accuracy."
     }
   ]
 }

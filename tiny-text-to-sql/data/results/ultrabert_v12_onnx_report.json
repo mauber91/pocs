@@ -1,0 +1,11 @@
+{
+  "model": "M4_UltraBERT_v12_150M_GRPO",
+  "ir_vocab_size": 71,
+  "max_dec_len": 96,
+  "encoder_w4a32_emb4_mb": 93.63,
+  "decoder_w4a32_mb": 4.66,
+  "heads_fp16_mb": 2.65,
+  "tokenizer_mb": 3.36,
+  "total_bundle_mb": 104.29,
+  "cpu_p50_ms": 69.54
+}

@@ -235,13 +235,16 @@ class ONNXPointerIRRunner:
         schema_k = self._lin(np.concatenate(schema_parts, axis=0), "ptr_k")  # (M+N+F, D)
         span_k = self._lin(h_q, "span_k")  # (L, D)
 
-        action_space = build_action_space(schema, num_q_tokens)
-        mask = PointerIRGrammarMask(schema, num_q_tokens, type_constrained=True)
+        ir_v = int(self.w["ir_emb.weight"].shape[0])
+        allow_v12 = ir_v > 54
+        eff_max_steps = max(max_steps, 88) if allow_v12 else max_steps
+        action_space = build_action_space(schema, num_q_tokens, ir_vocab_size=ir_v)
+        mask = PointerIRGrammarMask(schema, num_q_tokens, type_constrained=True, allow_v12=allow_v12)
 
         prefix_toks = ["<BOS>"]
         prefix_ids = [FIXED_IR_TO_ID["<BOS>"]]
 
-        for step in range(max_steps):
+        for step in range(eff_max_steps):
             allowed = mask.allowed_tokens(prefix_toks)
             if not allowed:
                 break

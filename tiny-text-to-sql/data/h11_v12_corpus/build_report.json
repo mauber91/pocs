@@ -1,0 +1,59 @@
+{
+  "elapsed_sec": 164.7,
+  "total_spider_train_v12": 4590,
+  "total_external_v12": 24673,
+  "total_unique_external_schemas": 16528,
+  "total_external_cell_dbs": 11789,
+  "v12_feature_counts": {
+    "GROUP": 1741,
+    "SUBQ": 1438,
+    "HAVING": 1154,
+    "ORDER_UNPROJ_AGG": 611,
+    "LEFT_JOIN": 495,
+    "IN_SUBQ": 385,
+    "NOT_IN_SUBQ": 354,
+    "INTERSECT": 256,
+    "OR": 249,
+    "EXPR_DIV": 165,
+    "EXPR_SUB": 147,
+    "UNION": 138,
+    "EXCEPT": 137,
+    "EXPR_ADD": 59,
+    "NOT_IN_LIST": 48,
+    "EXPR_MUL": 20
+  },
+  "sources": {
+    "spider_train": {
+      "kept_total": 4590,
+      "kept_v11_compat": 2943,
+      "kept_v12_new": 1647,
+      "convert_skip": 1712,
+      "exec_mismatch": 53,
+      "envelope_skip": 645
+    },
+    "bird_train": {
+      "convert_skip": 2279,
+      "kept_with_ev": 4130,
+      "kept_ev_only": 884,
+      "kept_v11_compat": 3803,
+      "kept_clean": 3561,
+      "schema_skip": 2704,
+      "kept_v12_new": 642
+    },
+    "gretel": {
+      "convert_skip": 53789,
+      "kept_total": 14982,
+      "kept_v11_compat": 11000,
+      "kept_v12_new": 3982,
+      "exec_mismatch": 536,
+      "schema_skip": 465,
+      "leak_skip": 3
+    },
+    "sql_create_context": {
+      "convert_skip": 63194,
+      "leak_skip": 4520,
+      "kept_total": 2000,
+      "kept_v11_compat": 2000
+    }
+  }
+}

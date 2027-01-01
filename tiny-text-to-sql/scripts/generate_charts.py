@@ -1749,6 +1749,178 @@ def chart_12_four_suite_benchmark(four_suite: Dict[str, Any]) -> Path:
     return out
 
 
+def chart_13_h11_pointer_ir_v12(four_suite: Dict[str, Any]) -> Path:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(17.2, 6.9), dpi=300, gridspec_kw={"width_ratios": [1.30, 1.0]})
+
+    m = four_suite["models"]
+    p_old = m["P3a_H9_GRPO_19M"]
+    p_new = m["P3a_H11_v12_19M_GRPO"]
+    u_old = m["M4_UltraBERT_150M_GRPO"]
+    u_new = m["M4_UltraBERT_v12_150M_GRPO"]
+    q2 = m["Qwen3.5_2B_ZeroShot"]
+    g4 = m["Gemma4_E2B_ZeroShot"]
+
+    # --- Left Panel: v1.1 -> v1.2 Breakthrough across Full Spider, Tier-1 Spider, Full Syn & BIRD ---
+    suites = [
+        "Full Spider 1.0\n(n=1,034)",
+        "Spider 1.0 Tier-1\n(n=583)",
+        "Full Spider-Syn\n(n=1,034)",
+        "BIRD Dev With-Ev\n(n=1,534)",
+    ]
+    v_p_old = [
+        p_old["spider_dev"]["full_best_ex_pct"],
+        p_old["spider_dev"]["tier1_best_ex_pct"],
+        p_old["spider_syn"]["full_best_ex_pct"],
+        p_old["bird_dev"]["with_evidence"]["full_1534_best_ex_pct"],
+    ]
+    v_p_new = [
+        p_new["spider_dev"]["full_best_ex_pct"],
+        p_new["spider_dev"]["tier1_best_ex_pct"],
+        p_new["spider_syn"]["full_best_ex_pct"],
+        p_new["bird_dev"]["with_evidence"]["full_1534_best_ex_pct"],
+    ]
+    v_u_old = [
+        u_old["spider_dev"]["full_best_ex_pct"],
+        u_old["spider_dev"]["tier1_best_ex_pct"],
+        u_old["spider_syn"]["full_best_ex_pct"],
+        u_old["bird_dev"]["with_evidence"]["full_1534_best_ex_pct"],
+    ]
+    v_u_new = [
+        u_new["spider_dev"]["full_best_ex_pct"],
+        u_new["spider_dev"]["tier1_best_ex_pct"],
+        u_new["spider_syn"]["full_best_ex_pct"],
+        u_new["bird_dev"]["with_evidence"]["full_1534_best_ex_pct"],
+    ]
+    v_q2 = [
+        q2["spider_dev"]["full_ex_pct"],
+        q2["spider_dev"]["tier1_ex_pct"],
+        q2["spider_syn"]["full_ex_pct"],
+        q2["bird_dev"]["with_evidence"]["ex_pct"],
+    ]
+    v_g4 = [
+        g4["spider_dev"]["full_ex_pct"],
+        g4["spider_dev"]["tier1_ex_pct"],
+        g4["spider_syn"]["full_ex_pct"],
+        g4["bird_dev"]["with_evidence"]["ex_pct"],
+    ]
+
+    x = np.arange(len(suites))
+    w = 0.135
+    ax1.bar(x - 2.5 * w, v_p_old, width=w, color="#A7F3D0", edgecolor="#059669", lw=0.7, label="P3a v1.1 (21.4 MB)", zorder=3)
+    bp = ax1.bar(x - 1.5 * w, v_p_new, width=w, color="#059669", edgecolor="#064E3B", lw=0.9, label="P3a v1.2 Tier-1.5 (21.0 MB)", zorder=3)
+    ax1.bar(x - 0.5 * w, v_u_old, width=w, color="#BFDBFE", edgecolor="#2563EB", lw=0.7, label="UltraBERT v1.1 (103.5 MB)", zorder=3)
+    bu = ax1.bar(x + 0.5 * w, v_u_new, width=w, color="#1D4ED8", edgecolor="#1E3A8A", lw=0.9, label="UltraBERT v1.2 Tier-1.5 (104.3 MB)", zorder=3)
+    bq = ax1.bar(x + 1.5 * w, v_q2, width=w, color="#94A3B8", edgecolor="#334155", lw=0.7, label="Qwen3.5-2B Zero-Shot (~1.18 GB)", zorder=3)
+    bg = ax1.bar(x + 2.5 * w, v_g4, width=w, color="#1E293B", hatch="//", edgecolor="#000000", lw=0.8, label="Gemma 4 E2B Zero-Shot (~2.73 GB)", zorder=3)
+
+    for bars, col in [(bp, "#065F46"), (bu, "#1E3A8A"), (bg, "#0F172A")]:
+        for bar in bars:
+            h = bar.get_height()
+            ax1.text(
+                bar.get_x() + bar.get_width() / 2, h + 1.0, f"{h:.1f}%",
+                ha="center", va="bottom", fontsize=6.5, fontweight="bold", color=col,
+            )
+
+    # Clean lift badges above the 3 biggest breakthroughs
+    ax1.annotate(
+        "UltraBERT +16.9 pp!\nP3a +15.3 pp!",
+        xy=(0 + 0.5 * w, v_u_new[0] + 6.0),
+        xytext=(0.0, 95.0),
+        ha="center", fontsize=7.6, fontweight="bold", color="#1E3A8A",
+        bbox=dict(boxstyle="round,pad=0.25", fc="#EFF6FF", ec="#2563EB", lw=1.0),
+        arrowprops=dict(arrowstyle="->", color="#1E3A8A", lw=1.1),
+    )
+    ax1.annotate(
+        "P3a 21 MB = 55.7%!\n(+14.3 pp; ~ties 5.1B!)",
+        xy=(2 - 1.5 * w, v_p_new[2] + 6.0),
+        xytext=(1.95, 95.0),
+        ha="center", fontsize=7.6, fontweight="bold", color="#065F46",
+        bbox=dict(boxstyle="round,pad=0.25", fc="#ECFDF5", ec="#059669", lw=1.0),
+        arrowprops=dict(arrowstyle="->", color="#065F46", lw=1.1),
+    )
+    ax1.annotate(
+        "BIRD: UltraBERT +8.1 pp\n(26.2% > Qwen3.5-2B!)\nP3a +12.0 pp (2.14x!)",
+        xy=(3 + 0.5 * w, v_u_new[3] + 6.0),
+        xytext=(3.0, 68.0),
+        ha="center", fontsize=7.3, fontweight="bold", color="#9A3412",
+        bbox=dict(boxstyle="round,pad=0.25", fc="#FFF7ED", ec="#EA580C", lw=1.0),
+        arrowprops=dict(arrowstyle="->", color="#9A3412", lw=1.1),
+    )
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(suites, fontsize=8.3, fontweight="bold")
+    ax1.set_ylabel("Official Real SQLite Execution Accuracy (%)")
+    ax1.set_ylim(0, 110)
+    ax1.set_title("Phase 9 (H11): Pointer-IR v1.2 ('Tier-1.5') Jump Across Standing Benchmarks\n(+17 Fixed Tokens / ~10 KB; 0% Dev Peeking; test_sealed.jsonl Frozen)", fontsize=10.3)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3, fontsize=7.4)
+    ax1.set_axisbelow(True)
+
+    # --- Right Panel: Full Spider 1.0 (n=1,034) Size vs Accuracy Pareto Frontier ---
+    pts = [
+        ("P3a v1.1\n(21.4 MB)", 21.39, p_old["spider_dev"]["full_best_ex_pct"], "#6EE7B7", "o", (8, -16)),
+        ("P3a v1.2\n(21.0 MB)", 20.96, p_new["spider_dev"]["full_best_ex_pct"], "#059669", "*", (10, 6)),
+        ("UltraBERT v1.1\n(103.5 MB)", 103.54, u_old["spider_dev"]["full_best_ex_pct"], "#93C5FD", "o", (8, -16)),
+        ("UltraBERT v1.2\n(104.3 MB)", 104.29, u_new["spider_dev"]["full_best_ex_pct"], "#1D4ED8", "*", (10, 6)),
+        ("Qwen3.5-0.8B\n(~456 MB Q4)", 456.0, m["Qwen3.5_0.8B_ZeroShot"]["spider_dev"]["full_ex_pct"], "#F59E0B", "s", (8, -4)),
+        ("LFM2.5-1.2B\n(~625 MB Q4)", 625.0, m["LFM2.5_1.2B_ZeroShot"]["spider_dev"]["full_ex_pct"], "#EF4444", "s", (8, -8)),
+        ("Qwen3.5-2B\n(~1.18 GB Q4)", 1180.0, q2["spider_dev"]["full_ex_pct"], "#64748B", "s", (10, -14)),
+        ("Gemma 4 E2B\n(~2.73 GB Q4)", 2730.0, g4["spider_dev"]["full_ex_pct"], "#0F172A", "D", (-68, 8)),
+    ]
+
+    # Arrows showing v1.1 -> v1.2 vertical jumps at fixed size!
+    ax2.annotate("", xy=(20.96, p_new["spider_dev"]["full_best_ex_pct"] - 1.5), xytext=(21.39, p_old["spider_dev"]["full_best_ex_pct"] + 1.5),
+                 arrowprops=dict(arrowstyle="->", color="#059669", lw=2.0))
+    ax2.annotate("", xy=(104.29, u_new["spider_dev"]["full_best_ex_pct"] - 1.5), xytext=(103.54, u_old["spider_dev"]["full_best_ex_pct"] + 1.5),
+                 arrowprops=dict(arrowstyle="->", color="#1D4ED8", lw=2.0))
+
+    # Pareto frontier line (21 MB v1.2 -> 104 MB v1.2 -> 2.73 GB Gemma 4)
+    ax2.plot(
+        [20.96, 104.29, 2730.0],
+        [p_new["spider_dev"]["full_best_ex_pct"], u_new["spider_dev"]["full_best_ex_pct"], g4["spider_dev"]["full_ex_pct"]],
+        linestyle="--", color="#0F172A", lw=1.3, alpha=0.55, label="Full Spider 1.0 Pareto Frontier", zorder=2,
+    )
+
+    for lbl, mb, ex, col, mk, (dx, dy) in pts:
+        sz = 220 if mk == "*" else 95
+        ax2.scatter([mb], [ex], s=sz, c=col, marker=mk, edgecolors="#0F172A", linewidths=1.0, zorder=4)
+        ax2.annotate(
+            f"{lbl}\n{ex:.1f}%",
+            xy=(mb, ex),
+            xytext=(dx, dy),
+            textcoords="offset points",
+            fontsize=7.2,
+            fontweight="bold" if mk in ("*", "D") else "normal",
+            color="#0F172A",
+        )
+
+    s2_box = (
+        "Spider 2.0-Lite Local SQLite (n=135):\n"
+        f"UltraBERT v1.2 = {u_new['spider2_lite_local']['best_ex_pct']:.2f}% (3/135, ties 5.1B Gemma 4!)\n"
+        f"Valid SQL: UltraBERT v1.2 97.3% Spider · 87.2% BIRD · 59.3% S2"
+    )
+    ax2.text(
+        0.50, 0.08, s2_box, transform=ax2.transAxes, ha="center", va="bottom",
+        fontsize=7.1, fontweight="bold", color="#334155",
+        bbox=dict(boxstyle="round,pad=0.30", fc="#F8FAFC", ec="#94A3B8", lw=0.9),
+    )
+
+    ax2.set_xscale("log")
+    ax2.set_xlim(10, 6000)
+    ax2.set_ylim(18, 86)
+    ax2.xaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{int(v):,} MB" if v >= 1 else f"{v:.1f} MB"))
+    ax2.set_xlabel("Deployed Quantized Model Size (MB, Log Scale)")
+    ax2.set_ylabel("Full Official Spider 1.0 Dev EX (n=1,034, %)")
+    ax2.set_title("Full Spider 1.0 Pareto Frontier: Tiny v1.2 vs. 2026 LLMs\n(104 MB UltraBERT Reaches 98.3% of 5.1B Gemma 4 at 26x Smaller Size)", fontsize=10.3)
+    ax2.legend(loc="upper left", fontsize=7.6)
+    ax2.set_axisbelow(True)
+
+    fig.tight_layout()
+    out = OUT_DIR / "14_h11_pointer_ir_v12_tier15.png"
+    fig.savefig(out, bbox_inches="tight")
+    plt.close(fig)
+    return out
+
+
 def main() -> None:
     _setup_style()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -1788,6 +1960,7 @@ def main() -> None:
         chart_10_h9_expanded_schemas_mbr(h7, h8, h9, sp_exec, inkling, p3a_h9_onnx),
         chart_11_h10_modern_encoders(h9, h10, sp_exec, p3a_h9_onnx, ec_onnx, ub_onnx),
         chart_12_four_suite_benchmark(four_suite),
+        chart_13_h11_pointer_ir_v12(four_suite),
     ]
     print(f"Generated {len(paths)} publication-grade charts:")
     for p in paths:
