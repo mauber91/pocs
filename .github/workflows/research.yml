@@ -23,7 +23,11 @@ jobs:
       - id: check
         run: bash .github/index-due.sh >> "$GITHUB_OUTPUT"
       - if: steps.check.outputs.due == 'true'
-        run: python3 .github/build-index.py > index.json
+        run: |
+          while read -r name; do
+            git clone --single-branch --branch main "https://github.com/mauber91/$name.git" "$RUNNER_TEMP/$name" </dev/null
+          done < .github/portal-sources.txt
+          python3 .github/build-index.py --sources "$RUNNER_TEMP" > index.json
       - if: steps.check.outputs.due == 'true'
         uses: actions/upload-artifact@v4
         with:

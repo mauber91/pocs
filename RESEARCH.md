@@ -49,3 +49,15 @@ new activity. Stale is calculated by the browser and cannot be set in research.j
 
 Include zero to three figures per project. Revisit the selection after each run using
 the importance and recency criteria in [AGENTS.md](AGENTS.md).
+
+## Projects hosted in separate repositories
+
+Mosaic and COLMo keep research.json at the root of their own public repositories.
+The scheduled check compares their main branches with the published revisions even when
+pocs is unchanged. The same six-hour limit covers all sources. The optional report field
+links to a tracked Markdown file relative to the project root.
+
+For a full local build, clone the repositories listed in .github/portal-sources.txt
+beside pocs using the listed folder names and run
+`python3 .github/build-index.py --sources .. > /tmp/index.json` from pocs.
+Without --sources the script validates only projects in pocs.
