@@ -95,6 +95,7 @@ class TestValueGrounding(unittest.TestCase):
             self.skipTest("Spider SQLite DB not present")
         sc = load_spider_tables(tables_path)["concert_singer"].schema
         idx = DBValueIndex.from_sqlite("concert_singer", db_path, sc)
+        self.assertGreater(len(idx.columns), 0)
         qt = tokenize_question("Find the average age of singers from France.")
         vg = idx.match_question(qt, sc)
         # singer.Country should match 'France'

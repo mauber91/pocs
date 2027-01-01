@@ -105,7 +105,7 @@ Based on Phases 1–7 empirical results ([v2/REPORT.md](v2/REPORT.md), [Journal 
 | Proposed Tier | Candidate Backbones | Est. Quantized Size | Target Role |
 | --- | --- | :---: | --- |
 | **Seq2Seq Encoder-Decoder (`E9a`)** | **`T5Gemma 2` (`270M-270M`)** / `T5Gemma-Small` | `~200–350 MB` | Target **`85%+`** unseen-DB EX + Tier-2 SQL in stock `transformers` |
-| **Zero-Shot Modern Causal Baselines (`E9b`)** | **`Qwen3.5-0.8B` / `Qwen3.5-2B`**, `Qwen3-0.6B/1.7B`, `Gemma 3 1B` / `Gemma 4 E2B`, `LFM2-1.2B` | `~500 MB–1.5 GB` | Zero-shot `Ollama` / `llama.cpp` / `vLLM` comparator *(fine-tune only if `E9a` underperforms)* |
+| **Zero-Shot Modern Causal Baselines (`E9b` · *Verified*)** | **`Gemma 4 E2B`** (`5.1B`), **`Qwen3.5-2B`**, `LFM2.5-1.2B`, `Qwen3.5-0.8B` | `~456 MB–2.73 GB` Q4 | Verified 4-suite baseline ([Journal `#019`](journal/019-phase8-e9b-four-suite-benchmark-bird-spider2-and-2026-baselines.md)): `Gemma 4 E2B` leads Full Spider (`70.0%`) & BIRD Dev (`40.2%`); Track A beats `0.8B–1.2B` everywhere & beats `5.1B` `Gemma 4` on Tier-1 SQL! |
 
 ---
 

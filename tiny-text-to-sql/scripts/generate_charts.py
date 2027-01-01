@@ -1647,6 +1647,108 @@ def chart_11_h10_modern_encoders(
     return out
 
 
+def chart_12_four_suite_benchmark(four_suite: Dict[str, Any]) -> Path:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(17.0, 6.8), dpi=300, gridspec_kw={"width_ratios": [1.32, 1.0]})
+
+    m = four_suite["models"]
+    order = [
+        ("P3a_H9_GRPO_19M", "P3a_H9 (Track A)\n18.9M · 21.4 MB", True),
+        ("M4_UltraBERT_150M_GRPO", "UltraBERT (Track A)\n163M · 103.5 MB", True),
+        ("Qwen3.5_0.8B_ZeroShot", "Qwen3.5-0.8B\n853M · ~456 MB Q4", False),
+        ("LFM2.5_1.2B_ZeroShot", "LFM2.5-1.2B\n1.17B · ~625 MB Q4", False),
+        ("Qwen3.5_2B_ZeroShot", "Qwen3.5-2B\n2.21B · ~1.18 GB Q4", False),
+        ("Gemma4_E2B_ZeroShot", "Gemma 4 E2B\n5.10B · ~2.73 GB Q4", False),
+    ]
+
+    labels = [o[1] for o in order]
+    sp_t1 = [m[k]["spider_dev"]["tier1_best_ex_pct" if is_a else "tier1_ex_pct"] for k, _, is_a in order]
+    sp_full = [m[k]["spider_dev"]["full_best_ex_pct" if is_a else "full_ex_pct"] for k, _, is_a in order]
+    syn_t1 = [m[k]["spider_syn"]["tier1_best_ex_pct" if is_a else "tier1_ex_pct"] for k, _, is_a in order]
+    bird_ev = [
+        m[k]["bird_dev"]["with_evidence"]["full_1534_best_ex_pct" if is_a else "ex_pct"]
+        for k, _, is_a in order
+    ]
+    s2_ex = [
+        m[k]["spider2_lite_local"]["best_ex_pct" if is_a else "ex_pct"]
+        for k, _, is_a in order
+    ]
+
+    x = np.arange(len(order))
+    w = 0.195
+    b1 = ax1.bar(x - 1.5 * w, sp_t1, width=w, color="#059669", edgecolor="#0F172A", lw=0.7, label="Spider 1.0 Tier-1 EX (n=583)", zorder=3)
+    b2 = ax1.bar(x - 0.5 * w, sp_full, width=w, color="#2563EB", edgecolor="#0F172A", lw=0.7, label="Spider 1.0 Full EX (n=1,034)", zorder=3)
+    b3 = ax1.bar(x + 0.5 * w, syn_t1, width=w, color="#10B981", hatch="..", edgecolor="#0F172A", lw=0.7, label="Spider-Syn Tier-1 EX (n=570)", zorder=3)
+    b4 = ax1.bar(x + 1.5 * w, bird_ev, width=w, color="#EA580C", edgecolor="#0F172A", lw=0.7, label="BIRD Dev With-Ev EX (n=1,534)", zorder=3)
+
+    for bars, col in [(b1, "#065F46"), (b2, "#1E3A8A"), (b3, "#047857"), (b4, "#9A3412")]:
+        for bar in bars:
+            h = bar.get_height()
+            ax1.text(
+                bar.get_x() + bar.get_width() / 2, h + 1.0, f"{h:.1f}%",
+                ha="center", va="bottom", fontsize=6.4, fontweight="bold", color=col,
+            )
+
+    # Subtle separator between Track A & Track B
+    ax1.axvline(1.5, color="#64748B", linestyle="--", lw=1.2, alpha=0.6, zorder=2)
+    ax1.text(0.5, 105.5, "Track A: Neuro-Symbolic Pointer-IR\n(Beats 5.1B Gemma 4 on Tier-1 SQL!)",
+             ha="center", va="center", fontsize=7.5, fontweight="bold", color="#065F46",
+             bbox=dict(boxstyle="round,pad=0.25", fc="#ECFDF5", ec="#10B981", lw=1.0))
+    ax1.text(3.55, 105.5, "Track B: Zero-Shot 2026 Causal LLMs (E9b)\n(Tier-2 SQL + BIRD Evidence Advantage >= 2B)",
+             ha="center", va="center", fontsize=7.5, fontweight="bold", color="#1E3A8A",
+             bbox=dict(boxstyle="round,pad=0.25", fc="#EFF6FF", ec="#3B82F6", lw=1.0))
+
+    # Spider 2.0-Lite 2-line summary box cleanly inside axes
+    s2_str = (
+        "Spider 2.0-Lite Local SQLite (n=135, Enterprise Multi-CTE):\n"
+        f"P3a_H9 {s2_ex[0]:.1f}% (2/135) · UltraBERT {s2_ex[1]:.1f}% (1/135) · "
+        f"Qwen3.5/LFM2.5 0.0% (0/135) · Gemma 4 E2B {s2_ex[5]:.1f}% (3/135)"
+    )
+    ax1.text(
+        2.5, 91.0, s2_str, ha="center", va="center", fontsize=6.9, fontweight="bold", color="#334155",
+        bbox=dict(boxstyle="round,pad=0.25", fc="#F8FAFC", ec="#94A3B8", lw=0.9),
+    )
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(labels, fontsize=7.3, fontweight="bold")
+    ax1.set_ylabel("Official Real SQLite Execution Accuracy (%)")
+    ax1.set_ylim(0, 115)
+    ax1.set_title("Phase 8 (E9b): 4-Suite Standing Benchmark — Track A vs. 2026 Zero-Shot Causal LLMs\n(22,422 Live SQLite Executions; 0% Dev Peeking; test_sealed.jsonl Frozen)", fontsize=10.3)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=2, fontsize=7.8)
+    ax1.set_axisbelow(True)
+
+    # --- Right Panel: SQL Execution Validity Across Suites (Why EBNF Masking Dominates <2B) ---
+    val_sp = [m[k]["spider_dev"]["exec_valid_pct"] for k, _, _ in order]
+    val_bird = [m[k]["bird_dev"]["with_evidence"]["exec_valid_pct"] for k, _, _ in order]
+    val_s2 = [m[k]["spider2_lite_local"]["exec_valid_pct"] for k, _, _ in order]
+
+    y = np.arange(len(order))
+    h_bar = 0.25
+    ax2.barh(y + h_bar, val_sp, height=h_bar, color="#2563EB", edgecolor="#0F172A", lw=0.6, label="Spider 1.0 Valid SQL (%)", zorder=3)
+    ax2.barh(y, val_bird, height=h_bar, color="#EA580C", edgecolor="#0F172A", lw=0.6, label="BIRD Dev Valid SQL (%)", zorder=3)
+    ax2.barh(y - h_bar, val_s2, height=h_bar, color="#7C3AED", edgecolor="#0F172A", lw=0.6, label="Spider 2.0-Lite Valid SQL (%)", zorder=3)
+
+    for i in range(len(order)):
+        ax2.text(val_sp[i] + 1.0, y[i] + h_bar, f"{val_sp[i]:.1f}%", va="center", ha="left", fontsize=6.7, fontweight="bold", color="#1E3A8A")
+        ax2.text(val_bird[i] + 1.0, y[i], f"{val_bird[i]:.1f}%", va="center", ha="left", fontsize=6.7, fontweight="bold", color="#9A3412")
+        ax2.text(val_s2[i] + 1.0, y[i] - h_bar, f"{val_s2[i]:.1f}%", va="center", ha="left", fontsize=6.7, fontweight="bold", color="#5B21B6")
+
+    ax2.axhline(1.5, color="#64748B", linestyle="--", lw=1.2, alpha=0.6, zorder=2)
+    ax2.set_yticks(y)
+    ax2.set_yticklabels([o[1] for o in order], fontsize=7.4, fontweight="bold")
+    ax2.invert_yaxis()
+    ax2.set_xlim(0, 114)
+    ax2.set_xlabel("Executable Read-Only SQLite Validity Rate (%)")
+    ax2.set_title("Executable SQL Validity Across Unseen Schemas\n(21.4 MB EBNF Grammar Mask vs. Unconstrained 0.8B–5.1B LLMs)", fontsize=10.3)
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=1, fontsize=7.8)
+    ax2.set_axisbelow(True)
+
+    fig.tight_layout()
+    out = OUT_DIR / "13_e9b_four_suite_benchmark.png"
+    fig.savefig(out, bbox_inches="tight")
+    plt.close(fig)
+    return out
+
+
 def main() -> None:
     _setup_style()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -1671,6 +1773,7 @@ def main() -> None:
     h10 = _load("h10_modern_encoders_results.json")
     ec_onnx = _load("h10_edgecoder31m_onnx_report.json")
     ub_onnx = _load("h10_ultrabert150m_onnx_report.json")
+    four_suite = _load("four_suite_benchmark_results.json")
 
     paths = [
         chart_01_synthetic_before_after(p0, pilot, h6, h6_onnx, inkling),
@@ -1684,6 +1787,7 @@ def main() -> None:
         chart_09_h8_value_grounding_rlvr(h7, h8, sp_exec, inkling, p3a_h8_onnx),
         chart_10_h9_expanded_schemas_mbr(h7, h8, h9, sp_exec, inkling, p3a_h9_onnx),
         chart_11_h10_modern_encoders(h9, h10, sp_exec, p3a_h9_onnx, ec_onnx, ub_onnx),
+        chart_12_four_suite_benchmark(four_suite),
     ]
     print(f"Generated {len(paths)} publication-grade charts:")
     for p in paths:

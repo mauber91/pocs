@@ -155,12 +155,20 @@ class DBValueIndex:
                     continue
 
                 try:
-                    q = (
-                        f'SELECT DISTINCT "{c_actual}" FROM "{t_actual}" '
-                        f'WHERE "{c_actual}" IS NOT NULL LIMIT {int(max_distinct_per_col)}'
-                    )
+                    # Full distinct scan for normal DBs (<50 MB); bounded inner scan for 500MB+ BIRD/Spider2 DBs
+                    large_db = sqlite_path.stat().st_size > (50 * 1024 * 1024)
+                    if large_db:
+                        q = (
+                            f'SELECT DISTINCT "{c_actual}" FROM (SELECT "{c_actual}" FROM "{t_actual}" LIMIT 25000) '
+                            f'WHERE "{c_actual}" IS NOT NULL LIMIT {int(max_distinct_per_col)}'
+                        )
+                    else:
+                        q = (
+                            f'SELECT DISTINCT "{c_actual}" FROM "{t_actual}" '
+                            f'WHERE "{c_actual}" IS NOT NULL LIMIT {int(max_distinct_per_col)}'
+                        )
                     raw_vals = [r[0] for r in conn.execute(q).fetchall()]
-                except Exception:  # noqa: BLE001
+                except sqlite3.Error:
                     raw_vals = []
 
                 info = _build_col_info(col.index, col.table_name, col.name, col.col_type, raw_vals)

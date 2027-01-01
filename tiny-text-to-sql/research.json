@@ -3,10 +3,15 @@
   "question": "How small can a model get and still write accurate SQL?",
   "overview": "I’m testing whether a model small enough to run in a browser can translate questions into SQL on unfamiliar databases.",
   "status": "Ongoing",
-  "phase": "Phase 7b · UltraBERT compression",
-  "next": "Run zero-shot modern causal baselines (Qwen3.5/Gemma 4/LFM2) and evaluate T5Gemma 2 (after HF gated login) to test the 85%+ Tier-2 SQL frontier.",
-  "update": "Block-32 INT4 embedding compression shrank the UltraBERT CPU bundle from 227.29 MB to 103.54 MB (6.1x smaller than FP32) while holding 78.90% Spider Dev and 64.04% Spider-Syn execution accuracy at 99.9 ms CPU p50 (and 80.62% Beam-8). The 21.39 MB Phase 6 model still leads under 45 MB; the sealed test set remains untouched.",
+  "phase": "Phase 8 · Four-suite baseline",
+  "next": "Train and evaluate T5Gemma 2 (after HF gated login) or fine-tune Gemma 4 E2B across the same four suites to test the 85%+ Full Spider and 55%+ BIRD frontier.",
+  "update": "Expanded evaluation to Full Spider 1.0 (1,034), Spider-Syn (1,034), BIRD Dev (1,534) and Spider 2.0-Lite Local SQLite (135). The 103.54 MB UltraBERT Pointer-IR model beats zero-shot Qwen3.5-0.8B and LFM2.5-1.2B on every suite, and both 21.39 MB and 103.54 MB Pointer-IR models outperform 5.1B Gemma 4 E2B on Tier-1 Spider (75.6–78.2% vs 74.1%) and Spider-Syn (62.1–64.9% vs 57.9%), while Gemma 4 E2B leads Full Spider (70.0% vs 50.0%) and BIRD Dev (40.2% vs 11.2%) where Tier-2 SQL and evidence formulas dominate. All single-shot models score <=2.2% on Spider 2.0-Lite; a silent Track A value-grounding NameError caught during audit has been fixed for the next re-eval, and the sealed test set remains untouched.",
   "figures": [
+    {
+      "path": "results/charts/13_e9b_four_suite_benchmark.png",
+      "alt": "Phase 8 four-suite comparison of 21.4 MB and 103.5 MB Pointer-IR models against 2026 zero-shot Qwen3.5, LFM2.5 and Gemma 4 E2B baselines",
+      "caption": "Phase 8 · Pointer-IR beats 0.8B–5.1B LLMs on Tier-1 Spider, while Gemma 4 E2B leads Full Spider and BIRD Dev."
+    },
     {
       "path": "results/charts/12_h10_modern_encoders_frontier.png",
       "alt": "Phase 7 comparison of EdgeCoder, Ettin and UltraBERT (103.5 MB W4A32+Emb4) against the 21.4 MB compact SQL model",
