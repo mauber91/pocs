@@ -4,7 +4,9 @@ description: Automatic scientific-journal documentation rule for all POC researc
 
 # Scientific Journal Documentation Rule (Always Active)
 
-Every substantive unit of research, engineering, analysis, or experimental work performed in this repository (`pocs`) **MUST** be documented as a formal **scientific journal entry** before finishing the turn/milestone.
+Each top-level research project keeps its own scientific journal. Before finishing a research milestone, record substantive experiments, findings (including negative results), hypotheses and methodological decisions in that project's journal.
+
+Do not create a repository-level journal. Document infrastructure, automation, website maintenance and routine manifest updates in Git commits and, where useful, in [RESEARCH.md](RESEARCH.md). If a technical change affects an experiment's validity or interpretation, record its scientific impact in the affected project's journal.
 
 ## Mandatory Execution Protocol
 
@@ -20,7 +22,7 @@ Every substantive unit of research, engineering, analysis, or experimental work 
    - Each project maintains its own chronological lab journal under `<project>/journal/`:
      - Index file: `<project>/journal/README.md` (reverse-chronological table of entries with ID, date, title, status, and links).
      - Entry files: `<project>/journal/NNN-short-slug.md` (zero-padded sequential numbering: `001-...`, `002-...`, etc.).
-   - Cross-project or repo-wide work goes under `journal/` at the repository root using the same structure.
+   - For research spanning multiple projects, document the relevant findings in each affected project’s journal and link related entries.
 
 3. **Required scientific journal format:**
    Each entry MUST read like a rigorous, reproducible lab notebook / scientific paper log containing:
@@ -34,7 +36,6 @@ Every substantive unit of research, engineering, analysis, or experimental work 
 
 4. **Immutability & Scientific Honesty:**
    - Never retroactively delete or silently rewrite earlier journal entries or v1/v2 proposals to hide discarded hypotheses. Record revisions, retractions, or pivots in new sequential entries (or clearly dated addenda) so the full intellectual history remains auditable.
-   - Only trigger on substantive work (code changes, experiments, benchmark runs, architectural specs, or design revisions) — skip for trivial one-line Q&A or read-only lookups that produce no artifacts or findings.
 
 ## Research portal maintenance
 

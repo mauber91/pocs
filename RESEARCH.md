@@ -1,7 +1,7 @@
 # Updating the research portal
 
 Add a top-level folder with a research.json file. Use an existing project as a starting point.
-Folders with EXPERIMENTS.md must have a manifest. Hidden folders and the shared journal are ignored.
+Folders with EXPERIMENTS.md must have a manifest. Hidden folders are ignored.
 
 ```json
 {
