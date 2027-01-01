@@ -29,7 +29,7 @@ For a chart, export an image and commit it under the project folder. Add entries
 ```
 
 Use relative PNG, JPEG, WebP, GIF or SVG paths. README.md and EXPERIMENTS.md links appear automatically.
-Git supplies the last commit time for each directory, excluding changes confined to research.json.
+Git supplies the last commit time for each directory, excluding changes confined to research.json and AGENTS.md.
 
 Run `python3 .github/build-index.py > /tmp/index.json` from a full checkout after staging images.
 Commit new folders before checking dates. Pushes and pull requests do not start portal runs.

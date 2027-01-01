@@ -50,7 +50,8 @@ def project(folder, external=False):
             raise ValueError(f'Invalid figure: {path}')
         git('ls-files', '--error-unmatch', '--', str(path.relative_to(root)), cwd=root)
     # Publishing metadata alone shouldn't reset all experiment dates.
-    updated = git('log', '-1', '--format=%ct', '--', str(relative), f':(exclude){manifest.relative_to(root)}', cwd=root)
+    exclusions = [f':(exclude){relative / name}' for name in ('research.json', 'AGENTS.md')]
+    updated = git('log', '-1', '--format=%ct', '--', str(relative), *exclusions, cwd=root)
     if not updated:
         updated = git('log', '-1', '--format=%ct', '--', str(relative), cwd=root)
     data.pop('source', None)
