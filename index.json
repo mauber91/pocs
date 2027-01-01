@@ -1,5 +1,5 @@
 {
-  "revision": "6ace4d6f5294d41935892b2d9ba948aae061cd06",
+  "revision": "3a3c8d75490bf7d7d3fdc65ab08f551b996be4fe",
   "projects": [
     {
       "title": "Browser personalization",
@@ -58,14 +58,14 @@
       "question": "How small can a model get and still write accurate SQL?",
       "overview": "I\u2019m testing whether a model small enough to run in a browser can translate questions into SQL on unfamiliar databases.",
       "status": "Ongoing",
-      "phase": "Phase 7 \u00b7 Encoder comparison",
-      "next": "Test whether compressing the UltraBERT embedding table preserves accuracy and reduces latency.",
-      "update": "UltraBERT reached 80.62% execution accuracy on Spider development queries (470 of 583). The 21.39 MB Phase 6 model remains the strongest option under 45 MB. The sealed test set was untouched.",
+      "phase": "Phase 7b \u00b7 UltraBERT compression",
+      "next": "Run zero-shot modern causal baselines (Qwen3.5/Gemma 4/LFM2) and evaluate T5Gemma 2 (after HF gated login) to test the 85%+ Tier-2 SQL frontier.",
+      "update": "Block-32 INT4 embedding compression shrank the UltraBERT CPU bundle from 227.29 MB to 103.54 MB (6.1x smaller than FP32) while holding 78.90% Spider Dev and 64.04% Spider-Syn execution accuracy at 99.9 ms CPU p50 (and 80.62% Beam-8). The 21.39 MB Phase 6 model still leads under 45 MB; the sealed test set remains untouched.",
       "figures": [
         {
           "path": "results/charts/12_h10_modern_encoders_frontier.png",
-          "alt": "Phase 7 comparison of EdgeCoder, Ettin and UltraBERT against the compact SQL model",
-          "caption": "Phase 7 \u00b7 UltraBERT leads on accuracy while the Phase 6 model leads under 45 MB."
+          "alt": "Phase 7 comparison of EdgeCoder, Ettin and UltraBERT (103.5 MB W4A32+Emb4) against the 21.4 MB compact SQL model",
+          "caption": "Phase 7/7b \u00b7 UltraBERT reaches 80.6% Beam-8 and compresses to 103.5 MB (78.9% CPU EX) while Phase 6 leads under 45 MB."
         },
         {
           "path": "results/charts/11_h9_expanded_schemas_mbr.png",
@@ -74,7 +74,7 @@
         }
       ],
       "id": "tiny-text-to-sql",
-      "updated": 1798758202000,
+      "updated": 1798767197000,
       "brief": true,
       "protocol": true
     },
@@ -103,6 +103,44 @@
       "brief": true,
       "protocol": true,
       "figures": []
+    },
+    {
+      "title": "Mosaic",
+      "question": "Can a small local model edit a dashboard quickly without changing the wrong widgets?",
+      "overview": "Mosaic lets people build and edit dashboards in plain language. I\u2019m comparing how local models inspect widgets, choose tools and apply a single validated edit.",
+      "status": "Ongoing",
+      "phase": "Tool protocols and hybrid routing",
+      "update": "In 36 paired browser trials with Inkling 2 Mini, compact JSON was faster every time. Median completion time was 361.5 ms versus 1,365 ms for native function calls. Both methods applied all 33 valid edits correctly.",
+      "next": "Compare hybrid routing and MOBIUS on the same edits, including requests for missing widgets.",
+      "report": "research/protocols.md",
+      "figures": [],
+      "source": {
+        "repo": "mosaic",
+        "revision": "a63c767a8685210ade46e520e216db4781e7fb30"
+      },
+      "id": "mosaic",
+      "updated": 1798485770000,
+      "brief": true,
+      "protocol": false
+    },
+    {
+      "title": "COLMo",
+      "question": "How much document reading can a cloud model delegate to local models while preserving answer quality?",
+      "overview": "COLMo lets a cloud model plan a task and check the answer while smaller local models read documents and extract evidence. I\u2019m measuring the trade-offs in accuracy, latency and cloud usage.",
+      "status": "Ongoing",
+      "phase": "Local model evaluation",
+      "update": "On 20 QASPER development questions, a fixed delegation strategy scored 0.293 F1, below the local model alone at 0.324. The cloud reference used known answers, so this diagnostic cannot establish savings against a live cloud model.",
+      "next": "Compare against a live cloud model, test a second domain and review failures by hand.",
+      "report": "reports/phase2_qasper_qwen_diagnostic_v1.md",
+      "figures": [],
+      "source": {
+        "repo": "COLMo",
+        "revision": "8689e6b9565a855f46be65dbad4d042a48178e89"
+      },
+      "id": "colmo",
+      "updated": 1796387470000,
+      "brief": true,
+      "protocol": false
     }
   ]
 }
