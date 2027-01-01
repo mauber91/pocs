@@ -3,14 +3,14 @@
   "question": "How small can a model get and still write accurate SQL?",
   "overview": "I’m testing whether a model small enough to run in a browser can translate questions into SQL on unfamiliar databases.",
   "status": "Ongoing",
-  "phase": "Phase 7 · Encoder comparison",
-  "next": "Test whether compressing the UltraBERT embedding table preserves accuracy and reduces latency.",
-  "update": "UltraBERT reached 80.62% execution accuracy on Spider development queries (470 of 583). The 21.39 MB Phase 6 model remains the strongest option under 45 MB. The sealed test set was untouched.",
+  "phase": "Phase 7b · UltraBERT compression",
+  "next": "Run zero-shot modern causal baselines (Qwen3.5/Gemma 4/LFM2) and evaluate T5Gemma 2 (after HF gated login) to test the 85%+ Tier-2 SQL frontier.",
+  "update": "Block-32 INT4 embedding compression shrank the UltraBERT CPU bundle from 227.29 MB to 103.54 MB (6.1x smaller than FP32) while holding 78.90% Spider Dev and 64.04% Spider-Syn execution accuracy at 99.9 ms CPU p50 (and 80.62% Beam-8). The 21.39 MB Phase 6 model still leads under 45 MB; the sealed test set remains untouched.",
   "figures": [
     {
       "path": "results/charts/12_h10_modern_encoders_frontier.png",
-      "alt": "Phase 7 comparison of EdgeCoder, Ettin and UltraBERT against the compact SQL model",
-      "caption": "Phase 7 · UltraBERT leads on accuracy while the Phase 6 model leads under 45 MB."
+      "alt": "Phase 7 comparison of EdgeCoder, Ettin and UltraBERT (103.5 MB W4A32+Emb4) against the 21.4 MB compact SQL model",
+      "caption": "Phase 7/7b · UltraBERT reaches 80.6% Beam-8 and compresses to 103.5 MB (78.9% CPU EX) while Phase 6 leads under 45 MB."
     },
     {
       "path": "results/charts/11_h9_expanded_schemas_mbr.png",

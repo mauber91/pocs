@@ -24,6 +24,33 @@
       "heads_fp16_mb": 2.62,
       "total_with_tokenizer_mb": 227.29
     },
+    "onnx_w4a32_emb_fp16_cpu": {
+      "decoder_mb": 4.6,
+      "encoder_max_abs_diff_vs_w4a32": 0.00015,
+      "encoder_mb": 144.71,
+      "encoder_mean_abs_diff_vs_w4a32": 2.3e-05,
+      "heads_fp16_mb": 2.62,
+      "tokenizer_dir_mb": 3.36,
+      "total_with_tokenizer_mb": 155.29
+    },
+    "onnx_w4a32_emb_int4_cpu": {
+      "decoder_mb": 4.6,
+      "encoder_max_abs_diff_vs_w4a32": 0.099873,
+      "encoder_mb": 92.96,
+      "encoder_mean_abs_diff_vs_w4a32": 0.015539,
+      "heads_fp16_mb": 2.62,
+      "tokenizer_dir_mb": 3.36,
+      "total_with_tokenizer_mb": 103.54
+    },
+    "onnx_w4a32_emb_int8_cpu": {
+      "decoder_mb": 4.6,
+      "encoder_max_abs_diff_vs_w4a32": 0.006709,
+      "encoder_mb": 108.9,
+      "encoder_mean_abs_diff_vs_w4a32": 0.001088,
+      "heads_fp16_mb": 2.62,
+      "tokenizer_dir_mb": 3.36,
+      "total_with_tokenizer_mb": 119.48
+    },
     "onnx_w8a32_cpu": {
       "decoder_mb": 7.97,
       "encoder_mb": 272.54,
@@ -196,6 +223,90 @@
         "exec_acc_pct": 74.8,
         "overall_acc_pct": 79.33,
         "total_p50_ms": 86.8
+      }
+    },
+    "onnx_w4a32_emb_fp16_cpu": {
+      "spider_dev_tier1": {
+        "compile_ok_pct": 97.08,
+        "enc_p50_ms": 72.01,
+        "ex_ir_gold_pct": 79.93,
+        "ex_raw_gold_pct": 78.9,
+        "total_p50_ms": 97.33,
+        "total_p95_ms": 194.83
+      },
+      "spider_syn_dev_tier1": {
+        "compile_ok_pct": 95.26,
+        "enc_p50_ms": 72.97,
+        "ex_ir_gold_pct": 63.16,
+        "ex_raw_gold_pct": 62.81,
+        "total_p50_ms": 95.58,
+        "total_p95_ms": 193.17
+      },
+      "val_iid": {
+        "exec_acc_pct": 100.0,
+        "overall_acc_pct": 100.0,
+        "total_p50_ms": 83.14
+      },
+      "val_unseen_schema": {
+        "exec_acc_pct": 74.8,
+        "overall_acc_pct": 79.33,
+        "total_p50_ms": 88.04
+      }
+    },
+    "onnx_w4a32_emb_int4_cpu": {
+      "spider_dev_tier1": {
+        "compile_ok_pct": 97.08,
+        "enc_p50_ms": 74.52,
+        "ex_ir_gold_pct": 79.93,
+        "ex_raw_gold_pct": 78.9,
+        "total_p50_ms": 99.94,
+        "total_p95_ms": 199.65
+      },
+      "spider_syn_dev_tier1": {
+        "compile_ok_pct": 95.44,
+        "enc_p50_ms": 73.1,
+        "ex_ir_gold_pct": 64.39,
+        "ex_raw_gold_pct": 64.04,
+        "total_p50_ms": 96.23,
+        "total_p95_ms": 215.22
+      },
+      "val_iid": {
+        "exec_acc_pct": 100.0,
+        "overall_acc_pct": 100.0,
+        "total_p50_ms": 85.07
+      },
+      "val_unseen_schema": {
+        "exec_acc_pct": 75.2,
+        "overall_acc_pct": 79.67,
+        "total_p50_ms": 89.91
+      }
+    },
+    "onnx_w4a32_emb_int8_cpu": {
+      "spider_dev_tier1": {
+        "compile_ok_pct": 97.08,
+        "enc_p50_ms": 74.27,
+        "ex_ir_gold_pct": 79.42,
+        "ex_raw_gold_pct": 78.39,
+        "total_p50_ms": 99.49,
+        "total_p95_ms": 197.9
+      },
+      "spider_syn_dev_tier1": {
+        "compile_ok_pct": 95.26,
+        "enc_p50_ms": 72.08,
+        "ex_ir_gold_pct": 62.81,
+        "ex_raw_gold_pct": 62.46,
+        "total_p50_ms": 99.15,
+        "total_p95_ms": 199.66
+      },
+      "val_iid": {
+        "exec_acc_pct": 100.0,
+        "overall_acc_pct": 100.0,
+        "total_p50_ms": 82.77
+      },
+      "val_unseen_schema": {
+        "exec_acc_pct": 74.8,
+        "overall_acc_pct": 79.33,
+        "total_p50_ms": 87.62
       }
     },
     "onnx_w8a32_cpu": {

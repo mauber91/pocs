@@ -1573,6 +1573,8 @@ def chart_11_h10_modern_encoders(
     ub_int8_sz = ub_onnx["artifact_sizes"]["int8_bundle"]["total_with_tokenizer_mb"]
     ub_w4 = ub_onnx["cpu_benchmarks"]["onnx_w4a32_cpu"]["spider_dev_tier1"]
     ub_w4_sz = ub_onnx["artifact_sizes"]["onnx_w4a32_cpu"]["total_with_tokenizer_mb"]
+    ub_w4e4 = ub_onnx["cpu_benchmarks"]["onnx_w4a32_emb_int4_cpu"]["spider_dev_tier1"]
+    ub_w4e4_sz = ub_onnx["artifact_sizes"]["onnx_w4a32_emb_int4_cpu"]["total_with_tokenizer_mb"]
 
     pts = [
         ("S2_9M INT8\n(10.6 MB · 7.3 ms)", 10.56, m_ex["S2_9M_ONNX_INT8_CPU_10.6MB"]["spider_dev_tier1"]["full"]["exec_raw_gold_pct"], "#60A5FA", "o"),
@@ -1580,13 +1582,14 @@ def chart_11_h10_modern_encoders(
         ("P3a_H9_GRPO INT8\n(21.4 MB · 17.3 ms)", 21.39, h9_cpu["exec_raw_gold_pct"], "#10B981", "s"),
         ("P3a_H9 + MBR+NE\n(21.4 MB)", 21.39, p3_h9["spider_dev"]["mbr_ne_ex_pct"], "#047857", "D"),
         ("EdgeCoder-31M INT8\n(53.8 MB · 22.2 ms)", ec_sz, ec_int8["ex_raw_gold_pct"], "#6366F1", "^"),
-        ("UltraBERT-150M W4A32\n(227.3 MB · 94.3 ms)", ub_w4_sz, ub_w4["ex_raw_gold_pct"], "#EA580C", "s"),
-        ("UltraBERT-150M + B8\n(227 MB W4 / 630 FP32)", ub_w4_sz, m10["M4_UltraBERT_150M_GRPO"]["spider_dev"]["beam8_top1_ex_pct"], "#DC2626", "*"),
+        ("UltraBERT W4A32+Emb4\n(103.5 MB · 99.9 ms)", ub_w4e4_sz, ub_w4e4["ex_raw_gold_pct"], "#EA580C", "s"),
+        ("UltraBERT + B8\n(103.5 MB W4E4 / FP32)", ub_w4e4_sz, m10["M4_UltraBERT_150M_GRPO"]["spider_dev"]["beam8_top1_ex_pct"], "#DC2626", "*"),
+        ("UltraBERT W4A32\n(227.3 MB · 94.3 ms)", ub_w4_sz, ub_w4["ex_raw_gold_pct"], "#F59E0B", "o"),
         ("Inkling-2-Mini (26.4B)\n(16,845 MB · 10.7 s)", 16845.0, ink_ex["spider_dev_tier1"]["paired_150"]["exec_raw_gold_pct"], "#0F172A", "P"),
     ]
 
     # Plot Pareto envelope line (best achievable at each size tier)
-    pareto_x = [10.56, 14.95, 21.39, ub_w4_sz, ub_fp32_sz]
+    pareto_x = [10.56, 14.95, 21.39, ub_w4e4_sz, ub_fp32_sz]
     pareto_y = [43.22, 62.26, p3_h9["spider_dev"]["mbr_ne_ex_pct"], m10["M4_UltraBERT_150M_GRPO"]["spider_dev"]["beam8_top1_ex_pct"], m10["M4_UltraBERT_150M_GRPO"]["spider_dev"]["beam8_top1_ex_pct"]]
     ax2.plot(pareto_x, pareto_y, "-", lw=2.2, color="#059669", alpha=0.55, zorder=2, label="2-Tier Pure-CPU Pareto Frontier")
 
@@ -1594,31 +1597,31 @@ def chart_11_h10_modern_encoders(
         ms = 14 if mk == "*" else 9
         ax2.scatter([sz], [ex], color=col, marker=mk, s=ms**2, edgecolor="#0F172A", lw=0.8, zorder=4)
 
-    # Show SwiGLU naive W8A8 collapse & W4A32 rescue arrow!
+    # Show SwiGLU naive W8A8 collapse & W4A32+Emb4 rescue arrow!
     ax2.scatter([ub_int8_sz], [ub_int8["ex_raw_gold_pct"]], color="#EF4444", marker="X", s=130, edgecolor="#7F1D1D", lw=1.0, zorder=5,
                 label="UltraBERT Naive W8A8 Collapse (25.4%)")
     ax2.annotate(
-        "SwiGLU A8 Collapse (25.4%)\nRescued by W4A32 -> 78.9%!\n(227.3 MB · 94.3 ms CPU)",
-        xy=(ub_w4_sz, ub_w4["ex_raw_gold_pct"] - 1.5),
-        xytext=(ub_int8_sz * 1.4, 42.0),
-        ha="center", fontsize=7.4, fontweight="bold", color="#9A3412",
+        "SwiGLU A8 Collapse (25.4%)\nRescued by W4A32+Emb4 -> 78.9%!\n(103.5 MB · 99.9 ms · 6.1x < FP32)",
+        xy=(ub_w4e4_sz, ub_w4e4["ex_raw_gold_pct"] - 1.8),
+        xytext=(340.0, 42.0),
+        ha="center", fontsize=7.3, fontweight="bold", color="#9A3412",
         bbox=dict(boxstyle="round,pad=0.25", fc="#FFF7ED", ec="#EA580C", lw=1.1),
         arrowprops=dict(arrowstyle="->", color="#EA580C", lw=1.3, connectionstyle="arc3,rad=-0.18"),
     )
-    ax2.annotate("", xy=(ub_int8_sz, ub_int8["ex_raw_gold_pct"] + 2.5), xytext=(ub_int8_sz * 1.25, 36.5),
+    ax2.annotate("", xy=(ub_int8_sz + 8, ub_int8["ex_raw_gold_pct"] + 2.0), xytext=(280.0, 36.0),
                  arrowprops=dict(arrowstyle="->", color="#EF4444", lw=1.1, ls="--"))
 
     # Clean point annotations
     ax2.annotate("Tier 1 Browser Champion\nP3a_H9 (21.4 MB · 17.3 ms)\n72.7% CPU / 76.8% MBR",
-                 xy=(21.39, 76.84), xytext=(38.0, 91.5), ha="center", fontsize=7.3, fontweight="bold", color="#065F46",
+                 xy=(21.39, 76.84), xytext=(30.0, 92.0), ha="center", fontsize=7.3, fontweight="bold", color="#065F46",
                  bbox=dict(boxstyle="round,pad=0.22", fc="#ECFDF5", ec="#10B981", lw=1.0),
                  arrowprops=dict(arrowstyle="->", color="#059669", lw=1.1))
-    ax2.annotate("Tier 2 Desktop Champion\nUltraBERT-150M (227 MB W4)\n78.9% CPU / 80.6% B8!",
-                 xy=(ub_w4_sz, 80.62), xytext=(1500.0, 94.5), ha="center", fontsize=7.4, fontweight="bold", color="#991B1B",
+    ax2.annotate("Tier 2 Desktop Champion\nUltraBERT W4E4 (103.5 MB)\n78.9% CPU / 80.6% B8!",
+                 xy=(ub_w4e4_sz, 80.62), xytext=(780.0, 94.5), ha="center", fontsize=7.4, fontweight="bold", color="#991B1B",
                  bbox=dict(boxstyle="round,pad=0.22", fc="#FEF2F2", ec="#DC2626", lw=1.0),
                  arrowprops=dict(arrowstyle="->", color="#DC2626", lw=1.1))
     ax2.annotate("EdgeCoder-31M\n(53.8 MB INT8)\n69.8% CPU",
-                 xy=(ec_sz, ec_int8["ex_raw_gold_pct"]), xytext=(56.0, 56.0), ha="center", fontsize=7.0, color="#3730A3",
+                 xy=(ec_sz, ec_int8["ex_raw_gold_pct"]), xytext=(42.0, 54.0), ha="center", fontsize=7.0, color="#3730A3",
                  bbox=dict(boxstyle="round,pad=0.2", fc="#EEF2FF", ec="#818CF8", lw=0.9),
                  arrowprops=dict(arrowstyle="->", color="#6366F1", lw=0.9))
     ax2.annotate("26.4B Inkling-2-Mini\n(16.8 GB · 10.7 s)\n78.0% p150",
@@ -1633,7 +1636,7 @@ def chart_11_h10_modern_encoders(
     ax2.xaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{int(v):,} MB" if v >= 1 else f"{v:.1f} MB"))
     ax2.set_xlabel("Real On-Disk Deployment Bundle Size (MB, Log Scale, incl. Tokenizer)")
     ax2.set_ylabel("Official Spider Dev Real SQLite EX (%)")
-    ax2.set_title("2-Tier Local CPU Frontier & SwiGLU Weight-Only Quantization Fix\n(21.4 MB Browser vs 227 MB Desktop vs 16,845 MB 26.4B LLM)", fontsize=10.5)
+    ax2.set_title("2-Tier Local CPU Frontier & SwiGLU Weight-Only Quantization Fix\n(21.4 MB Browser vs 103.5 MB Desktop vs 16,845 MB 26.4B LLM)", fontsize=10.5)
     ax2.legend(loc="lower left", fontsize=7.6)
     ax2.set_axisbelow(True)
 

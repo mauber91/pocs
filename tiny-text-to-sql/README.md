@@ -88,14 +88,14 @@ Based on Phases 1–7 empirical results ([v2/REPORT.md](v2/REPORT.md), [Journal 
 | **Nano** *(legacy H6)* | `S2_9M` | `9.12M` | `10.56 MB` INT8 | `7.3 ms` | `43.2%` CPU | `31.6%` CPU | `13.3%` | — | Minimum-viable size PoC |
 | **Mini** *(Browser-Light)* | **`S4_H8_13M_KD`** | `13.07M` | **`14.95 MB`** INT8 | **`11.4 ms`** | `62.3%` CPU / **`66.9%`** EG-B4 | `52.6%` / `55.8%` | `90.0%` | `99% / 92%` | Ultra-light browser / mobile embeds |
 | **Small** *(Browser Champion)* | **`P3a_H9_GRPO_19M`** | `18.86M` | **`21.39 MB`** INT8 | **`17.3 ms`** *(~`30 ms` WASM)* | `72.7%` CPU / **`76.8%`** `MBR+NE` *(Orac8 `89.4%`)* | `59.1%` / **`65.8%`** | **`100.0%`** | **`100% / 92%`** | **Flagship zero-backend browser / WASM / edge** |
-| **Base** *(Desktop Champion)* | **`M4_UltraBERT_150M_GRPO`** | `163.37M` | **`227.29 MB`** `W4A32` *(`630 MB` FP32)* | **`94.3 ms`** | `78.9%` W4 CPU / **`80.6%`** B8 *(Orac8 `92.1%`)* | `62.8%` / **`67.2%`** | **`100.0%`** | **`100% / 93%`** | **Flagship local desktop / CLI / server CPU** |
+| **Base** *(Desktop Champion)* | **`M4_UltraBERT_150M_GRPO`** | `163.37M` | **`103.54 MB`** `W4A32+Emb4` *(`227 MB` W4 / `630 MB` FP32)* | **`99.9 ms`** *(`96.2 ms` Syn)* | `78.9%` W4E4 CPU / **`80.6%`** B8 *(Orac8 `92.1%`)* | `64.0%` / **`67.2%`** | **`100.0%`** | **`100% / 93%`** | **Flagship local desktop / CLI / server CPU** |
 | *Reference LLM* | *`Inkling-2-Mini`* | *`26.4B`* | *`16,845 MB` NVFP4 (GPU)* | *`10,716 ms`* | *`78.0%` (p150)* | *`75.3%` (p150)* | *`77.8%`* | — | *Upper-bound general LLM comparator* |
 
-**Planned Track A Refinements (`v2.5`):**
-- **Soft-Logit KD (`UltraBERT-150M → P3a_H9`):** Distill `M4_UltraBERT_150M_GRPO` into the `21.4 MB` browser tier (`0 MB` extra size; target `~78–79%` Spider Dev EX).
-- **INT8 Embedding Compression (`UltraBERT-150M`):** Compress the untouched `144 MB` FP32 token embedding table in `W4A32` (`227 MB → ~115 MB`).
-- **Input-Side N-Gram Engram (`RQ6` / `H4`):** Hashed 2-gram/3-gram encoder-input phrase lookup to close the `-11` to `-13 pp` Spider-Syn synonym gap.
-- **Thin Python/JS SDK + Stage-1 Schema Pruner:** 3-line API (`from_pretrained` → `register_database` → `query`) with BM25/embedding table pruning + 1-hop FK expansion for `50–500+` table databases, human-friendly column aliases, and Postgres/MySQL compiler emitters.
+**Prioritized Track A & Track B Roadmap (`v2.5` → `v3`, see [EXPERIMENTS.md](EXPERIMENTS.md)):**
+1. **`E8b` *(PASSED)* — Block-32 INT4 Embedding Compression (`UltraBERT-150M`):** Compressed the untouched `144 MB` FP32 `Gather` embedding matrix to `20.25 MB` using 100% standard ONNX ops (`227.29 MB → 103.54 MB`, **`6.1×` smaller than FP32**) while holding **`78.90%` Spider Dev EX**, **`64.04%` Spider-Syn EX (`+1.23 pp` vs base W4A32!)**, **`100.0%` IID**, and **`99.9 ms` CPU p50**.
+2. **`E9a` / `E9b` — Track B (`T5Gemma 2` + Modern Zero-Shot Causal Baselines):** Validate `85%+` unseen-DB EX & Tier-2 SQL with `T5Gemma 2` (`270M-270M`) and benchmark modern off-the-shelf 2025/2026 causal models (`Qwen3.5-0.8B/2B`, `Qwen3-0.6B/1.7B`, `Gemma 3/4`, `LFM2-1.2B`) zero-shot *before* locking in SDK packaging.
+3. **`E8a` / `E8c` — Track A Browser & Spider-Syn Push (`0 MB` Extra Size):** Optional soft-logit KD (`UltraBERT → 21.4 MB P3a_H9`) and **zero-byte synonym-paraphrase augmentation** across Spider + BIRD + Gretel to close the `-11` to `-13 pp` Spider-Syn unseen-synonym gap (preferred over hashed n-gram Engram tables, which cannot generalize to unseen synonyms and bloat bundle size).
+4. **`E8d` — Thin Python/JS SDK + Stage-1 Schema Pruner:** Package the winning track behind a 3-line API (`from_pretrained` → `register_database` → `query`) with BM25/embedding table pruning + 1-hop FK expansion for `50–500+` table DBs, business-glossary column aliases, and Postgres/MySQL compiler emitters.
 
 ### Track B — Standard Hugging Face Zero-SDK Family *(Proposed `v3`)*
 
@@ -103,8 +103,8 @@ Based on Phases 1–7 empirical results ([v2/REPORT.md](v2/REPORT.md), [Journal 
 
 | Proposed Tier | Candidate Backbones | Est. Quantized Size | Target Role |
 | --- | --- | :---: | --- |
-| **Seq2Seq Encoder-Decoder** | **`T5Gemma 2` (`270M-270M`)** / `T5Gemma-Small` | `~200–350 MB` | Target **`85%+`** unseen-DB EX + Tier-2 SQL in stock `transformers` |
-| **Drop-In Causal GGUF/HF** | Compact `0.5B–1.5B` causal fine-tune | `~350–900 MB` | Zero-SDK `Ollama` / `llama.cpp` / `vLLM` deployment option |
+| **Seq2Seq Encoder-Decoder (`E9a`)** | **`T5Gemma 2` (`270M-270M`)** / `T5Gemma-Small` | `~200–350 MB` | Target **`85%+`** unseen-DB EX + Tier-2 SQL in stock `transformers` |
+| **Zero-Shot Modern Causal Baselines (`E9b`)** | **`Qwen3.5-0.8B` / `Qwen3.5-2B`**, `Qwen3-0.6B/1.7B`, `Gemma 3 1B` / `Gemma 4 E2B`, `LFM2-1.2B` | `~500 MB–1.5 GB` | Zero-shot `Ollama` / `llama.cpp` / `vLLM` comparator *(fine-tune only if `E9a` underperforms)* |
 
 ---
 

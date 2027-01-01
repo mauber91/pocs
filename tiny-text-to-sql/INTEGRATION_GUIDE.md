@@ -1,6 +1,6 @@
 # Developer Integration & Deployment Guide
 
-> **Audience:** Developers, researchers, and teams integrating `tiny-text-to-sql` (`P3a_H9_GRPO` `21.4 MB` Browser/Edge or `M4_UltraBERT_150M_GRPO` `227 MB W4A32` Desktop/Server) against real SQL databases of arbitrary schemas and sizes.
+> **Audience:** Developers, researchers, and teams integrating `tiny-text-to-sql` (`P3a_H9_GRPO` `21.4 MB` Browser/Edge or `M4_UltraBERT_150M_GRPO` `103.5 MB W4A32+Emb4` Desktop/Server) against real SQL databases of arbitrary schemas and sizes.
 
 ---
 
@@ -295,7 +295,7 @@ res = engine.query("billing", "Top 5 customers in France by total spend")
 # res.sql, res.params, res.abstained, res.abstain_reason, res.confidence
 ```
 
-> **Zero-SDK Hugging Face Alternatives:** For Python-only quickstarts on our current Pointer-IR models, the same glue can optionally be bundled inside the HF repo via `auto_map` (`trust_remote_code=True`, though enterprise teams often disable remote code and it won't run in JS/WASM). For a true zero-SDK model compatible with stock `transformers`, `vLLM`, `llama.cpp`, `Ollama`, and `Transformers.js`, see the slated **`v3` Standard-HF `DDL + Question → SQL` sibling track (`T5Gemma 2` / small causal models)** in [v2/REPORT.md §6.6](v2/REPORT.md#6-limitations-threats-to-validity--future-directions).
+> **Zero-SDK Hugging Face Alternatives:** For Python-only quickstarts on our current Pointer-IR models, the same glue can optionally be bundled inside the HF repo via `auto_map` (`trust_remote_code=True`, though enterprise teams often disable remote code and it won't run in JS/WASM). For a true zero-SDK model compatible with stock `transformers`, `vLLM`, `llama.cpp`, `Ollama`, and `Transformers.js`, see the slated **`v3` Standard-HF `DDL + Question → SQL` sibling track (`T5Gemma 2` + zero-shot `Qwen3.5`/`Gemma 3–4`/`LFM2` comparators)** in [v2/REPORT.md §6.6](v2/REPORT.md#6-limitations-threats-to-validity--future-directions).
 
 ---
 
@@ -305,4 +305,4 @@ res = engine.query("billing", "Top 5 customers in France by total spend")
 - **Not yet in Tier-1:** Nested subqueries (`IN (SELECT ...)`), set operations (`UNION` / `INTERSECT` / `EXCEPT`), `LEFT OUTER JOIN`, window functions, and non-SQLite SQL dialects (dialect emitters belong in `compiler.py`).
 - **Two Recommended Checkpoints:**
   - **Tier 1 — Browser / Mobile / Edge (`21.39 MB` INT8, `17.3 ms` CPU / `~25–43 ms` Chrome WASM):** `P3a_H9_GRPO_19M` (`76.84%` Spider Dev `MBR+NE`, `65.79%` Spider-Syn, `100%` `H3`, `100%/92%` safety).
-  - **Tier 2 — Desktop / Local Server (`227.29 MB` `W4A32`, `94.3 ms` CPU):** `M4_UltraBERT_150M_GRPO` (`78.90%` Greedy CPU / `80.62%` Compile-Verified Beam-8 on Spider Dev, `67.19%` Spider-Syn, `100%` `H3`, `100%/93%` safety).
+  - **Tier 2 — Desktop / Local Server (`103.54 MB` `W4A32+Emb4`, `99.9 ms` CPU):** `M4_UltraBERT_150M_GRPO` (`78.90%` Greedy CPU / `80.62%` Compile-Verified Beam-8 on Spider Dev, `64.04%` CPU / `67.19%` B8 Spider-Syn, `100%` `H3`, `100%/93%` safety).
