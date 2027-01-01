@@ -72,7 +72,18 @@ Break down by number of joins, nesting, schema width, seen vs unseen tables/quer
 
 ## Extended Protocol — 2-Track Model Family Roadmap (`v2.5` & `v3`, Revised 2026-12-31)
 
-*Original Phases 1–4 above were completed and extended through Phase 7 (`H10`, [Journal `#017`](journal/017-phase7-h10-modern-encoders-edgecoder-ettin-ultrabert.md)), establishing a verified 2-tier pure-CPU Pointer-IR frontier (`21.39 MB` `P3a_H9_GRPO` at `76.8%` Spider Dev EX and `227.29 MB` `W4A32` `M4_UltraBERT_150M_GRPO` at `80.6%` Spider Dev EX; `test_sealed.jsonl` remains permanently frozen). The experiments below are ordered strictly by **ROI and architectural dependency** (validate compression & Track B `85%+` ceiling before committing to SDK packaging) while maintaining `0%` Spider Dev peeking.*
+*Original Phases 1–4 above were completed and extended through Phase 7 (`H10`, [Journal `#017`](journal/017-phase7-h10-modern-encoders-edgecoder-ettin-ultrabert.md)), establishing a verified 2-tier pure-CPU Pointer-IR frontier (`21.39 MB` `P3a_H9_GRPO` at `76.8%` Spider Dev EX and `103.54 MB` `W4A32+Emb4` `M4_UltraBERT_150M_GRPO` at `80.6%` Spider Dev EX; `test_sealed.jsonl` remains permanently frozen). The experiments below are ordered strictly by **ROI and architectural dependency** (validate compression & Track B `85%+` ceiling before committing to SDK packaging) while maintaining `0%` dev/test peeking.*
+
+### Mandatory Standing Evaluation Suite (Required for All Future Models & Baselines)
+
+From `v2.5` / `v3` onward, **every new model, distillation, or zero-shot baseline MUST be evaluated across all 4 official external benchmarks** (plus Synthetic v2 cross-schema refusal `xSynth` / `xSpider` and real quantized CPU size/latency — never touching `test_sealed.jsonl`):
+
+| Benchmark | Split & Local Executable Scope | Strict Hygiene & Reporting Rules |
+| --- | --- | --- |
+| **1. Official Spider 1.0 Dev** | Tier-1 (`n=583`) **and** Full (`n=1,034`) across 20 local `.sqlite` DBs | Zero dev peeking; report both full `n=1,034` EX (counting out-of-envelope queries as wrong, never dropped) and Tier-1 `n=583` EX for continuity with Phases 1–7. |
+| **2. Official Spider-Syn Dev** | Tier-1 (`n=570`) **and** Full (`n=1,034`) across 20 local `.sqlite` DBs | Measures unseen synonym robustness (`Δ` vs. Spider 1.0 Dev). |
+| **3. Official BIRD Dev (SQLite)** | Full BIRD Dev (`n=1,534`, 11 local `.sqlite` DBs; `birdsql/bird_sql_dev_20251106`) and/or BIRD Mini-Dev SQLite (`n=500`, `birdsql/bird_mini_dev`) | Strictly disjoint from BIRD Train (56 train DBs used in H9). Report EX **with `evidence`** (official BIRD protocol) **and without `evidence`** (schema + DB values only), plus Tier-1 vs. full breakdown. |
+| **4. Official Spider 2.0-Lite (Local SQLite)** | Local SQLite executable subset (**`n=135`** of `547` total tasks from `xlang-ai/Spider2` / `xlangai/spider2-lite`; the remaining 214 BigQuery + 198 Snowflake tasks require cloud credentials) | **Strictly evaluation-only** (never train/SFT on Spider 2.0 gold SQL per XLANG Lab rules). Grade via official `evaluation_suite/evaluate.py` against gold `exec_result/` CSVs; report full `n=135` local SQLite EX, schema-width overflow rate, and CTE/window/Tier-2 failure taxonomy. |
 
 ### Execution Order & Priority Gates
 
