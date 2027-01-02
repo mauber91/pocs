@@ -1,0 +1,17 @@
+{
+  "elapsed_sec": 22.3,
+  "total_train": 39439,
+  "total_val_sel": 400,
+  "sources": {
+    "spider_train_full": 6920,
+    "spider_train_nomv": 692,
+    "spider_leak_skip": 80,
+    "bird_train_full": 9428,
+    "bird_train_noev": 3086,
+    "gretel_tier1": 3500,
+    "gretel_tier2": 8500,
+    "h6_paraphrase": 5197,
+    "balanced_abstain": 750,
+    "synth_v2": 1366
+  }
+}

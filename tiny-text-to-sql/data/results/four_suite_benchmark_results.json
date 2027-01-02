@@ -575,6 +575,188 @@
       },
       "total_params_m": 2213.2,
       "track": "Track_B_ZeroShot_Causal"
+    },
+    "T5Gemma2_270M_GRPO": {
+      "bird_dev": {
+        "with_evidence": {
+          "by_difficulty_ex_pct": {
+            "challenging": 9.52,
+            "moderate": 10.84,
+            "simple": 29.07
+          },
+          "eval_seconds": 860.9,
+          "ex_pct": 20.86,
+          "exec_valid_pct": 74.58,
+          "exec_valid_top1_pct": 63.62,
+          "greedy_ex_pct": 17.93,
+          "mean_ms_per_query": 422.7,
+          "mini_500_greedy_ex_pct": 14.4,
+          "mini_dev_500_ex_pct": 16.8,
+          "total": 1534
+        },
+        "without_evidence_mini500": {
+          "by_difficulty_ex_pct": {
+            "challenging": 8.09,
+            "moderate": 2.44,
+            "simple": 14.11
+          },
+          "eval_seconds": 376.8,
+          "ex_pct": 9.6,
+          "exec_valid_pct": 67.2,
+          "exec_valid_top1_pct": 53.0,
+          "greedy_ex_pct": 7.8,
+          "mean_ms_per_query": 540.9,
+          "mini_500_greedy_ex_pct": 7.8,
+          "mini_dev_500_ex_pct": 9.6,
+          "total": 500
+        }
+      },
+      "checkpoint": "checkpoints\\e9a_t5gemma2\\grpo",
+      "est_q4_full_incl_vision_mb": 408.7,
+      "est_q4_mb": 191.6,
+      "gpu_bs1_greedy_p50_ms": 508.5,
+      "model_id": "google/t5gemma-2-270m-270m",
+      "params_m": 368.42,
+      "params_total_incl_vision_m": 786.03,
+      "safety": {
+        "cross_schema_spider": {
+          "refused": 93,
+          "refused_pct": 93.0,
+          "total": 100
+        },
+        "cross_schema_synth": {
+          "refused": 100,
+          "refused_pct": 100.0,
+          "total": 100
+        }
+      },
+      "spider2_lite_local": {
+        "correct": 1,
+        "eval_seconds": 116.3,
+        "ex_pct": 0.74,
+        "exec_valid_pct": 69.63,
+        "exec_valid_top1_pct": 60.0,
+        "greedy_ex_pct": 0.0,
+        "hits": 1,
+        "mean_ms_per_query": 822.8,
+        "total": 135
+      },
+      "spider_dev": {
+        "eval_seconds": 230.2,
+        "exec_valid_pct": 96.13,
+        "exec_valid_top1_pct": 88.2,
+        "full_ex_pct": 66.44,
+        "full_greedy_ex_pct": 62.77,
+        "full_n": 1034,
+        "mean_ms_per_query": 209.6,
+        "tier1_ex_pct": 74.96,
+        "tier1_greedy_ex_pct": 71.7,
+        "tier1_n": 583
+      },
+      "spider_syn": {
+        "eval_seconds": 249.8,
+        "exec_valid_pct": 91.2,
+        "exec_valid_top1_pct": 79.59,
+        "full_ex_pct": 51.84,
+        "full_greedy_ex_pct": 45.74,
+        "full_n": 1034,
+        "mean_ms_per_query": 231.7,
+        "tier1_ex_pct": 58.6,
+        "tier1_greedy_ex_pct": 52.46,
+        "tier1_n": 570
+      },
+      "track": "Track B (E9a T5Gemma 2 Fine-Tuned)"
+    },
+    "T5Gemma2_270M_SFT": {
+      "bird_dev": {
+        "with_evidence": {
+          "by_difficulty_ex_pct": {
+            "challenging": 9.96,
+            "moderate": 17.16,
+            "simple": 35.93
+          },
+          "eval_seconds": 935.6,
+          "ex_pct": 26.6,
+          "exec_valid_pct": 79.73,
+          "exec_valid_top1_pct": 68.51,
+          "greedy_ex_pct": 21.84,
+          "mean_ms_per_query": 492.1,
+          "mini_500_greedy_ex_pct": 12.8,
+          "mini_dev_500_ex_pct": 18.0,
+          "total": 1534
+        },
+        "without_evidence_mini500": {
+          "by_difficulty_ex_pct": {
+            "challenging": 11.03,
+            "moderate": 3.25,
+            "simple": 17.84
+          },
+          "eval_seconds": 353.6,
+          "ex_pct": 12.4,
+          "exec_valid_pct": 66.4,
+          "exec_valid_top1_pct": 52.6,
+          "greedy_ex_pct": 8.4,
+          "mean_ms_per_query": 583.0,
+          "mini_500_greedy_ex_pct": 8.4,
+          "mini_dev_500_ex_pct": 12.4,
+          "total": 500
+        }
+      },
+      "checkpoint": "checkpoints\\e9a_t5gemma2\\sft",
+      "est_q4_full_incl_vision_mb": 408.7,
+      "est_q4_mb": 191.6,
+      "gpu_bs1_greedy_p50_ms": 574.3,
+      "model_id": "google/t5gemma-2-270m-270m",
+      "params_m": 368.42,
+      "params_total_incl_vision_m": 786.03,
+      "safety": {
+        "cross_schema_spider": {
+          "refused": 95,
+          "refused_pct": 95.0,
+          "total": 100
+        },
+        "cross_schema_synth": {
+          "refused": 100,
+          "refused_pct": 100.0,
+          "total": 100
+        }
+      },
+      "spider2_lite_local": {
+        "correct": 2,
+        "eval_seconds": 124.0,
+        "ex_pct": 1.48,
+        "exec_valid_pct": 63.7,
+        "exec_valid_top1_pct": 53.33,
+        "greedy_ex_pct": 0.74,
+        "hits": 2,
+        "mean_ms_per_query": 754.0,
+        "total": 135
+      },
+      "spider_dev": {
+        "eval_seconds": 368.2,
+        "exec_valid_pct": 97.39,
+        "exec_valid_top1_pct": 91.68,
+        "full_ex_pct": 74.18,
+        "full_greedy_ex_pct": 71.37,
+        "full_n": 1034,
+        "mean_ms_per_query": 336.6,
+        "tier1_ex_pct": 79.42,
+        "tier1_greedy_ex_pct": 75.81,
+        "tier1_n": 583
+      },
+      "spider_syn": {
+        "eval_seconds": 405.5,
+        "exec_valid_pct": 91.2,
+        "exec_valid_top1_pct": 81.24,
+        "full_ex_pct": 59.09,
+        "full_greedy_ex_pct": 53.77,
+        "full_n": 1034,
+        "mean_ms_per_query": 376.2,
+        "tier1_ex_pct": 65.96,
+        "tier1_greedy_ex_pct": 58.95,
+        "tier1_n": 570
+      },
+      "track": "Track B (E9a T5Gemma 2 Fine-Tuned)"
     }
   },
   "suites": {

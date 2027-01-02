@@ -1,6 +1,6 @@
 # Tiny schema-conditioned English-to-SQL models
 
-**Status:** active research (Phases 1–9 verified; Pointer-IR v1.2 Tier-1.5 + 4-suite standing benchmark complete) · **Last revised:** 2027-01-01  
+**Status:** active research (Phases 1–10 verified; Track A Pointer-IR v1.2 + Track B `T5Gemma 2` 4-suite standing benchmark complete) · **Last revised:** 2027-01-02  
 [Experimental plan](EXPERIMENTS.md) · [Version 2 (Episode 2)](v2/README.md) · [v2 Report](v2/REPORT.md) · [Developer integration guide](INTEGRATION_GUIDE.md) · [Lab journal](journal/README.md)
 
 ## Central research question
@@ -98,14 +98,14 @@ Based on Phases 1–7 empirical results ([v2/REPORT.md](v2/REPORT.md), [Journal 
 3. **`E8a` / `E8c` — Track A Browser & Spider-Syn Push (`0 MB` Extra Size):** Optional soft-logit KD (`UltraBERT → 21.4 MB P3a_H9`) and **zero-byte synonym-paraphrase augmentation** across Spider + BIRD + Gretel to close the `-11` to `-13 pp` Spider-Syn unseen-synonym gap (preferred over hashed n-gram Engram tables, which cannot generalize to unseen synonyms and bloat bundle size).
 4. **`E8d` — Thin Python/JS SDK + Stage-1 Schema Pruner:** Package the winning track behind a 3-line API (`from_pretrained` → `register_database` → `query`) with BM25/embedding table pruning + 1-hop FK expansion for `50–500+` table DBs, business-glossary column aliases, and Postgres/MySQL compiler emitters.
 
-### Track B — Standard Hugging Face Zero-SDK Family *(Proposed `v3`)*
+### Track B — Standard Hugging Face Zero-SDK Family *(Verified in Phase 8 & Phase 10)*
 
-*Plain-text `CREATE TABLE ... + Question → SQL` following stock Hugging Face `transformers` conventions — works natively out of the box in `transformers` (no `trust_remote_code`), `Ollama`, `llama.cpp`, `vLLM`, and `Transformers.js`, and unlocks Tier-2 SQL (`LEFT JOIN`, nested subqueries, `UNION`/`INTERSECT`/`EXCEPT`, window functions).*
+*Plain-text `CREATE TABLE ... + Question → SQL` following stock Hugging Face `transformers` conventions — works natively out of the box in `transformers` (no `trust_remote_code`), `Ollama`, `llama.cpp`, `vLLM`, and `Transformers.js`, and unlocks arbitrary Tier-2 SQL (`LEFT JOIN`, nested subqueries, `UNION`/`INTERSECT`/`EXCEPT`, `CASE`, `STRFTIME`, window functions).*
 
-| Proposed Tier | Candidate Backbones | Est. Quantized Size | Target Role |
-| --- | --- | :---: | --- |
-| **Seq2Seq Encoder-Decoder (`E9a`)** | **`T5Gemma 2` (`270M-270M`)** / `T5Gemma-Small` | `~200–350 MB` | Target **`85%+`** unseen-DB EX + Tier-2 SQL in stock `transformers` |
-| **Zero-Shot Modern Causal Baselines (`E9b` · *Verified*)** | **`Gemma 4 E2B`** (`5.1B`), **`Qwen3.5-2B`**, `LFM2.5-1.2B`, `Qwen3.5-0.8B` | `~456 MB–2.73 GB` Q4 | Verified 4-suite baseline ([Journals `#019`](journal/019-phase8-e9b-four-suite-benchmark-bird-spider2-and-2026-baselines.md) & [`#020`](journal/020-phase8b-track-a-value-grounding-restored-four-suite-eval.md)): `Gemma 4 E2B` leads Full Spider (`70.0%`) & BIRD With-Ev (`40.2%`); value-grounded `103.5 MB` Track A beats `2.2B` `Qwen3.5-2B` on Full Spider-Syn (`44.2%`) & BIRD No-Ev (`11.0%`) and beats `5.1B` `Gemma 4` on all Tier-1 SQL (`80.6%` / `67.2%`)! |
+| Tier | Model | Active Params (Total) | Est. Q4 Size & Latency | 4-Suite Verified Performance & Trade-Offs |
+| --- | --- | :---: | :---: | --- |
+| **Seq2Seq Champion (`E9a` · *Verified*)** | **`T5Gemma2_270M_SFT`** (`google/t5gemma-2-270m-270m`) | `368.4M` *(`786.0M` w/ frozen vision)* | **`~192 MB` Q4 text** *(`~409 MB` w/ vision)* · `1,108 ms` CPU / `574 ms` GPU | **Beats `5.1B` `Gemma 4 E2B` on Full Spider (`74.18%`, `97.4%` valid) & Full Spider-Syn (`59.09%`)**, `26.60%` BIRD With-Ev, `1.48%` (`2/135`) S2, `100%/95%` safety ([Journal `#022`](journal/022-phase10-e9a-t5gemma2-track-b-full-sql-four-suite.md)). Raw-SQL GRPO regressed `-5.7` to `-7.7 pp` (SFT kept); can hallucinate non-existent tables without Pointer-IR masking. |
+| **Zero-Shot Modern Causal Baselines (`E9b` · *Verified*)** | **`Gemma 4 E2B`** (`5.1B`), **`Qwen3.5-2B`**, `LFM2.5-1.2B`, `Qwen3.5-0.8B` | `853M–5.10B` | `~456 MB–2.73 GB` Q4 | Verified 4-suite baseline ([Journals `#019`](journal/019-phase8-e9b-four-suite-benchmark-bird-spider2-and-2026-baselines.md) & [`#020`](journal/020-phase8b-track-a-value-grounding-restored-four-suite-eval.md)): `Gemma 4 E2B` leads BIRD With-Ev (`40.16%`) & ties `UltraBERT v1.2` on Spider 2.0-Lite (`2.22%`, `3/135`), while `T5Gemma 2 SFT` now beats it on Full Spider & Full Spider-Syn and Track A beats it on all Tier-1 SQL (`81.8%` / `66.7%`). |
 
 ---
 

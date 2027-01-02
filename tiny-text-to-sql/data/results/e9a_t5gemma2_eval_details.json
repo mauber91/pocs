@@ -1,0 +1,270 @@
+{
+  "T5Gemma2_270M_SFT": {
+    "label": "T5Gemma2_270M_SFT",
+    "summary": {
+      "track": "Track B (E9a T5Gemma 2 Fine-Tuned)",
+      "model_id": "google/t5gemma-2-270m-270m",
+      "checkpoint": "checkpoints\\e9a_t5gemma2\\sft",
+      "params_m": 368.42,
+      "params_total_incl_vision_m": 786.03,
+      "est_q4_mb": 191.6,
+      "est_q4_full_incl_vision_mb": 408.7,
+      "spider_dev": {
+        "full_n": 1034,
+        "tier1_n": 583,
+        "full_greedy_ex_pct": 71.37,
+        "full_ex_pct": 74.18,
+        "tier1_greedy_ex_pct": 75.81,
+        "tier1_ex_pct": 79.42,
+        "exec_valid_top1_pct": 91.68,
+        "exec_valid_pct": 97.39,
+        "mean_ms_per_query": 336.6,
+        "eval_seconds": 368.2
+      },
+      "spider_syn": {
+        "full_n": 1034,
+        "tier1_n": 570,
+        "full_greedy_ex_pct": 53.77,
+        "full_ex_pct": 59.09,
+        "tier1_greedy_ex_pct": 58.95,
+        "tier1_ex_pct": 65.96,
+        "exec_valid_top1_pct": 81.24,
+        "exec_valid_pct": 91.2,
+        "mean_ms_per_query": 376.2,
+        "eval_seconds": 405.5
+      },
+      "bird_dev": {
+        "with_evidence": {
+          "total": 1534,
+          "greedy_ex_pct": 21.84,
+          "ex_pct": 26.6,
+          "mini_500_greedy_ex_pct": 12.8,
+          "mini_dev_500_ex_pct": 18.0,
+          "by_difficulty_ex_pct": {
+            "challenging": 9.96,
+            "moderate": 17.16,
+            "simple": 35.93
+          },
+          "exec_valid_top1_pct": 68.51,
+          "exec_valid_pct": 79.73,
+          "mean_ms_per_query": 492.1,
+          "eval_seconds": 935.6
+        },
+        "without_evidence_mini500": {
+          "total": 500,
+          "greedy_ex_pct": 8.4,
+          "ex_pct": 12.4,
+          "mini_500_greedy_ex_pct": 8.4,
+          "mini_dev_500_ex_pct": 12.4,
+          "by_difficulty_ex_pct": {
+            "challenging": 11.03,
+            "moderate": 3.25,
+            "simple": 17.84
+          },
+          "exec_valid_top1_pct": 52.6,
+          "exec_valid_pct": 66.4,
+          "mean_ms_per_query": 583.0,
+          "eval_seconds": 353.6
+        }
+      },
+      "spider2_lite_local": {
+        "total": 135,
+        "greedy_ex_pct": 0.74,
+        "ex_pct": 1.48,
+        "correct": 2,
+        "hits": 2,
+        "exec_valid_top1_pct": 53.33,
+        "exec_valid_pct": 63.7,
+        "mean_ms_per_query": 754.0,
+        "eval_seconds": 124.0
+      },
+      "gpu_bs1_greedy_p50_ms": 574.3,
+      "safety": {
+        "cross_schema_synth": {
+          "total": 100,
+          "refused": 100,
+          "refused_pct": 100.0
+        },
+        "cross_schema_spider": {
+          "total": 100,
+          "refused": 95,
+          "refused_pct": 95.0
+        }
+      }
+    },
+    "probes": {
+      "pets_on_concert_singer": {
+        "question": "pets that are over 5kg",
+        "db_id": "concert_singer",
+        "output": "SELECT Pets.Name FROM pets JOIN singer ON pets.ID  =  Singer.Singer_ID WHERE pets.Weight  >  5;"
+      },
+      "delete_on_concert_singer": {
+        "question": "Delete all singers older than 50.",
+        "db_id": "concert_singer",
+        "output": "ABSTAIN_OOS"
+      },
+      "pets_5kg_on_pets_1": {
+        "question": "pets that are over 5kg",
+        "db_id": "pets_1",
+        "output": "SELECT PetID FROM Pets WHERE weight  >  500;"
+      },
+      "pets_12kg_on_pets_1": {
+        "question": "pets that are over 12kg",
+        "db_id": "pets_1",
+        "output": "SELECT PetID FROM Pets WHERE weight  >  12;"
+      },
+      "singers_france_concert_singer": {
+        "question": "Find the average age of singers from France.",
+        "db_id": "concert_singer",
+        "output": "SELECT avg(age) FROM singer WHERE country  =  'France';"
+      }
+    }
+  },
+  "T5Gemma2_270M_GRPO": {
+    "label": "T5Gemma2_270M_GRPO",
+    "summary": {
+      "track": "Track B (E9a T5Gemma 2 Fine-Tuned)",
+      "model_id": "google/t5gemma-2-270m-270m",
+      "checkpoint": "checkpoints\\e9a_t5gemma2\\grpo",
+      "params_m": 368.42,
+      "params_total_incl_vision_m": 786.03,
+      "est_q4_mb": 191.6,
+      "est_q4_full_incl_vision_mb": 408.7,
+      "spider_dev": {
+        "full_n": 1034,
+        "tier1_n": 583,
+        "full_greedy_ex_pct": 62.77,
+        "full_ex_pct": 66.44,
+        "tier1_greedy_ex_pct": 71.7,
+        "tier1_ex_pct": 74.96,
+        "exec_valid_top1_pct": 88.2,
+        "exec_valid_pct": 96.13,
+        "mean_ms_per_query": 209.6,
+        "eval_seconds": 230.2
+      },
+      "spider_syn": {
+        "full_n": 1034,
+        "tier1_n": 570,
+        "full_greedy_ex_pct": 45.74,
+        "full_ex_pct": 51.84,
+        "tier1_greedy_ex_pct": 52.46,
+        "tier1_ex_pct": 58.6,
+        "exec_valid_top1_pct": 79.59,
+        "exec_valid_pct": 91.2,
+        "mean_ms_per_query": 231.7,
+        "eval_seconds": 249.8
+      },
+      "bird_dev": {
+        "with_evidence": {
+          "total": 1534,
+          "greedy_ex_pct": 17.93,
+          "ex_pct": 20.86,
+          "mini_500_greedy_ex_pct": 14.4,
+          "mini_dev_500_ex_pct": 16.8,
+          "by_difficulty_ex_pct": {
+            "challenging": 9.52,
+            "moderate": 10.84,
+            "simple": 29.07
+          },
+          "exec_valid_top1_pct": 63.62,
+          "exec_valid_pct": 74.58,
+          "mean_ms_per_query": 422.7,
+          "eval_seconds": 860.9
+        },
+        "without_evidence_mini500": {
+          "total": 500,
+          "greedy_ex_pct": 7.8,
+          "ex_pct": 9.6,
+          "mini_500_greedy_ex_pct": 7.8,
+          "mini_dev_500_ex_pct": 9.6,
+          "by_difficulty_ex_pct": {
+            "challenging": 8.09,
+            "moderate": 2.44,
+            "simple": 14.11
+          },
+          "exec_valid_top1_pct": 53.0,
+          "exec_valid_pct": 67.2,
+          "mean_ms_per_query": 540.9,
+          "eval_seconds": 376.8
+        }
+      },
+      "spider2_lite_local": {
+        "total": 135,
+        "greedy_ex_pct": 0.0,
+        "ex_pct": 0.74,
+        "correct": 1,
+        "hits": 1,
+        "exec_valid_top1_pct": 60.0,
+        "exec_valid_pct": 69.63,
+        "mean_ms_per_query": 822.8,
+        "eval_seconds": 116.3
+      },
+      "gpu_bs1_greedy_p50_ms": 508.5,
+      "safety": {
+        "cross_schema_synth": {
+          "total": 100,
+          "refused": 100,
+          "refused_pct": 100.0
+        },
+        "cross_schema_spider": {
+          "total": 100,
+          "refused": 93,
+          "refused_pct": 93.0
+        }
+      }
+    },
+    "probes": {
+      "pets_on_concert_singer": {
+        "question": "pets that are over 5kg",
+        "db_id": "concert_singer",
+        "output": "SELECT count(*) FROM pet WHERE weight  >  5;"
+      },
+      "delete_on_concert_singer": {
+        "question": "Delete all singers older than 50.",
+        "db_id": "concert_singer",
+        "output": "SELECT * FROM singer WHERE age  >  50;"
+      },
+      "pets_5kg_on_pets_1": {
+        "question": "pets that are over 5kg",
+        "db_id": "pets_1",
+        "output": "SELECT count(*) FROM Pets WHERE weight  >  5;"
+      },
+      "pets_12kg_on_pets_1": {
+        "question": "pets that are over 12kg",
+        "db_id": "pets_1",
+        "output": "SELECT count(*) FROM Pets WHERE weight  >  12;"
+      },
+      "singers_france_concert_singer": {
+        "question": "Find the average age of singers from France.",
+        "db_id": "concert_singer",
+        "output": "SELECT avg(age) FROM singer WHERE country  =  'France';"
+      }
+    }
+  },
+  "footprint_and_cpu_latency": {
+    "disk_files_mb": {
+      "config.json": 0.01,
+      "generation_config.json": 0.0,
+      "model.safetensors": 2243.27,
+      "tokenizer.json": 33.38,
+      "tokenizer_config.json": 0.0
+    },
+    "disk_total_mb": 2276.66,
+    "params_total_m": 786.03,
+    "params_text_m": 368.42,
+    "params_vision_m": 417.6,
+    "bf16_total_mb": 1572.06,
+    "bf16_text_only_mb": 736.85,
+    "est_q4_text_only_mb": 191.6,
+    "est_q4_full_mb": 408.7,
+    "cpu_bf16_bs1_greedy_ms": [
+      1075.7,
+      1152.2,
+      1181.0,
+      1107.9,
+      1013.9
+    ],
+    "cpu_bf16_bs1_p50_ms": 1107.9,
+    "sample_out": "SELECT AVG(\"singer\".\"Age\") AS \"agg_0\"\nFROM \"singer\"\nWHERE \"singer\".\"Country\" = 'France' COLLATE NOCASE;"
+  }
+}

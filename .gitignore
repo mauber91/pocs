@@ -18,6 +18,8 @@ tiny-text-to-sql/data/raw/external/
 tiny-text-to-sql/data/h9_expanded/
 tiny-text-to-sql/data/h11_v12_corpus/*
 !tiny-text-to-sql/data/h11_v12_corpus/build_report.json
+tiny-text-to-sql/data/e9a_t5gemma2/*
+!tiny-text-to-sql/data/e9a_t5gemma2/build_report.json
 tiny-text-to-sql/data/results/four_suite_preds/
 !tiny-text-to-sql/data/raw/spider/PROVENANCE.json
 
@@ -26,6 +28,9 @@ tiny-text-to-sql/web-demo/node_modules/
 tiny-text-to-sql/web-demo/assets/models/*/encoder_int8.onnx
 tiny-text-to-sql/web-demo/assets/models/*/decoder_int8.onnx
 tiny-text-to-sql/web-demo/assets/models/*/heads.bin
+
+# Local experiment tracking database (Trackio)
+.trackio/
 
 # OS artifacts
 .DS_Store

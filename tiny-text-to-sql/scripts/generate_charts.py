@@ -1921,6 +1921,189 @@ def chart_13_h11_pointer_ir_v12(four_suite: Dict[str, Any]) -> Path:
     return out
 
 
+def chart_14_e9a_t5gemma2_frontier(four_suite: Dict[str, Any]) -> Path:
+    """Phase 10 (E9a): Track B T5Gemma 2 (270M-270M) SFT vs GRPO & 2-Track Pareto Frontier."""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(17.6, 6.9), dpi=300, gridspec_kw={"width_ratios": [1.38, 1.0]})
+
+    m = four_suite["models"]
+    p12 = m["P3a_H11_v12_19M_GRPO"]
+    u12 = m["M4_UltraBERT_v12_150M_GRPO"]
+    t5s = m["T5Gemma2_270M_SFT"]
+    t5g = m["T5Gemma2_270M_GRPO"]
+    q2 = m["Qwen3.5_2B_ZeroShot"]
+    g4 = m["Gemma4_E2B_ZeroShot"]
+
+    # --- Left Panel: 2-Track Comparison Across 4 Standing Suites ---
+    suites = [
+        "Full Spider 1.0\n(n=1,034)",
+        "Spider 1.0 Tier-1\n(n=583)",
+        "Full Spider-Syn\n(n=1,034)",
+        "BIRD Dev With-Ev\n(n=1,534)",
+    ]
+    v_p12 = [
+        p12["spider_dev"]["full_best_ex_pct"],
+        p12["spider_dev"]["tier1_best_ex_pct"],
+        p12["spider_syn"]["full_best_ex_pct"],
+        p12["bird_dev"]["with_evidence"]["full_1534_best_ex_pct"],
+    ]
+    v_u12 = [
+        u12["spider_dev"]["full_best_ex_pct"],
+        u12["spider_dev"]["tier1_best_ex_pct"],
+        u12["spider_syn"]["full_best_ex_pct"],
+        u12["bird_dev"]["with_evidence"]["full_1534_best_ex_pct"],
+    ]
+    v_t5s = [
+        t5s["spider_dev"]["full_ex_pct"],
+        t5s["spider_dev"]["tier1_ex_pct"],
+        t5s["spider_syn"]["full_ex_pct"],
+        t5s["bird_dev"]["with_evidence"]["ex_pct"],
+    ]
+    v_t5g = [
+        t5g["spider_dev"]["full_ex_pct"],
+        t5g["spider_dev"]["tier1_ex_pct"],
+        t5g["spider_syn"]["full_ex_pct"],
+        t5g["bird_dev"]["with_evidence"]["ex_pct"],
+    ]
+    v_q2 = [
+        q2["spider_dev"]["full_ex_pct"],
+        q2["spider_dev"]["tier1_ex_pct"],
+        q2["spider_syn"]["full_ex_pct"],
+        q2["bird_dev"]["with_evidence"]["ex_pct"],
+    ]
+    v_g4 = [
+        g4["spider_dev"]["full_ex_pct"],
+        g4["spider_dev"]["tier1_ex_pct"],
+        g4["spider_syn"]["full_ex_pct"],
+        g4["bird_dev"]["with_evidence"]["ex_pct"],
+    ]
+
+    x = np.arange(len(suites))
+    w = 0.135
+    ax1.bar(x - 2.5 * w, v_p12, width=w, color="#059669", edgecolor="#064E3B", lw=0.8, label="Track A: P3a v1.2 (21.0 MB · 19 ms CPU)", zorder=3)
+    bu = ax1.bar(x - 1.5 * w, v_u12, width=w, color="#1D4ED8", edgecolor="#1E3A8A", lw=0.8, label="Track A: UltraBERT v1.2 (104.3 MB · 70 ms CPU)", zorder=3)
+    bt = ax1.bar(x - 0.5 * w, v_t5s, width=w, color="#7C3AED", edgecolor="#4C1D95", lw=1.0, label="Track B: T5Gemma2 SFT (~192 MB Q4 text · 1.1 s CPU)", zorder=3)
+    ax1.bar(x + 0.5 * w, v_t5g, width=w, color="#DDD6FE", edgecolor="#7C3AED", lw=0.8, hatch="..", label="Track B: T5Gemma2 GRPO (Raw-SQL KL drift)", zorder=3)
+    ax1.bar(x + 1.5 * w, v_q2, width=w, color="#94A3B8", edgecolor="#334155", lw=0.7, label="Qwen3.5-2B Zero-Shot (~1.18 GB Q4)", zorder=3)
+    bg = ax1.bar(x + 2.5 * w, v_g4, width=w, color="#1E293B", hatch="//", edgecolor="#000000", lw=0.8, label="Gemma 4 E2B Zero-Shot (~2.73 GB Q4)", zorder=3)
+
+    for bars, col, dy_lbl in [(bu, "#1E3A8A", 1.0), (bt, "#5B21B6", 3.4), (bg, "#0F172A", 1.0)]:
+        for bi, bar in enumerate(bars):
+            h = bar.get_height()
+            extra = dy_lbl if (bi == 3 and col == "#5B21B6") else 1.0
+            ax1.text(
+                bar.get_x() + bar.get_width() / 2, h + extra, f"{h:.1f}%",
+                ha="center", va="bottom", fontsize=6.4, fontweight="bold", color=col,
+            )
+
+    ax1.annotate(
+        "T5Gemma2 SFT = 74.2%!\n(+4.2 pp > 5.1B Gemma 4!)",
+        xy=(0 - 0.5 * w, v_t5s[0] + 6.0),
+        xytext=(0.02, 97.0),
+        ha="center", fontsize=7.5, fontweight="bold", color="#5B21B6",
+        bbox=dict(boxstyle="round,pad=0.24", fc="#F5F3FF", ec="#7C3AED", lw=1.0),
+        arrowprops=dict(arrowstyle="->", color="#5B21B6", lw=1.1),
+    )
+    ax1.annotate(
+        "UltraBERT Tier-1 Record\n(81.8% > 79.4% T5Gemma2)",
+        xy=(1 - 1.5 * w, v_u12[1] + 5.5),
+        xytext=(1.02, 97.0),
+        ha="center", fontsize=7.3, fontweight="bold", color="#1E3A8A",
+        bbox=dict(boxstyle="round,pad=0.24", fc="#EFF6FF", ec="#1D4ED8", lw=1.0),
+        arrowprops=dict(arrowstyle="->", color="#1E3A8A", lw=1.1),
+    )
+    ax1.annotate(
+        "59.1% Full Syn!\n(+2.5 pp > 5.1B Gemma 4)",
+        xy=(2 - 0.5 * w, v_t5s[2] + 6.0),
+        xytext=(2.05, 92.0),
+        ha="center", fontsize=7.4, fontweight="bold", color="#5B21B6",
+        bbox=dict(boxstyle="round,pad=0.24", fc="#F5F3FF", ec="#7C3AED", lw=1.0),
+        arrowprops=dict(arrowstyle="->", color="#5B21B6", lw=1.1),
+    )
+    ax1.annotate(
+        "BIRD: SFT 26.6% > Qwen2B\nRaw-SQL GRPO: -5.7 to -7.7 pp",
+        xy=(3 + 0.5 * w, v_t5g[3] + 4.0),
+        xytext=(2.95, 68.0),
+        ha="center", fontsize=7.2, fontweight="bold", color="#9A3412",
+        bbox=dict(boxstyle="round,pad=0.24", fc="#FFF7ED", ec="#EA580C", lw=1.0),
+        arrowprops=dict(arrowstyle="->", color="#9A3412", lw=1.1),
+    )
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(suites, fontsize=8.3, fontweight="bold")
+    ax1.set_ylabel("Official Real SQLite Execution Accuracy (%)")
+    ax1.set_ylim(0, 113)
+    ax1.set_title("Phase 10 (E9a): Track B T5Gemma 2 (368M Text / 786M Total) vs. Track A & 2026 LLMs\n(Zero-SDK Stock Transformers; EG-Beam-4; 0% Dev Peeking; test_sealed.jsonl Frozen)", fontsize=10.0)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=2, fontsize=7.3)
+    ax1.set_axisbelow(True)
+
+    # --- Right Panel: Complete 2-Track Size vs Full Spider 1.0 Dev EX Pareto Frontier ---
+    pts = [
+        ("P3a v1.2\n(21.0 MB · 19 ms CPU)", 20.96, p12["spider_dev"]["full_best_ex_pct"], "#059669", "*", (-6, -34)),
+        ("UltraBERT v1.2\n(104.3 MB · 70 ms CPU)", 104.29, u12["spider_dev"]["full_best_ex_pct"], "#1D4ED8", "*", (-62, 10)),
+        ("T5Gemma2 SFT\n(~192 MB Q4 text*)", 191.6, t5s["spider_dev"]["full_ex_pct"], "#7C3AED", "*", (10, 6)),
+        ("T5Gemma2 GRPO\n(raw-SQL drift)", 191.6, t5g["spider_dev"]["full_ex_pct"], "#C4B5FD", "v", (10, -14)),
+        ("Qwen3.5-0.8B\n(~456 MB Q4)", 456.0, m["Qwen3.5_0.8B_ZeroShot"]["spider_dev"]["full_ex_pct"], "#F59E0B", "s", (9, -6)),
+        ("LFM2.5-1.2B\n(~625 MB Q4)", 625.0, m["LFM2.5_1.2B_ZeroShot"]["spider_dev"]["full_ex_pct"], "#EF4444", "s", (9, -8)),
+        ("Qwen3.5-2B\n(~1.18 GB Q4)", 1180.0, q2["spider_dev"]["full_ex_pct"], "#64748B", "s", (9, -12)),
+        ("Gemma 4 E2B\n(~2.73 GB Q4)", 2730.0, g4["spider_dev"]["full_ex_pct"], "#0F172A", "D", (-72, -24)),
+    ]
+
+    # Downward red arrow showing raw-SQL GRPO regression from SFT
+    ax2.annotate(
+        "", xy=(191.6, t5g["spider_dev"]["full_ex_pct"] + 1.3),
+        xytext=(191.6, t5s["spider_dev"]["full_ex_pct"] - 1.5),
+        arrowprops=dict(arrowstyle="->", color="#DC2626", lw=1.8),
+    )
+
+    # New 2-Track Pareto Frontier: P3a v1.2 -> UltraBERT v1.2 -> T5Gemma2 SFT (dominates Gemma 4 E2B!)
+    ax2.plot(
+        [20.96, 104.29, 191.6],
+        [p12["spider_dev"]["full_best_ex_pct"], u12["spider_dev"]["full_best_ex_pct"], t5s["spider_dev"]["full_ex_pct"]],
+        linestyle="--", color="#4C1D95", lw=1.6, alpha=0.8, label="2-Track Pareto Frontier (Dominates 5.1B Gemma 4!)", zorder=2,
+    )
+    ax2.axhline(t5s["spider_dev"]["full_ex_pct"], xmin=0.45, xmax=0.96, linestyle=":", color="#7C3AED", lw=1.1, alpha=0.6)
+
+    for lbl, mb, ex, col, mk, (dx, dy) in pts:
+        sz = 230 if mk == "*" else 90
+        ax2.scatter([mb], [ex], s=sz, c=col, marker=mk, edgecolors="#0F172A", linewidths=1.0, zorder=4)
+        ax2.annotate(
+            f"{lbl}\n{ex:.1f}%",
+            xy=(mb, ex),
+            xytext=(dx, dy),
+            textcoords="offset points",
+            fontsize=7.1,
+            fontweight="bold" if mk in ("*", "D") else "normal",
+            color="#0F172A",
+        )
+
+    tradeoff_box = (
+        "2-Track Trade-Off (*T5Gemma2: 368M text / 786M total incl. vision = ~409 MB Q4):\n"
+        "• Track A (21-104 MB): 16-59x faster CPU, 100% schema-grounded, leads Tier-1 (81.8%) & BIRD No-Ev (20.5%)\n"
+        "• Track B (T5Gemma2 SFT): Zero-SDK full SQL, beats 5.1B Gemma 4 on Spider (74.2%) & Syn (59.1%); 1.1s CPU"
+    )
+    ax2.text(
+        0.50, 0.04, tradeoff_box, transform=ax2.transAxes, ha="center", va="bottom",
+        fontsize=6.5, fontweight="bold", color="#1E293B",
+        bbox=dict(boxstyle="round,pad=0.30", fc="#F8FAFC", ec="#94A3B8", lw=0.9),
+    )
+
+    ax2.set_xscale("log")
+    ax2.set_xlim(10, 6200)
+    ax2.set_ylim(16, 88)
+    ax2.xaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{int(v):,} MB" if v >= 1 else f"{v:.1f} MB"))
+    ax2.set_xlabel("Deployed Quantized Model Size (MB, Log Scale)")
+    ax2.set_ylabel("Full Official Spider 1.0 Dev EX (n=1,034, %)")
+    ax2.set_title("Complete 2-Track Pareto Frontier on Full Spider 1.0 (n=1,034)\n(368M Text T5Gemma 2 SFT Beats 5.1B Gemma 4 by +4.2 pp at 13.9x Fewer Params)", fontsize=10.0)
+    ax2.legend(loc="upper left", fontsize=7.3)
+    ax2.set_axisbelow(True)
+
+    fig.tight_layout()
+    out = OUT_DIR / "15_e9a_t5gemma2_track_b_frontier.png"
+    fig.savefig(out, bbox_inches="tight")
+    plt.close(fig)
+    return out
+
+
 def main() -> None:
     _setup_style()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -1961,6 +2144,7 @@ def main() -> None:
         chart_11_h10_modern_encoders(h9, h10, sp_exec, p3a_h9_onnx, ec_onnx, ub_onnx),
         chart_12_four_suite_benchmark(four_suite),
         chart_13_h11_pointer_ir_v12(four_suite),
+        chart_14_e9a_t5gemma2_frontier(four_suite),
     ]
     print(f"Generated {len(paths)} publication-grade charts:")
     for p in paths:
