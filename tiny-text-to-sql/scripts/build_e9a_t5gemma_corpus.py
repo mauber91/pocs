@@ -45,6 +45,7 @@ from scripts.run_pilot import _fixtures_from_list, _schema_from_dict, load_jsonl
 from scripts.train_cross_schema_abstain import build_cross_schema_negatives
 from tiny_text_to_sql import Schema, compile_ir, load_spider_tables, parse_ir, tokenize_question
 from tiny_text_to_sql.benchmarks import SQLiteSchemaCatalog, tokenize_for_overlap
+from tiny_text_to_sql.split_guard import build_split_exclusion_set
 from tiny_text_to_sql.value_grounding import DBValueIndexCache
 
 
@@ -140,41 +141,15 @@ def clean_ddl_for_prompt(ddl_text: str, question_text: str = "", max_chars: int 
 
 
 def _collect_forbidden_questions() -> Tuple[Set[str], Set[str]]:
-    forbidden_q: Set[str] = set()
-    forbidden_dbs: Set[str] = set()
-
-    spider_raw = ROOT / "data/raw/spider"
-    for fn in ("dev.json", "dev_syn.json"):
-        p = spider_raw / fn
-        if p.exists():
-            for ex in json.loads(p.read_text(encoding="utf-8")):
-                forbidden_q.add(_norm_q(ex.get("SpiderSynQuestion") or ex.get("question", "")))
-                if ex.get("question"):
-                    forbidden_q.add(_norm_q(ex["question"]))
-                if fn == "dev.json":
-                    forbidden_dbs.add(ex["db_id"].lower())
-
-    bird_dev_p = ROOT / "data/raw/external/bird_dev/dev_20251106.json"
-    if bird_dev_p.exists():
-        for ex in json.loads(bird_dev_p.read_text(encoding="utf-8")):
-            forbidden_q.add(_norm_q(ex.get("question", "")))
-            forbidden_dbs.add(ex["db_id"].lower())
-
-    s2_p = ROOT / "data/raw/external/spider2/spider2-lite/spider2-lite.jsonl"
-    if s2_p.exists():
-        for line in s2_p.read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                forbidden_q.add(_norm_q(json.loads(line).get("question", "")))
-
-    synth_dir = ROOT / "data/synthetic_v2"
-    for fn in ("val_iid.jsonl", "val_unseen_schema.jsonl", "val_unseen_skeleton.jsonl", "val_unseen_paraphrase.jsonl"):
-        p = synth_dir / fn
-        if p.exists():
-            for line in p.read_text(encoding="utf-8").splitlines():
-                if line.strip():
-                    forbidden_q.add(_norm_q(json.loads(line)["question"]))
-
-    return forbidden_q, forbidden_dbs
+    """Fail-closed leakage guard delegating to `tiny_text_to_sql.split_guard` (includes Spider Dev, BIRD Dev, Spider 2.0, val splits & sealed test)."""
+    exc = build_split_exclusion_set(
+        ROOT,
+        require_spider=True,
+        require_bird_dev=True,
+        require_synth_v2=True,
+        require_sealed_test=True,
+    )
+    return exc.forbidden_questions, exc.forbidden_db_ids
 
 
 def main() -> None:

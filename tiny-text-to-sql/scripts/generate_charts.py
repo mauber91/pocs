@@ -2104,6 +2104,158 @@ def chart_14_e9a_t5gemma2_frontier(four_suite: Dict[str, Any]) -> Path:
     return out
 
 
+def chart_15_phase11_p0_audit(a2_a5: Dict[str, Any], a4: Dict[str, Any]) -> Path:
+    """Phase 11 (P0 Audit Sprint): A2/A5 Shipped ONNX CPU Risk-Coverage & A4 Grammar Coverage Decomposition."""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(17.6, 6.9), dpi=300, gridspec_kw={"width_ratios": [1.08, 1.28]})
+
+    # --- Left Panel: A5 Selective-Prediction Risk-Coverage Curves (Shipped Pure-CPU ONNX Greedy) ---
+    p3_rc = a2_a5["models"]["P3a_H11_v12_19M_GRPO"]["risk_coverage_a5"]["selective_confidence_sweep"]
+    ub_rc = a2_a5["models"]["M4_UltraBERT_v12_150M_GRPO"]["risk_coverage_a5"]["selective_confidence_sweep"]
+
+    def _xy(rows, skey):
+        xs = [r[skey]["coverage_pct"] for r in rows]
+        ys = [r[skey]["accepted_ex_pct"] for r in rows]
+        ts = [r["min_seq_mean_prob"] for r in rows]
+        return xs, ys, ts
+
+    px_sp, py_sp, pt_sp = _xy(p3_rc, "spider_dev")
+    ux_sp, uy_sp, ut_sp = _xy(ub_rc, "spider_dev")
+    px_bd, py_bd, _ = _xy(p3_rc, "bird_with_evidence")
+    ux_bd, uy_bd, _ = _xy(ub_rc, "bird_with_evidence")
+
+    ax1.plot(ux_sp, uy_sp, "-o", color="#1D4ED8", lw=2.3, ms=5.5, label="UltraBERT v1.2 (104 MB · 108 ms CPU) — Spider 1.0", zorder=4)
+    ax1.plot(px_sp, py_sp, "-s", color="#059669", lw=2.3, ms=5.5, label="P3a v1.2 (21 MB · 19.9 ms CPU) — Spider 1.0", zorder=4)
+    ax1.plot(ux_bd, uy_bd, "--^", color="#60A5FA", lw=1.9, ms=5.2, label="UltraBERT v1.2 (104 MB · 280 ms CPU) — BIRD With-Ev", zorder=3)
+    ax1.plot(px_bd, py_bd, "--D", color="#34D399", lw=1.9, ms=5.0, label="P3a v1.2 (21 MB · 57.1 ms CPU) — BIRD With-Ev", zorder=3)
+
+    # Annotate key operating points cleanly
+    # UltraBERT Spider @0.97 (39.5%, 91.4%) & @0.92 (73.6%, 78.6%) & @0.0 (99.7%, 66.0%)
+    ax1.annotate(
+        "c>=0.97: 91.4% EX\n(39.5% cov)", xy=(ux_sp[-1], uy_sp[-1]), xytext=(46, 93.0),
+        fontsize=7.2, fontweight="bold", color="#1E3A8A",
+        bbox=dict(boxstyle="round,pad=0.2", fc="#EFF6FF", ec="#1D4ED8", lw=0.9),
+        arrowprops=dict(arrowstyle="->", color="#1D4ED8", lw=1.0),
+    )
+    ax1.annotate(
+        "c>=0.92: 78.6%\n(73.6% cov)", xy=(ux_sp[6], uy_sp[6]), xytext=(76, 84.0),
+        fontsize=7.0, fontweight="bold", color="#1E3A8A",
+        arrowprops=dict(arrowstyle="->", color="#1D4ED8", lw=0.9),
+    )
+    # P3a Spider @0.95 (61.6%, 81.3%) & @0.0 (100%, 63.4%)
+    ax1.annotate(
+        "21 MB P3a c>=0.95:\n81.3% EX (61.6% cov)", xy=(px_sp[7], py_sp[7]), xytext=(42, 69.5),
+        fontsize=7.2, fontweight="bold", color="#065F46",
+        bbox=dict(boxstyle="round,pad=0.2", fc="#ECFDF5", ec="#059669", lw=0.9),
+        arrowprops=dict(arrowstyle="->", color="#059669", lw=1.0),
+    )
+    # P3a BIRD @0.95 (14.1%, 55.6%)
+    ax1.annotate(
+        "BIRD c>=0.95:\n55.6% (P3a) / 70.6% (UB)", xy=(px_bd[7], py_bd[7]), xytext=(26, 58.0),
+        fontsize=7.0, fontweight="bold", color="#334155",
+        bbox=dict(boxstyle="round,pad=0.2", fc="#F8FAFC", ec="#64748B", lw=0.9),
+        arrowprops=dict(arrowstyle="->", color="#64748B", lw=0.9),
+    )
+
+    safety_box = (
+        "Unified Abstention Gate (Single tau=0.50, Zero Retraining):\n"
+        "• 21 MB P3a: 99.9% Spider cov · 100.0% BIRD cov · 94% xSynth / 86% xSpider refusal\n"
+        "• 104 MB UltraBERT: 99.7% Spider cov · 99.8% BIRD cov · 100% xSynth / 94% xSpider refusal\n"
+        "• 0 DB calls during translation · 0.00-0.97 pp vs PyTorch Greedy"
+    )
+    ax1.text(
+        0.50, -0.38, safety_box, transform=ax1.transAxes, ha="center", va="top",
+        fontsize=6.6, fontweight="bold", color="#0F172A",
+        bbox=dict(boxstyle="round,pad=0.28", fc="#FEFCE8", ec="#CA8A04", lw=0.9),
+    )
+
+    ax1.set_xlim(0, 105)
+    ax1.set_ylim(10, 102)
+    ax1.set_xlabel("Answer Coverage (% of Queries Accepted at Threshold)")
+    ax1.set_ylabel("Accepted-Answer Execution Accuracy (%)")
+    ax1.set_title("Phase 11 (A2 + A5): Shipped ONNX CPU Risk-Coverage Curves\n(Greedy Token-Confidence Gating; End-to-End CPU Timing, 0 DB Calls)", fontsize=10.1)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=1, fontsize=7.4)
+    ax1.set_axisbelow(True)
+
+    # --- Right Panel: A4 Grammar Coverage vs Conditional EX (Spider 1.0 & BIRD Dev) ---
+    sp_m = a4["spider_dev"]["models"]
+    bd_m = a4["bird_dev_with_evidence"]["models"]
+
+    cats = [
+        "Spider 1.0\nOverall (n=1,034)",
+        "Spider 1.0\nVerified v1.2 (n=757)",
+        "BIRD With-Ev\nOverall (n=1,534)",
+        "BIRD With-Ev\nVerified v1.2 (n=624)",
+    ]
+    def _vals(mk):
+        return [
+            sp_m[mk]["overall_ex_pct"],
+            sp_m[mk]["conditional_ex_on_verified_v12_pct"],
+            bd_m[mk]["overall_ex_pct"],
+            bd_m[mk]["conditional_ex_on_verified_v12_pct"],
+        ]
+
+    v_p9 = _vals("P3a_H9_GRPO_19M")
+    v_p11 = _vals("P3a_H11_v12_19M_GRPO")
+    v_u11 = _vals("M4_UltraBERT_v12_150M_GRPO")
+    v_t5 = _vals("T5Gemma2_270M_SFT")
+    v_g4 = _vals("Gemma4_E2B_ZeroShot")
+
+    x = np.arange(len(cats))
+    w = 0.155
+    ax2.bar(x - 2 * w, v_p9, width=w, color="#A7F3D0", edgecolor="#059669", lw=0.7, label="P3a v1.1 (21.4 MB ONNX CPU Greedy)", zorder=3)
+    bp = ax2.bar(x - 1 * w, v_p11, width=w, color="#059669", edgecolor="#064E3B", lw=0.9, label="P3a v1.2 (21.0 MB ONNX CPU Greedy)", zorder=3)
+    bu = ax2.bar(x + 0 * w, v_u11, width=w, color="#1D4ED8", edgecolor="#1E3A8A", lw=0.9, label="UltraBERT v1.2 (104.3 MB ONNX CPU Greedy)", zorder=3)
+    bt = ax2.bar(x + 1 * w, v_t5, width=w, color="#7C3AED", edgecolor="#4C1D95", lw=0.9, label="T5Gemma2 SFT (368M text GPU EG-B4)", zorder=3)
+    bg = ax2.bar(x + 2 * w, v_g4, width=w, color="#1E293B", hatch="//", edgecolor="#000000", lw=0.8, label="Gemma 4 E2B Zero-Shot (5.1B GPU)", zorder=3)
+
+    for bars, col in [(bp, "#065F46"), (bu, "#1E3A8A"), (bt, "#5B21B6"), (bg, "#0F172A")]:
+        for bar in bars:
+            h = bar.get_height()
+            ax2.text(
+                bar.get_x() + bar.get_width() / 2, h + 1.1, f"{h:.1f}%",
+                ha="center", va="bottom", fontsize=6.4, fontweight="bold", color=col,
+            )
+
+    ax2.annotate(
+        "104 MB CPU Greedy (73.8%)\nBEATS 5.1B Gemma 4 (72.1%)!",
+        xy=(1.0, v_u11[1] + 5.5), xytext=(0.95, 96.0),
+        ha="center", fontsize=7.4, fontweight="bold", color="#1E3A8A",
+        bbox=dict(boxstyle="round,pad=0.24", fc="#EFF6FF", ec="#1D4ED8", lw=1.0),
+        arrowprops=dict(arrowstyle="->", color="#1E3A8A", lw=1.1),
+    )
+    ax2.annotate(
+        "104 MB CPU Greedy (45.7%)\nBEATS 368M T5Gemma2 (43.0%)!\n(50.1% of BIRD is outside v1.2)",
+        xy=(3.0, v_u11[3] + 5.5), xytext=(2.85, 76.0),
+        ha="center", fontsize=7.2, fontweight="bold", color="#5B21B6",
+        bbox=dict(boxstyle="round,pad=0.24", fc="#F5F3FF", ec="#7C3AED", lw=1.0),
+        arrowprops=dict(arrowstyle="->", color="#5B21B6", lw=1.1),
+    )
+
+    paired_box = (
+        "Paired P3a v1.1 -> v1.2 (21 MB ONNX CPU): +177 net Spider (+148 on newly unlocked v1.2: +153 won / -5 lost; +15 on v1.1) | "
+        "BIRD Unsupported (768/1,534): 312 scalar/cast, 237 wide schema, 98 CASE, 91 CTE"
+    )
+    ax2.text(
+        0.50, -0.31, paired_box, transform=ax2.transAxes, ha="center", va="top",
+        fontsize=6.6, fontweight="bold", color="#334155",
+        bbox=dict(boxstyle="round,pad=0.28", fc="#F8FAFC", ec="#94A3B8", lw=0.9),
+    )
+
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(cats, fontsize=8.3, fontweight="bold")
+    ax2.set_ylabel("Official Real SQLite Execution Accuracy (%)")
+    ax2.set_ylim(0, 108)
+    ax2.set_title("Phase 11 (A4): Overall EX vs. Conditional EX on Verified v1.2-Supported SQL\n(Separating Grammar Coverage Ceiling from Neural Semantic Accuracy)", fontsize=10.1)
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=2, fontsize=7.1)
+    ax2.set_axisbelow(True)
+
+    fig.tight_layout()
+    out = OUT_DIR / "16_phase11_p0_credibility_audit.png"
+    fig.savefig(out, bbox_inches="tight")
+    plt.close(fig)
+    return out
+
+
 def main() -> None:
     _setup_style()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -2129,6 +2281,8 @@ def main() -> None:
     ec_onnx = _load("h10_edgecoder31m_onnx_report.json")
     ub_onnx = _load("h10_ultrabert150m_onnx_report.json")
     four_suite = _load("four_suite_benchmark_results.json")
+    a2_a5 = _load("a2_a5_shipped_onnx_cpu_report.json")
+    a4 = _load("a4_grammar_coverage_decomposition.json")
 
     paths = [
         chart_01_synthetic_before_after(p0, pilot, h6, h6_onnx, inkling),
@@ -2145,6 +2299,7 @@ def main() -> None:
         chart_12_four_suite_benchmark(four_suite),
         chart_13_h11_pointer_ir_v12(four_suite),
         chart_14_e9a_t5gemma2_frontier(four_suite),
+        chart_15_phase11_p0_audit(a2_a5, a4),
     ]
     print(f"Generated {len(paths)} publication-grade charts:")
     for p in paths:

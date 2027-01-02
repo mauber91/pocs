@@ -82,6 +82,7 @@ from tiny_text_to_sql import (
 )
 from tiny_text_to_sql.models.encoding import expand_ir_tokens
 from tiny_text_to_sql.spider_slice import _align_literal_to_question
+from tiny_text_to_sql.split_guard import SplitExclusionSet, build_split_exclusion_set
 
 
 _AGG_MAP = {
@@ -777,44 +778,15 @@ def convert_sql_to_pointer_ir_v12(
     return q_tokens, tuple(ir_toks), comp.sql, tuple(comp.params), uses_v12
 
 
-def _collect_forbidden_leakage() -> Tuple[Set[str], List[Set[str]]]:
-    """Collect normalized questions and table-name sets from ALL dev / val / sealed sets."""
-    forbidden_q: Set[str] = set()
-    forbidden_tbl_sets: List[Set[str]] = []
-
-    spider_raw = ROOT / "data/raw/spider"
-    for fn in ("dev.json", "dev_syn.json"):
-        p = spider_raw / fn
-        if p.exists():
-            for ex in json.loads(p.read_text(encoding="utf-8")):
-                forbidden_q.add(_norm_q(ex.get("SpiderSynQuestion") or ex.get("question", "")))
-                if ex.get("question"):
-                    forbidden_q.add(_norm_q(ex["question"]))
-
-    # Spider Dev DB table sets
-    dev_dbs = {ex["db_id"] for ex in json.loads((spider_raw / "dev.json").read_text(encoding="utf-8"))}
-    sp_tables = load_spider_tables(spider_raw / "tables.json")
-    for db_id in dev_dbs:
-        rec = sp_tables.get(db_id)
-        if rec and rec.schema:
-            forbidden_tbl_sets.append({t.name.lower() for t in rec.schema.tables})
-
-    # BIRD Dev questions & DBs
-    bird_dev_p = ROOT / "data/raw/external/bird_dev/dev_20251106.json"
-    if bird_dev_p.exists():
-        for ex in json.loads(bird_dev_p.read_text(encoding="utf-8")):
-            forbidden_q.add(_norm_q(ex.get("question", "")))
-
-    # Synthetic v2 val + sealed test (never read test_sealed content into training; only block question overlap!)
-    synth_dir = ROOT / "data/synthetic_v2"
-    for fn in ("val_iid.jsonl", "val_unseen_schema.jsonl", "val_unseen_skeleton.jsonl", "val_unseen_paraphrase.jsonl"):
-        p = synth_dir / fn
-        if p.exists():
-            for line in p.read_text(encoding="utf-8").splitlines():
-                if line.strip():
-                    forbidden_q.add(_norm_q(json.loads(line)["question"]))
-
-    return forbidden_q, forbidden_tbl_sets
+def _collect_forbidden_leakage() -> SplitExclusionSet:
+    """Fail-closed leakage guard delegating to `tiny_text_to_sql.split_guard` (includes Spider Dev, BIRD Dev table sets, val splits & sealed test hashes)."""
+    return build_split_exclusion_set(
+        ROOT,
+        require_spider=True,
+        require_bird_dev=True,
+        require_synth_v2=True,
+        require_sealed_test=True,
+    )
 
 
 def _schema_to_dict(s: Schema) -> Dict[str, Any]:
@@ -847,8 +819,8 @@ def main() -> None:
     out_dir = ROOT / "data/h11_v12_corpus"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    forbidden_q, forbidden_tbl_sets = _collect_forbidden_leakage()
-    print(f"Leakage guard loaded: {len(forbidden_q)} forbidden questions, {len(forbidden_tbl_sets)} dev DB table sets.", flush=True)
+    exc = _collect_forbidden_leakage()
+    print(f"Leakage guard loaded: {exc.summary_dict()}", flush=True)
 
     stats: Dict[str, Any] = {}
 
@@ -868,6 +840,10 @@ def main() -> None:
         rec = sp_tables.get(db_id)
         if rec is None or rec.schema is None:
             sp_counts["envelope_skip"] += 1
+            continue
+        blocked, _ = exc.check_example(ex["question"], db_id=db_id, table_names=[t.name for t in rec.schema.tables])
+        if blocked:
+            sp_counts["leak_skip"] += 1
             continue
         conv = convert_sql_to_pointer_ir_v12(ex["query"], ex["question"], rec.schema)
         if conv is None:
@@ -915,14 +891,9 @@ def main() -> None:
     external_cells: Dict[str, Dict[str, List[str]]] = {}
 
     def _is_leaked(q: str, schema: Schema) -> bool:
-        qn = _norm_q(q)
-        if qn in forbidden_q:
-            return True
-        tset = {t.name.lower() for t in schema.tables}
-        for ft in forbidden_tbl_sets:
-            if len(tset) >= 2 and tset == ft:
-                return True
-        return False
+        t_names = [t.name for t in schema.tables] if len(schema.tables) >= 2 else None
+        blocked, _ = exc.check_example(q, db_id=schema.db_id, table_names=t_names)
+        return blocked
 
     # ------------------------------------------------------------------
     # 2. BIRD Train (n=9,428) -> clean + evidence-grounded v1.2 rows

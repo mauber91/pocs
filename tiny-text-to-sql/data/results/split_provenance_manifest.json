@@ -1,0 +1,132 @@
+{
+  "phase": "Phase 11 (A3 Split Provenance & Leakage Audit)",
+  "exclusion_registry": {
+    "forbidden_questions_count": 4262,
+    "sealed_question_hashes_count": 218,
+    "forbidden_db_ids_count": 70,
+    "forbidden_table_sets_count": 35,
+    "forbidden_canonical_sql_count": 2081,
+    "source_counts": {
+      "bird_dev_rows": 1534,
+      "spider2_lite_local_rows": 135,
+      "spider_dev_rows": 1034,
+      "spider_syn_rows": 1034,
+      "synth_val_iid.jsonl": 194,
+      "synth_val_unseen_paraphrase.jsonl": 293,
+      "synth_val_unseen_schema.jsonl": 300,
+      "synth_val_unseen_skeleton.jsonl": 90,
+      "test_sealed_rows": 306
+    },
+    "source_sha256": {
+      "bird_dev": "ffd8018378ddb1a8794753e0a31cfc81862ff7318a5184c22f3dc4ce03a03feb",
+      "spider2_lite": "101a09d5ccc2998e33ba9cc993013a92869215a53fae6bb6bce5d8cf761a4ad3",
+      "spider_dev": "30d64a3fccde493226df79687aed9e4a1c0129525baf44f29c0573d914d758a4",
+      "spider_syn": "c70b19cd000376d46331dce518c2bc5a672950c9bf2ee6ade7de519e373ee38d",
+      "spider_tables": "61bb20aa401f03164e2d7f3b16509b7b5f79cc9c943ca7bd159046df1159e2ed",
+      "synth_val_iid.jsonl": "e91908fff5b8afe9c085fe80798ff03d4a891269fd755abf1798e396000a09f5",
+      "synth_val_unseen_paraphrase.jsonl": "3c7fd469467e9aa2c2ef60887e549e5bab300b4fc743e8f181d99e2a1078bb8c",
+      "synth_val_unseen_schema.jsonl": "8093afbb84d8bdda069bd29088977a50b367de0ad307b3cfbfbf03042cfc0389",
+      "synth_val_unseen_skeleton.jsonl": "b99b6af80b91b69ffb12ae66f552afe2aec8f3d05ff6a5a41f47b4ba7cbe3d30",
+      "test_sealed": "66c7064350980261d3305e08d8c1ac7953d3e94edc3ab1e8f8bdb3fc70ffa45f"
+    }
+  },
+  "audited_corpora": {
+    "h11_spider_train_v12": {
+      "exists": true,
+      "path": "data\\h11_v12_corpus\\spider_train_v12.jsonl",
+      "sha256": "69f4a9332dccc03b1921b63511572300a0df338f500e172b8ad48e769cbf1827",
+      "rows": 4590,
+      "hard_overlap_counts": {
+        "forbidden_question": 10
+      },
+      "question_overlap_by_target_split": {
+        "spider_dev": 6,
+        "spider_syn": 5
+      },
+      "canonical_sql_coincidence_diag": 10,
+      "sample_overlaps": {
+        "forbidden_question": [
+          {
+            "id": "spider_train_v12_381",
+            "db_id": "flight_1",
+            "source": "spider_train_v12"
+          },
+          {
+            "id": "spider_train_v12_459",
+            "db_id": "allergy_1",
+            "source": "spider_train_v12"
+          },
+          {
+            "id": "spider_train_v12_1093",
+            "db_id": "match_season",
+            "source": "spider_train_v12"
+          },
+          {
+            "id": "spider_train_v12_1719",
+            "db_id": "riding_club",
+            "source": "spider_train_v12"
+          },
+          {
+            "id": "spider_train_v12_4029",
+            "db_id": "student_1",
+            "source": "spider_train_v12"
+          }
+        ]
+      }
+    },
+    "h11_external_train_v12": {
+      "exists": true,
+      "path": "data\\h11_v12_corpus\\external_train_v12.jsonl",
+      "sha256": "b582227cdbdb0b741423e247f93692e49330432a02868b5b094a39ad2fc604f3",
+      "rows": 24673,
+      "hard_overlap_counts": {},
+      "question_overlap_by_target_split": {},
+      "canonical_sql_coincidence_diag": 0,
+      "sample_overlaps": {}
+    },
+    "e9a_t5gemma2_train": {
+      "exists": true,
+      "path": "data\\e9a_t5gemma2\\train.jsonl",
+      "sha256": "d84ed54e0502e639ed2e358a849bb8d5e36886f0a1e153acba9c9359dd78632d",
+      "rows": 39439,
+      "hard_overlap_counts": {
+        "forbidden_question": 617
+      },
+      "question_overlap_by_target_split": {
+        "spider_dev": 11,
+        "spider_syn": 6,
+        "synth_val_iid": 601
+      },
+      "canonical_sql_coincidence_diag": 11,
+      "sample_overlaps": {
+        "forbidden_question": [
+          {
+            "id": "synth_1309",
+            "db_id": "cinema__chain_3__v5",
+            "source": "synth_v2"
+          },
+          {
+            "id": "abs_59",
+            "db_id": "real_estate__pair_2__v1",
+            "source": "balanced_abstain"
+          },
+          {
+            "id": "synth_723",
+            "db_id": "fitness__star_4__v2",
+            "source": "synth_v2"
+          },
+          {
+            "id": "abs_170",
+            "db_id": "logistics__pair_2__v6",
+            "source": "balanced_abstain"
+          },
+          {
+            "id": "synth_22",
+            "db_id": "hr_payroll__chain_3__v0",
+            "source": "synth_v2"
+          }
+        ]
+      }
+    }
+  }
+}

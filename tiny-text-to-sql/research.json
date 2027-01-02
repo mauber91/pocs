@@ -3,24 +3,24 @@
   "question": "How small can a model get and still write accurate SQL?",
   "overview": "I’m testing whether a model small enough to run in a browser can translate questions into SQL on unfamiliar databases.",
   "status": "Ongoing",
-  "phase": "Phase 10 · Track B T5Gemma 2 (270M-270M) & 2-Track Frontier",
-  "next": "Run zero-byte synonym-paraphrase augmentation (E8c) to close Track A's Spider-Syn gap, export a text-only Q4/ONNX T5Gemma 2 SFT bundle stripping the 417.6M unused vision tower, and package the 2-Track SDK + Stage-1 Schema Pruner (E8d).",
-  "update": "Fine-tuning stock Hugging Face T5Gemma 2 (google/t5gemma-2-270m-270m: 368.4M active text params / ~192 MB Q4 text-only, plus a frozen 417.6M SigLIP vision tower / 786.0M total) on 39,439 leak-free full-SQL rows lifted zero-SDK T5Gemma2_270M_SFT to 74.18% Full Spider 1.0 (+4.16 pp over 5.1B Gemma 4 E2B at 13.9x fewer active params, 97.4% valid SQL), 59.09% Full Spider-Syn (+2.51 pp over Gemma 4), 26.60% BIRD Dev With-Ev (beating 2.2B Qwen3.5-2B and 104.3 MB UltraBERT v1.2), 1.48% (2/135) Spider 2.0-Lite, and 100%/95% cross-schema refusal. Two material negative results define the 2-track trade-off: (1) unconstrained 262k-vocab raw-SQL GRPO regressed -5.7 to -7.7 pp (66.44% Spider / 20.86% BIRD) due to KL drift and terse-query mode collapse, so SFT stays champion; and (2) T5Gemma 2 runs at 1,108 ms pure-CPU BF16 (574 ms RTX 4090) and hallucinated a non-existent pets table on the concert_singer live probe, whereas Track A Pointer-IR v1.2 (21.0 MB at 18.8 ms CPU; 104.3 MB at 69.5 ms CPU) guarantees 100% structural schema grounding and still leads Tier-1 Spider (81.82% vs 79.42%) and BIRD No-Ev (20.47% vs 12.40%). The sealed test set remains untouched.",
+  "phase": "Phase 11 · P0 Audit, Shipped ONNX CPU & Risk-Coverage",
+  "next": "Ship Phase 12 (P1 OSS Beta & Portfolio Kit: clean translation/execution boundary, installable 21 MB v1.2 Python + browser WASM package, SHA-256 model card, and offline walkthrough), then run Phase 13 (P2 36-run matched-backbone capacity study & fresh confirmatory holdout).",
+  "update": "Completed the Phase 11 P0 audit sprint (A2–A5) across the exact shipped pure-CPU ONNX bundles with 0 DB calls during translation: 20.97 MB P3a_H11_v12 INT8 hits 63.44% Full Spider (-0.97 pp vs PyTorch Greedy; 70.41% on 757 verified v1.2 queries) at 19.93 ms end-to-end CPU p50 (45.02 ms p95) and 17.28% BIRD at 57.06 ms; 104.29 MB UltraBERT_v12 W4A32+Emb4 hits 65.96% Full Spider (-0.09 pp; 73.84% on verified v1.2, beating 5.1B Gemma 4's 72.13%) and 22.62% BIRD (45.67% on 624 verified v1.2 queries, beating 368M T5Gemma 2's 42.95%) at an honest 108.15 ms end-to-end CPU p50 (superseding the earlier 25-row 69.5 ms smoke check). At a single unified tau=0.50 refusal gate, P3a keeps 99.9% Spider coverage with 94%/86% cross-schema refusal (UltraBERT: 99.7% cov, 100%/94% refusal), and zero-retraining token-confidence gating lifts accepted Spider EX to 81.3–85.7% (P3a) and 86.2–91.4% (UltraBERT). Fail-closed split guards confirm 0 sealed-test, BIRD Dev, Spider 2.0, and unseen-schema overlaps across all 68,702 audited rows; 50.1% of BIRD remains outside v1.2 (312 scalar/cast functions, 237 wide schemas, 98 CASE, 91 CTE).",
   "figures": [
+    {
+      "path": "results/charts/16_phase11_p0_credibility_audit.png",
+      "alt": "Phase 11 shipped ONNX CPU risk-coverage curves under greedy token-confidence gating and grammar coverage versus conditional execution accuracy on Spider 1.0 and BIRD Dev",
+      "caption": "Phase 11 · Shipped ONNX CPU end-to-end benchmark & risk-coverage: 21 MB P3a (19.9 ms CPU) reaches 81.3% accepted Spider EX at 61.6% coverage, while 104 MB UltraBERT (108.2 ms CPU) beats 5.1B Gemma 4 on verified v1.2 Spider (73.8%) and 368M T5Gemma 2 on verified v1.2 BIRD (45.7%)."
+    },
     {
       "path": "results/charts/15_e9a_t5gemma2_track_b_frontier.png",
       "alt": "Phase 10 Track B T5Gemma 2 SFT versus GRPO across four standing SQLite suites and the complete two-track Full Spider 1.0 Pareto frontier against 2026 zero-shot LLMs",
-      "caption": "Phase 10 · Zero-SDK T5Gemma 2 SFT (368M text / ~192 MB Q4 text-only) hits 74.2% Full Spider and 59.1% Spider-Syn—beating 5.1B Gemma 4 E2B—while raw-SQL GRPO drifts (-5.7 to -7.7 pp) and Track A retains 16–59x faster CPU latency and the 81.8% Tier-1 record."
-    },
-    {
-      "path": "results/charts/14_h11_pointer_ir_v12_tier15.png",
-      "alt": "Phase 9 Pointer-IR v1.2 Tier-1.5 four-suite breakthrough and Full Spider Pareto frontier for 21.0 MB and 104.3 MB models versus 2026 zero-shot LLMs",
-      "caption": "Phase 9 · Pointer-IR v1.2 (+17 tokens, ~10 KB) lifts 104.3 MB UltraBERT to 68.9% Full Spider and 26.2% BIRD and 21.0 MB P3a to 65.0% Full Spider / 55.7% Spider-Syn on pure CPU/WASM."
+      "caption": "Phase 10 · Zero-SDK T5Gemma 2 SFT (368M text / ~192 MB Q4 text-only) hits 74.2% Full Spider and 59.1% Spider-Syn—beating 5.1B Gemma 4 E2B—while raw-SQL GRPO drifts (-5.7 to -7.7 pp) and Track A retains faster CPU latency and 100% schema grounding."
     },
     {
       "path": "results/charts/09_sealed_test_capstone.png",
       "alt": "One-shot unsealed held-out test set comparison from 0M heuristic to 26.4B Inkling-2-Mini with 95% bootstrap confidence intervals",
-      "caption": "v2 Capstone · One-shot sealed test across 3 unseen domains (frozen) where 21.4 MB CPU P3a reaches 98.8% of 26.4B Inkling executable accuracy."
+      "caption": "v2 Capstone · One-shot sealed test across 3 unseen domains (84 clustered SQL families, frozen) where 21.4 MB CPU P3a reaches 98.8% of 26.4B Inkling executable accuracy."
     }
   ]
 }

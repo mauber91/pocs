@@ -1,0 +1,722 @@
+{
+  "phase": "Phase 11 (A4 Grammar Coverage vs. Model Error Decomposition)",
+  "spider_dev": {
+    "suite": "spider_dev",
+    "total": 1034,
+    "verified_coverage": {
+      "v11_count": 456,
+      "v11_pct": 44.1,
+      "v12_newly_added_count": 301,
+      "v12_newly_added_pct": 29.11,
+      "v12_total_count": 757,
+      "v12_total_pct": 73.21,
+      "converter_or_exec_unresolved_count": 200,
+      "converter_or_exec_unresolved_pct": 19.34,
+      "unsupported_construct_count": 77,
+      "unsupported_construct_pct": 7.45
+    },
+    "unsupported_primary_taxonomy": {
+      "scalar_fn_or_cast": 57,
+      "from_or_deep_subquery": 18,
+      "self_join_or_multi_alias": 2
+    },
+    "unsupported_all_tags_taxonomy": {
+      "scalar_fn_or_cast": 57,
+      "from_or_deep_subquery": 26,
+      "self_join_or_multi_alias": 4
+    },
+    "models": {
+      "P3a_H9_GRPO_19M": {
+        "overall_hits": 479,
+        "overall_total": 1034,
+        "overall_ex_pct": 46.32,
+        "verified_v12_supported_hits": 370,
+        "verified_v12_supported_total": 757,
+        "conditional_ex_on_verified_v12_pct": 48.88,
+        "by_bucket": {
+          "supported_v11": {
+            "hits": 331,
+            "total": 456,
+            "ex_pct": 72.59
+          },
+          "newly_supported_v12": {
+            "hits": 39,
+            "total": 301,
+            "ex_pct": 12.96
+          },
+          "converter_or_exec_unresolved": {
+            "hits": 100,
+            "total": 200,
+            "ex_pct": 50.0
+          },
+          "unsupported_construct": {
+            "hits": 9,
+            "total": 77,
+            "ex_pct": 11.69
+          }
+        },
+        "supported_miss_taxonomy": {
+          "wrong_tables_or_join": 110,
+          "wrong_col_agg_or_value": 101,
+          "wrong_group_or_having": 74,
+          "false_refusal_or_empty": 53,
+          "wrong_set_op_or_subquery": 22,
+          "wrong_order_or_limit": 15,
+          "wrong_filter_or_literal": 12
+        }
+      },
+      "P3a_H11_v12_19M_GRPO": {
+        "overall_hits": 656,
+        "overall_total": 1034,
+        "overall_ex_pct": 63.44,
+        "verified_v12_supported_hits": 533,
+        "verified_v12_supported_total": 757,
+        "conditional_ex_on_verified_v12_pct": 70.41,
+        "by_bucket": {
+          "supported_v11": {
+            "hits": 346,
+            "total": 456,
+            "ex_pct": 75.88
+          },
+          "newly_supported_v12": {
+            "hits": 187,
+            "total": 301,
+            "ex_pct": 62.13
+          },
+          "converter_or_exec_unresolved": {
+            "hits": 105,
+            "total": 200,
+            "ex_pct": 52.5
+          },
+          "unsupported_construct": {
+            "hits": 18,
+            "total": 77,
+            "ex_pct": 23.38
+          }
+        },
+        "supported_miss_taxonomy": {
+          "wrong_col_agg_or_value": 89,
+          "wrong_tables_or_join": 52,
+          "false_refusal_or_empty": 35,
+          "wrong_group_or_having": 22,
+          "wrong_set_op_or_subquery": 11,
+          "wrong_order_or_limit": 8,
+          "wrong_filter_or_literal": 7
+        }
+      },
+      "M4_UltraBERT_v12_150M_GRPO": {
+        "overall_hits": 682,
+        "overall_total": 1034,
+        "overall_ex_pct": 65.96,
+        "verified_v12_supported_hits": 559,
+        "verified_v12_supported_total": 757,
+        "conditional_ex_on_verified_v12_pct": 73.84,
+        "by_bucket": {
+          "supported_v11": {
+            "hits": 368,
+            "total": 456,
+            "ex_pct": 80.7
+          },
+          "newly_supported_v12": {
+            "hits": 191,
+            "total": 301,
+            "ex_pct": 63.46
+          },
+          "converter_or_exec_unresolved": {
+            "hits": 109,
+            "total": 200,
+            "ex_pct": 54.5
+          },
+          "unsupported_construct": {
+            "hits": 14,
+            "total": 77,
+            "ex_pct": 18.18
+          }
+        },
+        "supported_miss_taxonomy": {
+          "wrong_col_agg_or_value": 86,
+          "wrong_tables_or_join": 39,
+          "false_refusal_or_empty": 32,
+          "wrong_group_or_having": 18,
+          "wrong_set_op_or_subquery": 16,
+          "wrong_order_or_limit": 6,
+          "wrong_filter_or_literal": 1
+        }
+      },
+      "T5Gemma2_270M_SFT": {
+        "overall_hits": 767,
+        "overall_total": 1034,
+        "overall_ex_pct": 74.18,
+        "verified_v12_supported_hits": 577,
+        "verified_v12_supported_total": 757,
+        "conditional_ex_on_verified_v12_pct": 76.22,
+        "by_bucket": {
+          "supported_v11": {
+            "hits": 362,
+            "total": 456,
+            "ex_pct": 79.39
+          },
+          "newly_supported_v12": {
+            "hits": 215,
+            "total": 301,
+            "ex_pct": 71.43
+          },
+          "converter_or_exec_unresolved": {
+            "hits": 154,
+            "total": 200,
+            "ex_pct": 77.0
+          },
+          "unsupported_construct": {
+            "hits": 36,
+            "total": 77,
+            "ex_pct": 46.75
+          }
+        },
+        "supported_miss_taxonomy": {
+          "wrong_col_agg_or_value": 87,
+          "wrong_tables_or_join": 63,
+          "wrong_set_op_or_subquery": 12,
+          "wrong_group_or_having": 11,
+          "wrong_order_or_limit": 7
+        }
+      },
+      "Gemma4_E2B_ZeroShot": {
+        "overall_hits": 724,
+        "overall_total": 1034,
+        "overall_ex_pct": 70.02,
+        "verified_v12_supported_hits": 546,
+        "verified_v12_supported_total": 757,
+        "conditional_ex_on_verified_v12_pct": 72.13,
+        "by_bucket": {
+          "supported_v11": {
+            "hits": 340,
+            "total": 456,
+            "ex_pct": 74.56
+          },
+          "newly_supported_v12": {
+            "hits": 206,
+            "total": 301,
+            "ex_pct": 68.44
+          },
+          "converter_or_exec_unresolved": {
+            "hits": 145,
+            "total": 200,
+            "ex_pct": 72.5
+          },
+          "unsupported_construct": {
+            "hits": 33,
+            "total": 77,
+            "ex_pct": 42.86
+          }
+        },
+        "supported_miss_taxonomy": {
+          "wrong_col_agg_or_value": 104,
+          "wrong_tables_or_join": 52,
+          "compile_or_exec_error": 27,
+          "wrong_set_op_or_subquery": 16,
+          "wrong_group_or_having": 8,
+          "wrong_order_or_limit": 3,
+          "wrong_filter_or_literal": 1
+        }
+      }
+    },
+    "paired_v11_to_v12": {
+      "P3a_v11_to_v12": {
+        "overall": {
+          "both_right": 435,
+          "v12_gained": 221,
+          "v12_lost": 44,
+          "both_wrong": 334,
+          "net_delta": 177
+        },
+        "by_bucket": {
+          "supported_v11": {
+            "both_right": 303,
+            "v12_gained": 43,
+            "v12_lost": 28,
+            "both_wrong": 82,
+            "net_delta": 15
+          },
+          "newly_supported_v12": {
+            "v12_gained": 153,
+            "both_right": 34,
+            "both_wrong": 109,
+            "v12_lost": 5,
+            "net_delta": 148
+          },
+          "converter_or_exec_unresolved": {
+            "both_wrong": 87,
+            "both_right": 92,
+            "v12_gained": 13,
+            "v12_lost": 8,
+            "net_delta": 5
+          },
+          "unsupported_construct": {
+            "both_wrong": 56,
+            "v12_gained": 12,
+            "v12_lost": 3,
+            "both_right": 6,
+            "net_delta": 9
+          }
+        }
+      }
+    },
+    "unresolved_samples": [
+      {
+        "id": "spider_5",
+        "db_id": "concert_singer",
+        "reason": "converter_returned_none",
+        "gold_sql": "SELECT avg(age) ,  min(age) ,  max(age) FROM singer WHERE country  =  'France'"
+      },
+      {
+        "id": "spider_16",
+        "db_id": "concert_singer",
+        "reason": "converter_returned_none",
+        "gold_sql": "select max(capacity), average from stadium"
+      },
+      {
+        "id": "spider_60",
+        "db_id": "pets_1",
+        "reason": "converter_returned_none",
+        "gold_sql": "SELECT T1.Fname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'cat' INTERSECT SELECT T1.Fname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'dog'"
+      },
+      {
+        "id": "spider_64",
+        "db_id": "pets_1",
+        "reason": "converter_returned_none",
+        "gold_sql": "SELECT stuid FROM student EXCEPT SELECT T1.stuid FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid  =  T2.stuid JOIN pets AS T3 ON T3.petid  =  T2.petid WHERE T3.pettype  =  'cat'"
+      },
+      {
+        "id": "spider_111",
+        "db_id": "car_1",
+        "reason": "compiled_exec_mismatch",
+        "gold_sql": "SELECT T1.Accelerate FROM CARS_DATA AS T1 JOIN CAR_NAMES AS T2 ON T1.Id  =  T2.MakeId WHERE T2.Make  =  'amc hornet sportabout (sw)';"
+      },
+      {
+        "id": "spider_112",
+        "db_id": "car_1",
+        "reason": "compiled_exec_mismatch",
+        "gold_sql": "SELECT T1.Accelerate FROM CARS_DATA AS T1 JOIN CAR_NAMES AS T2 ON T1.Id  =  T2.MakeId WHERE T2.Make  =  'amc hornet sportabout (sw)';"
+      },
+      {
+        "id": "spider_116",
+        "db_id": "car_1",
+        "reason": "converter_returned_none",
+        "gold_sql": "SELECT count(*) FROM MODEL_LIST AS T1 JOIN CAR_MAKERS AS T2 ON T1.Maker  =  T2.Id JOIN COUNTRIES AS T3 ON T2.Country  =  T3.CountryId WHERE T3.CountryName  =  'usa';"
+      },
+      {
+        "id": "spider_117",
+        "db_id": "car_1",
+        "reason": "converter_returned_none",
+        "gold_sql": "SELECT avg(mpg) FROM CARS_DATA WHERE Cylinders  =  4;"
+      },
+      {
+        "id": "spider_118",
+        "db_id": "car_1",
+        "reason": "converter_returned_none",
+        "gold_sql": "SELECT avg(mpg) FROM CARS_DATA WHERE Cylinders  =  4;"
+      },
+      {
+        "id": "spider_130",
+        "db_id": "car_1",
+        "reason": "converter_returned_none",
+        "gold_sql": "SELECT T1.CountryName FROM COUNTRIES AS T1 JOIN CONTINENTS AS T2 ON T1.Continent  =  T2.ContId JOIN CAR_MAKERS AS T3 ON T1.CountryId  =  T3.Country WHERE T2.Continent  =  'europe' GROUP BY T1.CountryName HAVING count(*)  >=  3;"
+      },
+      {
+        "id": "spider_135",
+        "db_id": "car_1",
+        "reason": "converter_returned_none",
+        "gold_sql": "SELECT avg(horsepower) FROM CARS_DATA WHERE YEAR  <  1980;"
+      },
+      {
+        "id": "spider_136",
+        "db_id": "car_1",
+        "reason": "converter_returned_none",
+        "gold_sql": "select avg(horsepower) from cars_data where year  <  1980;"
+      },
+      {
+        "id": "spider_138",
+        "db_id": "car_1",
+        "reason": "converter_returned_none",
+        "gold_sql": "SELECT avg(T2.edispl) FROM CAR_NAMES AS T1 JOIN CARS_DATA AS T2 ON T1.MakeId  =  T2.Id WHERE T1.Model  =  'volvo';"
+      },
+      {
+        "id": "spider_179",
+        "db_id": "flight_2",
+        "reason": "converter_returned_none",
+        "gold_sql": "SELECT Country FROM AIRLINES WHERE Airline  =  \"JetBlue Airways\""
+      },
+      {
+        "id": "spider_180",
+        "db_id": "flight_2",
+        "reason": "converter_returned_none",
+        "gold_sql": "SELECT Country FROM AIRLINES WHERE Airline  =  \"JetBlue Airways\""
+      }
+    ],
+    "elapsed_seconds": 4.4
+  },
+  "bird_dev_with_evidence": {
+    "suite": "bird_dev_with_evidence",
+    "total": 1534,
+    "verified_coverage": {
+      "v11_count": 537,
+      "v11_pct": 35.01,
+      "v12_newly_added_count": 87,
+      "v12_newly_added_pct": 5.67,
+      "v12_total_count": 624,
+      "v12_total_pct": 40.68,
+      "converter_or_exec_unresolved_count": 142,
+      "converter_or_exec_unresolved_pct": 9.26,
+      "unsupported_construct_count": 768,
+      "unsupported_construct_pct": 50.07
+    },
+    "unsupported_primary_taxonomy": {
+      "scalar_fn_or_cast": 312,
+      "schema_width_overflow": 237,
+      "case_when": 98,
+      "cte_with": 91,
+      "from_or_deep_subquery": 19,
+      "window_fn": 5,
+      "self_join_or_multi_alias": 4,
+      "complex_expr_or_agg_arith": 2
+    },
+    "unsupported_all_tags_taxonomy": {
+      "scalar_fn_or_cast": 691,
+      "schema_width_overflow": 237,
+      "case_when": 232,
+      "from_or_deep_subquery": 126,
+      "cte_with": 102,
+      "window_fn": 68,
+      "complex_expr_or_agg_arith": 46,
+      "self_join_or_multi_alias": 13
+    },
+    "models": {
+      "P3a_H9_GRPO_19M": {
+        "overall_hits": 111,
+        "overall_total": 1534,
+        "overall_ex_pct": 7.24,
+        "verified_v12_supported_hits": 92,
+        "verified_v12_supported_total": 624,
+        "conditional_ex_on_verified_v12_pct": 14.74,
+        "by_bucket": {
+          "supported_v11": {
+            "hits": 83,
+            "total": 537,
+            "ex_pct": 15.46
+          },
+          "newly_supported_v12": {
+            "hits": 9,
+            "total": 87,
+            "ex_pct": 10.34
+          },
+          "converter_or_exec_unresolved": {
+            "hits": 12,
+            "total": 142,
+            "ex_pct": 8.45
+          },
+          "unsupported_construct": {
+            "hits": 7,
+            "total": 768,
+            "ex_pct": 0.91
+          }
+        },
+        "supported_miss_taxonomy": {
+          "wrong_tables_or_join": 230,
+          "wrong_col_agg_or_value": 141,
+          "false_refusal_or_empty": 118,
+          "wrong_order_or_limit": 20,
+          "wrong_filter_or_literal": 14,
+          "wrong_group_or_having": 9
+        }
+      },
+      "P3a_H11_v12_19M_GRPO": {
+        "overall_hits": 265,
+        "overall_total": 1534,
+        "overall_ex_pct": 17.28,
+        "verified_v12_supported_hits": 218,
+        "verified_v12_supported_total": 624,
+        "conditional_ex_on_verified_v12_pct": 34.94,
+        "by_bucket": {
+          "supported_v11": {
+            "hits": 196,
+            "total": 537,
+            "ex_pct": 36.5
+          },
+          "newly_supported_v12": {
+            "hits": 22,
+            "total": 87,
+            "ex_pct": 25.29
+          },
+          "converter_or_exec_unresolved": {
+            "hits": 20,
+            "total": 142,
+            "ex_pct": 14.08
+          },
+          "unsupported_construct": {
+            "hits": 27,
+            "total": 768,
+            "ex_pct": 3.52
+          }
+        },
+        "supported_miss_taxonomy": {
+          "wrong_col_agg_or_value": 122,
+          "wrong_tables_or_join": 120,
+          "false_refusal_or_empty": 113,
+          "wrong_group_or_having": 27,
+          "wrong_order_or_limit": 15,
+          "wrong_set_op_or_subquery": 5,
+          "wrong_filter_or_literal": 3,
+          "compile_or_exec_error": 1
+        }
+      },
+      "M4_UltraBERT_v12_150M_GRPO": {
+        "overall_hits": 347,
+        "overall_total": 1534,
+        "overall_ex_pct": 22.62,
+        "verified_v12_supported_hits": 285,
+        "verified_v12_supported_total": 624,
+        "conditional_ex_on_verified_v12_pct": 45.67,
+        "by_bucket": {
+          "supported_v11": {
+            "hits": 254,
+            "total": 537,
+            "ex_pct": 47.3
+          },
+          "newly_supported_v12": {
+            "hits": 31,
+            "total": 87,
+            "ex_pct": 35.63
+          },
+          "converter_or_exec_unresolved": {
+            "hits": 20,
+            "total": 142,
+            "ex_pct": 14.08
+          },
+          "unsupported_construct": {
+            "hits": 42,
+            "total": 768,
+            "ex_pct": 5.47
+          }
+        },
+        "supported_miss_taxonomy": {
+          "false_refusal_or_empty": 122,
+          "wrong_col_agg_or_value": 91,
+          "wrong_tables_or_join": 87,
+          "wrong_order_or_limit": 17,
+          "wrong_group_or_having": 16,
+          "wrong_filter_or_literal": 6
+        }
+      },
+      "T5Gemma2_270M_SFT": {
+        "overall_hits": 408,
+        "overall_total": 1534,
+        "overall_ex_pct": 26.6,
+        "verified_v12_supported_hits": 268,
+        "verified_v12_supported_total": 624,
+        "conditional_ex_on_verified_v12_pct": 42.95,
+        "by_bucket": {
+          "supported_v11": {
+            "hits": 243,
+            "total": 537,
+            "ex_pct": 45.25
+          },
+          "newly_supported_v12": {
+            "hits": 25,
+            "total": 87,
+            "ex_pct": 28.74
+          },
+          "converter_or_exec_unresolved": {
+            "hits": 51,
+            "total": 142,
+            "ex_pct": 35.92
+          },
+          "unsupported_construct": {
+            "hits": 89,
+            "total": 768,
+            "ex_pct": 11.59
+          }
+        },
+        "supported_miss_taxonomy": {
+          "wrong_tables_or_join": 201,
+          "wrong_col_agg_or_value": 85,
+          "wrong_group_or_having": 38,
+          "wrong_order_or_limit": 22,
+          "wrong_filter_or_literal": 7,
+          "wrong_set_op_or_subquery": 3
+        }
+      },
+      "Gemma4_E2B_ZeroShot": {
+        "overall_hits": 616,
+        "overall_total": 1534,
+        "overall_ex_pct": 40.16,
+        "verified_v12_supported_hits": 339,
+        "verified_v12_supported_total": 624,
+        "conditional_ex_on_verified_v12_pct": 54.33,
+        "by_bucket": {
+          "supported_v11": {
+            "hits": 305,
+            "total": 537,
+            "ex_pct": 56.8
+          },
+          "newly_supported_v12": {
+            "hits": 34,
+            "total": 87,
+            "ex_pct": 39.08
+          },
+          "converter_or_exec_unresolved": {
+            "hits": 78,
+            "total": 142,
+            "ex_pct": 54.93
+          },
+          "unsupported_construct": {
+            "hits": 199,
+            "total": 768,
+            "ex_pct": 25.91
+          }
+        },
+        "supported_miss_taxonomy": {
+          "wrong_tables_or_join": 142,
+          "wrong_col_agg_or_value": 69,
+          "compile_or_exec_error": 49,
+          "wrong_group_or_having": 12,
+          "wrong_order_or_limit": 10,
+          "wrong_filter_or_literal": 3
+        }
+      }
+    },
+    "paired_v11_to_v12": {
+      "P3a_v11_to_v12": {
+        "overall": {
+          "both_wrong": 1240,
+          "both_right": 82,
+          "v12_gained": 183,
+          "v12_lost": 29,
+          "net_delta": 154
+        },
+        "by_bucket": {
+          "supported_v11": {
+            "both_wrong": 323,
+            "both_right": 65,
+            "v12_gained": 131,
+            "v12_lost": 18,
+            "net_delta": 113
+          },
+          "newly_supported_v12": {
+            "both_wrong": 64,
+            "v12_gained": 14,
+            "both_right": 8,
+            "v12_lost": 1,
+            "net_delta": 13
+          },
+          "converter_or_exec_unresolved": {
+            "v12_lost": 6,
+            "both_wrong": 116,
+            "v12_gained": 14,
+            "both_right": 6,
+            "net_delta": 8
+          },
+          "unsupported_construct": {
+            "both_wrong": 737,
+            "v12_gained": 24,
+            "v12_lost": 4,
+            "both_right": 3,
+            "net_delta": 20
+          }
+        }
+      }
+    },
+    "unresolved_samples": [
+      {
+        "id": "bird_46",
+        "db_id": "california_schools",
+        "reason": "converter_returned_none",
+        "gold_sql": "SELECT T2.School FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.DOC = 31 ORDER BY T1.`Enrollment (K-12)` DESC, T2.CDSCode ASC LIMIT 1"
+      },
+      {
+        "id": "bird_50",
+        "db_id": "california_schools",
+        "reason": "compiled_exec_mismatch",
+        "gold_sql": "SELECT T2.MailStreet, T2.School FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode ORDER BY T1.AvgScrMath DESC LIMIT 6, 1"
+      },
+      {
+        "id": "bird_57",
+        "db_id": "california_schools",
+        "reason": "compiled_exec_mismatch",
+        "gold_sql": "SELECT T2.Phone, T2.Ext FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode ORDER BY T1.AvgScrWrite DESC LIMIT 332, 1"
+      },
+      {
+        "id": "bird_58",
+        "db_id": "california_schools",
+        "reason": "compiled_exec_mismatch",
+        "gold_sql": "SELECT Phone, Ext, School FROM schools WHERE Zip = '95203-3704'"
+      },
+      {
+        "id": "bird_81",
+        "db_id": "california_schools",
+        "reason": "converter_returned_none",
+        "gold_sql": "SELECT T2.City, T1.`Low Grade`, T1.`School Name` FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.State = 'CA' ORDER BY T2.Latitude ASC LIMIT 1"
+      },
+      {
+        "id": "bird_86",
+        "db_id": "california_schools",
+        "reason": "converter_returned_none",
+        "gold_sql": "SELECT AdmLName1, District, County, School FROM schools WHERE CharterNum = '0040'"
+      },
+      {
+        "id": "bird_128",
+        "db_id": "financial",
+        "reason": "converter_returned_none",
+        "gold_sql": "SELECT T2.A2, COUNT(T1.client_id) FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.gender = 'F' GROUP BY T2.district_id, T2.A2 ORDER BY COUNT(T1.client_id) DESC LIMIT 9"
+      },
+      {
+        "id": "bird_131",
+        "db_id": "financial",
+        "reason": "converter_returned_none",
+        "gold_sql": "SELECT T2.A3 FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id INNER JOIN loan AS T3 ON T1.account_id = T3.account_id WHERE T3.status IN ('C', 'D') GROUP BY T2.A3 ORDER BY SUM(T3.amount) DESC LIMIT 1"
+      },
+      {
+        "id": "bird_132",
+        "db_id": "financial",
+        "reason": "converter_returned_none",
+        "gold_sql": "SELECT AVG(T4.amount) FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN account AS T3 ON T2.account_id = T3.account_id INNER JOIN loan AS T4 ON T3.account_id = T4.account_id WHERE T1.gender = 'M'"
+      },
+      {
+        "id": "bird_163",
+        "db_id": "financial",
+        "reason": "converter_returned_none",
+        "gold_sql": "SELECT T1.A2\nFROM District AS T1\nINNER JOIN Account AS T2 ON T1.District_id = T2.District_id\nINNER JOIN Loan AS T3 ON T2.Account_id = T3.Account_id\nWHERE T3.status = 'A'\nGROUP BY T1.District_id\nORDER BY COUNT(T2.Account_id) DESC\nLIMIT 1;"
+      },
+      {
+        "id": "bird_172",
+        "db_id": "financial",
+        "reason": "converter_returned_none",
+        "gold_sql": "SELECT SUM(type = 'OWNER') , SUM(type = 'DISPONENT') FROM disp WHERE account_id BETWEEN 1 AND 10"
+      },
+      {
+        "id": "bird_193",
+        "db_id": "financial",
+        "reason": "converter_returned_none",
+        "gold_sql": "SELECT T3.client_id, T2.district_id, T2.A2 FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id INNER JOIN disp AS T3 ON T1.account_id = T3.account_id WHERE T3.type = 'OWNER'"
+      },
+      {
+        "id": "bird_202",
+        "db_id": "toxicology",
+        "reason": "converter_returned_none",
+        "gold_sql": "SELECT COUNT(T.bond_id) FROM bond AS T WHERE T.bond_type = '#'"
+      },
+      {
+        "id": "bird_210",
+        "db_id": "toxicology",
+        "reason": "converter_returned_none",
+        "gold_sql": "SELECT T2.atom_id, T2.atom_id2 FROM bond AS T1 INNER JOIN connected AS T2 ON T1.bond_id = T2.bond_id WHERE T1.bond_type = '-'"
+      },
+      {
+        "id": "bird_211",
+        "db_id": "toxicology",
+        "reason": "converter_returned_none",
+        "gold_sql": "SELECT DISTINCT T1.atom_id FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id INNER JOIN connected AS T3 ON T1.atom_id = T3.atom_id WHERE T2.label = '-'"
+      }
+    ],
+    "elapsed_seconds": 49.5
+  }
+}
