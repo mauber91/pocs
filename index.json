@@ -1,5 +1,5 @@
 {
-  "revision": "d549ce6f469fcec186ebc2300a351b0771a2c8f3",
+  "revision": "9ab221f506d32c1d295f2babbf173aa9dfba9c5a",
   "projects": [
     {
       "title": "Browser personalization",
@@ -58,28 +58,28 @@
       "question": "How small can a model get and still write accurate SQL?",
       "overview": "I\u2019m testing whether a model small enough to run in a browser can translate questions into SQL on unfamiliar databases.",
       "status": "Ongoing",
-      "phase": "Phase 8b \u00b7 Value-grounded 4-suite baseline",
-      "next": "Train and evaluate T5Gemma 2 (after HF gated login) or fine-tune Gemma 4 E2B across the same four suites to test the 85%+ Full Spider and 55%+ BIRD frontier.",
-      "update": "Restoring live SQLite value grounding boosted 103.54 MB UltraBERT to 80.62% Tier-1 / 51.93% Full Spider 1.0, 67.19% Tier-1 / 44.20% Full Spider-Syn (beating 2.21B Qwen3.5-2B on Full Spider-Syn and BIRD Mini-500 No-Ev), and 18.12% BIRD Dev (+6.91 pp lift), while 21.39 MB P3a_H9 reached 76.84% Tier-1 Spider, 65.79% Tier-1 Spider-Syn and 13.95% BIRD No-Ev. Both beat 5.1B Gemma 4 E2B on Tier-1 Spider (74.1%) and Spider-Syn (57.9%); Gemma 4 E2B leads Full Spider (70.0%) and BIRD With-Ev (40.2%). All single-shot models score <=2.2% on Spider 2.0-Lite; the sealed test set remains untouched.",
+      "phase": "Phase 11 \u00b7 P0 Audit, Shipped ONNX CPU & Risk-Coverage",
+      "next": "Ship Phase 12 (P1 OSS Beta & Portfolio Kit: clean translation/execution boundary, installable 21 MB v1.2 Python + browser WASM package, SHA-256 model card, and offline walkthrough), then run Phase 13 (P2 36-run matched-backbone capacity study & fresh confirmatory holdout).",
+      "update": "Completed the Phase 11 P0 audit sprint (A2\u2013A5) across the exact shipped pure-CPU ONNX bundles with 0 DB calls during translation: 20.97 MB P3a_H11_v12 INT8 hits 63.44% Full Spider (-0.97 pp vs PyTorch Greedy; 70.41% on 757 verified v1.2 queries) at 19.93 ms end-to-end CPU p50 (45.02 ms p95) and 17.28% BIRD at 57.06 ms; 104.29 MB UltraBERT_v12 W4A32+Emb4 hits 65.96% Full Spider (-0.09 pp; 73.84% on verified v1.2, beating 5.1B Gemma 4's 72.13%) and 22.62% BIRD (45.67% on 624 verified v1.2 queries, beating 368M T5Gemma 2's 42.95%) at an honest 108.15 ms end-to-end CPU p50 (superseding the earlier 25-row 69.5 ms smoke check). At a single unified tau=0.50 refusal gate, P3a keeps 99.9% Spider coverage with 94%/86% cross-schema refusal (UltraBERT: 99.7% cov, 100%/94% refusal), and zero-retraining token-confidence gating lifts accepted Spider EX to 81.3\u201385.7% (P3a) and 86.2\u201391.4% (UltraBERT). Fail-closed split guards confirm 0 sealed-test, BIRD Dev, Spider 2.0, and unseen-schema overlaps across all 68,702 audited rows; 50.1% of BIRD remains outside v1.2 (312 scalar/cast functions, 237 wide schemas, 98 CASE, 91 CTE).",
       "figures": [
         {
-          "path": "results/charts/13_e9b_four_suite_benchmark.png",
-          "alt": "Phase 8b value-grounded four-suite comparison of 21.4 MB and 103.5 MB Pointer-IR models against 2026 zero-shot Qwen3.5, LFM2.5 and Gemma 4 E2B baselines",
-          "caption": "Phase 8b \u00b7 Value-grounded Pointer-IR beats 5.1B Gemma 4 on Tier-1 SQL and 2.2B Qwen3.5 on Full Spider-Syn, while Gemma 4 leads Full Spider and BIRD With-Ev."
+          "path": "results/charts/16_phase11_p0_credibility_audit.png",
+          "alt": "Phase 11 shipped ONNX CPU risk-coverage curves under greedy token-confidence gating and grammar coverage versus conditional execution accuracy on Spider 1.0 and BIRD Dev",
+          "caption": "Phase 11 \u00b7 Shipped ONNX CPU end-to-end benchmark & risk-coverage: 21 MB P3a (19.9 ms CPU) reaches 81.3% accepted Spider EX at 61.6% coverage, while 104 MB UltraBERT (108.2 ms CPU) beats 5.1B Gemma 4 on verified v1.2 Spider (73.8%) and 368M T5Gemma 2 on verified v1.2 BIRD (45.7%)."
         },
         {
-          "path": "results/charts/12_h10_modern_encoders_frontier.png",
-          "alt": "Phase 7 comparison of EdgeCoder, Ettin and UltraBERT (103.5 MB W4A32+Emb4) against the 21.4 MB compact SQL model",
-          "caption": "Phase 7/7b \u00b7 UltraBERT reaches 80.6% Beam-8 and compresses to 103.5 MB (78.9% CPU EX) while Phase 6 leads under 45 MB."
+          "path": "results/charts/15_e9a_t5gemma2_track_b_frontier.png",
+          "alt": "Phase 10 Track B T5Gemma 2 SFT versus GRPO across four standing SQLite suites and the complete two-track Full Spider 1.0 Pareto frontier against 2026 zero-shot LLMs",
+          "caption": "Phase 10 \u00b7 Zero-SDK T5Gemma 2 SFT (368M text / ~192 MB Q4 text-only) hits 74.2% Full Spider and 59.1% Spider-Syn\u2014beating 5.1B Gemma 4 E2B\u2014while raw-SQL GRPO drifts (-5.7 to -7.7 pp) and Track A retains faster CPU latency and 100% schema grounding."
         },
         {
-          "path": "results/charts/11_h9_expanded_schemas_mbr.png",
-          "alt": "Phase 6 results comparing SQL accuracy after schema expansion and consensus decoding",
-          "caption": "Phase 6 \u00b7 Training on 16,350 schemas and comparing decoding methods."
+          "path": "results/charts/09_sealed_test_capstone.png",
+          "alt": "One-shot unsealed held-out test set comparison from 0M heuristic to 26.4B Inkling-2-Mini with 95% bootstrap confidence intervals",
+          "caption": "v2 Capstone \u00b7 One-shot sealed test across 3 unseen domains (84 clustered SQL families, frozen) where 21.4 MB CPU P3a reaches 98.8% of 26.4B Inkling executable accuracy."
         }
       ],
       "id": "tiny-text-to-sql",
-      "updated": 1798819463000,
+      "updated": 1798865912000,
       "brief": true,
       "protocol": true
     },
