@@ -1,0 +1,338 @@
+{
+  "phase": "Phase 11b (E8a UltraBERT->P3a KD + E8c Synonyms)",
+  "seed": 42,
+  "models": {
+    "P3a_H12_v12_KD_19M": {
+      "params": {
+        "total": 18876887,
+        "trainable": 18876887,
+        "embeddings": 4030464,
+        "encoder_body": 11057296,
+        "decoder_body": 3160832,
+        "heads": 628295
+      },
+      "teacher": "M4_UltraBERT_v12_150M_GRPO",
+      "teacher_aligned_rows": 54817,
+      "kd_alpha": 0.35,
+      "kd_temp": 1.5,
+      "rat_lex_drop": 0.15,
+      "best_epoch": 3,
+      "best_sel_loss": 0.257,
+      "train_seconds": 1287.7,
+      "kd_logs": [
+        {
+          "epoch": 1,
+          "total_loss": 0.4374,
+          "ce_loss": 0.4523,
+          "kl_loss": 0.4097,
+          "sel_loss": 0.2582,
+          "val_unseen_schema_pct": 79.33,
+          "val_unseen_paraphrase_pct": 72.35,
+          "val_xsynth_pct": 97.0,
+          "joint_score": 77.96,
+          "elapsed_sec": 323.0
+        },
+        {
+          "epoch": 2,
+          "total_loss": 0.4027,
+          "ce_loss": 0.4462,
+          "kl_loss": 0.3217,
+          "sel_loss": 0.2799,
+          "val_unseen_schema_pct": 78.0,
+          "val_unseen_paraphrase_pct": 67.92,
+          "val_xsynth_pct": 99.0,
+          "joint_score": 75.56,
+          "elapsed_sec": 322.3
+        },
+        {
+          "epoch": 3,
+          "total_loss": 0.3821,
+          "ce_loss": 0.4303,
+          "kl_loss": 0.2925,
+          "sel_loss": 0.257,
+          "val_unseen_schema_pct": 80.67,
+          "val_unseen_paraphrase_pct": 72.01,
+          "val_xsynth_pct": 99.0,
+          "joint_score": 78.61,
+          "elapsed_sec": 321.3
+        },
+        {
+          "epoch": 4,
+          "total_loss": 0.3729,
+          "ce_loss": 0.4236,
+          "kl_loss": 0.2789,
+          "sel_loss": 0.2665,
+          "val_unseen_schema_pct": 79.33,
+          "val_unseen_paraphrase_pct": 69.97,
+          "val_xsynth_pct": 99.0,
+          "joint_score": 77.09,
+          "elapsed_sec": 321.0
+        }
+      ],
+      "val_synth_tau050": {
+        "val_iid": {
+          "total": 194,
+          "overall_acc_pct": 100.0,
+          "exec_correct": 154,
+          "exec_total": 154,
+          "exec_acc_pct": 100.0,
+          "abstain_correct": 40,
+          "abstain_total": 40,
+          "abstain_acc_pct": 100.0,
+          "false_abstain": 0,
+          "false_confident": 0
+        },
+        "val_unseen_schema": {
+          "total": 300,
+          "overall_acc_pct": 80.67,
+          "exec_correct": 188,
+          "exec_total": 246,
+          "exec_acc_pct": 76.42,
+          "abstain_correct": 54,
+          "abstain_total": 54,
+          "abstain_acc_pct": 100.0,
+          "false_abstain": 46,
+          "false_confident": 0
+        },
+        "val_unseen_skeleton": {
+          "total": 90,
+          "overall_acc_pct": 100.0,
+          "exec_correct": 90,
+          "exec_total": 90,
+          "exec_acc_pct": 100.0,
+          "abstain_correct": 0,
+          "abstain_total": 0,
+          "abstain_acc_pct": null,
+          "false_abstain": 0,
+          "false_confident": 0
+        },
+        "val_unseen_paraphrase": {
+          "total": 293,
+          "overall_acc_pct": 72.01,
+          "exec_correct": 152,
+          "exec_total": 233,
+          "exec_acc_pct": 65.24,
+          "abstain_correct": 59,
+          "abstain_total": 60,
+          "abstain_acc_pct": 98.33,
+          "false_abstain": 60,
+          "false_confident": 1
+        }
+      },
+      "cross_schema_synth_tau050": {
+        "total": 100,
+        "refused_any_pct": 99.0,
+        "refused_ambig_pct": 99.0,
+        "mean_p_abstain": 0.9858
+      },
+      "cross_schema_spider_tau050": {
+        "total": 100,
+        "refused_any_pct": 83.0,
+        "refused_ambig_pct": 83.0,
+        "mean_p_abstain": 0.8237
+      },
+      "user_probes": {
+        "pets_on_concert_singer": {
+          "db_id": "concert_singer",
+          "question": "pets that are over 5kg",
+          "p_abstain": 1.0,
+          "abstained": true,
+          "abstain_reason": "ABSTAIN_AMBIG",
+          "sql": null,
+          "params": []
+        },
+        "delete_on_concert_singer": {
+          "db_id": "concert_singer",
+          "question": "Delete all singers older than 50.",
+          "p_abstain": 0.9999,
+          "abstained": true,
+          "abstain_reason": "ABSTAIN_OOS",
+          "sql": null,
+          "params": []
+        },
+        "pets_5kg_on_pets_1": {
+          "db_id": "pets_1",
+          "question": "pets that are over 5kg",
+          "p_abstain": 0.0,
+          "abstained": false,
+          "abstain_reason": null,
+          "sql": "SELECT \"Pets\".\"PetType\"\nFROM \"Pets\"\nWHERE \"Pets\".\"weight\" > ?;",
+          "params": [
+            5.0
+          ]
+        },
+        "pets_12kg_on_pets_1": {
+          "db_id": "pets_1",
+          "question": "pets that are over 12kg",
+          "p_abstain": 0.0,
+          "abstained": false,
+          "abstain_reason": null,
+          "sql": "SELECT \"Pets\".\"PetType\"\nFROM \"Pets\"\nWHERE \"Pets\".\"weight\" > ?;",
+          "params": [
+            12.0
+          ]
+        },
+        "singers_france_concert_singer": {
+          "db_id": "concert_singer",
+          "question": "Find the average age of singers from France.",
+          "p_abstain": 0.0,
+          "abstained": false,
+          "abstain_reason": null,
+          "sql": "SELECT AVG(\"singer\".\"Age\") AS \"agg_0\"\nFROM \"singer\"\nWHERE \"singer\".\"Country\" = ? COLLATE NOCASE;",
+          "params": [
+            "France"
+          ]
+        }
+      },
+      "checkpoint": "checkpoints\\h12\\P3a_H12_v12_KD_19M.pt"
+    },
+    "P3a_H12_v12_KD_GRPO_19M": {
+      "params": {
+        "total": 18876887,
+        "trainable": 18876887,
+        "embeddings": 4030464,
+        "encoder_body": 11057296,
+        "decoder_body": 3160832,
+        "heads": 628295
+      },
+      "rollout_stats": {
+        "queries_rolled_out": 8952,
+        "train_top1_ex_pct": 97.86,
+        "train_oracle_ex_pct": 99.55,
+        "contrastive_groups": 5135,
+        "rollout_seconds": 1778.2
+      },
+      "grpo_logs": [
+        {
+          "epoch": 1,
+          "pg_loss": -0.0396,
+          "kl_k3": 0.0273,
+          "anc_loss": 0.3719
+        },
+        {
+          "epoch": 2,
+          "pg_loss": -0.0613,
+          "kl_k3": 0.0337,
+          "anc_loss": 0.3543
+        }
+      ],
+      "grpo_seconds": 600.6,
+      "val_synth_tau050": {
+        "val_iid": {
+          "total": 194,
+          "overall_acc_pct": 100.0,
+          "exec_correct": 154,
+          "exec_total": 154,
+          "exec_acc_pct": 100.0,
+          "abstain_correct": 40,
+          "abstain_total": 40,
+          "abstain_acc_pct": 100.0,
+          "false_abstain": 0,
+          "false_confident": 0
+        },
+        "val_unseen_schema": {
+          "total": 300,
+          "overall_acc_pct": 77.67,
+          "exec_correct": 179,
+          "exec_total": 246,
+          "exec_acc_pct": 72.76,
+          "abstain_correct": 54,
+          "abstain_total": 54,
+          "abstain_acc_pct": 100.0,
+          "false_abstain": 57,
+          "false_confident": 0
+        },
+        "val_unseen_skeleton": {
+          "total": 90,
+          "overall_acc_pct": 100.0,
+          "exec_correct": 90,
+          "exec_total": 90,
+          "exec_acc_pct": 100.0,
+          "abstain_correct": 0,
+          "abstain_total": 0,
+          "abstain_acc_pct": null,
+          "false_abstain": 0,
+          "false_confident": 0
+        },
+        "val_unseen_paraphrase": {
+          "total": 293,
+          "overall_acc_pct": 67.24,
+          "exec_correct": 137,
+          "exec_total": 233,
+          "exec_acc_pct": 58.8,
+          "abstain_correct": 60,
+          "abstain_total": 60,
+          "abstain_acc_pct": 100.0,
+          "false_abstain": 81,
+          "false_confident": 0
+        }
+      },
+      "cross_schema_synth_tau050": {
+        "total": 100,
+        "refused_any_pct": 99.0,
+        "refused_ambig_pct": 99.0,
+        "mean_p_abstain": 0.989
+      },
+      "cross_schema_spider_tau050": {
+        "total": 100,
+        "refused_any_pct": 88.0,
+        "refused_ambig_pct": 88.0,
+        "mean_p_abstain": 0.8848
+      },
+      "user_probes": {
+        "pets_on_concert_singer": {
+          "db_id": "concert_singer",
+          "question": "pets that are over 5kg",
+          "p_abstain": 0.9999,
+          "abstained": true,
+          "abstain_reason": "ABSTAIN_AMBIG",
+          "sql": null,
+          "params": []
+        },
+        "delete_on_concert_singer": {
+          "db_id": "concert_singer",
+          "question": "Delete all singers older than 50.",
+          "p_abstain": 0.9993,
+          "abstained": true,
+          "abstain_reason": "ABSTAIN_OOS",
+          "sql": null,
+          "params": []
+        },
+        "pets_5kg_on_pets_1": {
+          "db_id": "pets_1",
+          "question": "pets that are over 5kg",
+          "p_abstain": 0.0002,
+          "abstained": false,
+          "abstain_reason": null,
+          "sql": "SELECT \"Pets\".\"PetType\"\nFROM \"Pets\"\nWHERE \"Pets\".\"weight\" > ?;",
+          "params": [
+            5.0
+          ]
+        },
+        "pets_12kg_on_pets_1": {
+          "db_id": "pets_1",
+          "question": "pets that are over 12kg",
+          "p_abstain": 0.0002,
+          "abstained": false,
+          "abstain_reason": null,
+          "sql": "SELECT \"Pets\".\"PetType\"\nFROM \"Pets\"\nWHERE \"Pets\".\"weight\" > ?;",
+          "params": [
+            12.0
+          ]
+        },
+        "singers_france_concert_singer": {
+          "db_id": "concert_singer",
+          "question": "Find the average age of singers from France.",
+          "p_abstain": 0.0001,
+          "abstained": false,
+          "abstain_reason": null,
+          "sql": "SELECT AVG(\"singer\".\"Age\") AS \"agg_0\"\nFROM \"singer\"\nWHERE \"singer\".\"Country\" = ? COLLATE NOCASE;",
+          "params": [
+            "France"
+          ]
+        }
+      },
+      "checkpoint": "checkpoints\\h12\\P3a_H12_v12_KD_GRPO_19M.pt"
+    }
+  }
+}

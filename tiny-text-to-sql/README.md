@@ -1,6 +1,6 @@
 # Tiny schema-conditioned English-to-SQL models
 
-**Status:** active research (Phases 1–11 verified; `P0` single-artifact ONNX CPU & audit sprint complete; Phase 12 OSS Beta next) · **Last revised:** 2027-01-02  
+**Status:** active research (Phases 1–11b verified; `20.97 MB` `P3a_H12` ties `104 MB` UltraBERT CPU at `66.0%` Full Spider & beats `5.1B` Gemma 4 on Full Spider-Syn at `57.1%`; Phase 12 OSS Beta next) · **Last revised:** 2027-01-02  
 [Experimental plan](EXPERIMENTS.md) · [Technical Audit & Action Plan](AUDIT.md) · [Version 2 (Episode 2)](v2/README.md) · [v2 Report](v2/REPORT.md) · [Developer integration guide](INTEGRATION_GUIDE.md) · [Lab journal](journal/README.md)
 
 ## Central research question
@@ -87,7 +87,7 @@ Based on Phases 1–7 empirical results ([v2/REPORT.md](v2/REPORT.md), [Journal 
 | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | --- |
 | **Nano** *(legacy H6)* | `S2_9M` | `9.12M` | `10.56 MB` INT8 | `7.3 ms` | `43.2%` CPU | `31.6%` CPU | `13.3%` | — | Minimum-viable size PoC |
 | **Mini** *(Browser-Light)* | **`S4_H8_13M_KD`** | `13.07M` | **`14.95 MB`** INT8 | **`11.4 ms`** | `62.3%` CPU / **`66.9%`** EG-B4 | `52.6%` / `55.8%` | `90.0%` | `99% / 92%` | Ultra-light browser / mobile embeds |
-| **Small** *(Flagship Browser/CPU · v1.2)* | **`P3a_H11_v12_19M_GRPO`** | `18.88M` | **`20.97 MB`** INT8 | **`19.9 ms` E2E** *(Spider `p50`; `57.1 ms` BIRD)* | **`63.4%` CPU** / `65.0%` B8 (`70.4%` v1.2-sup) | **`54.0%` CPU** / `55.7%` B8 (`65.6%` T1) | **`100.0%`** | `94% / 86%` *(at unified `tau=0.50`)* | **Flagship embedded CPU / browser WASM (`81.3%` accepted Spider EX @ `61.6%` cov)** |
+| **Small** *(Flagship Browser/CPU · v1.2 H12)* | **`P3a_H12_v12_KD_GRPO`** *(+ `H12_KD`)* | `18.88M` | **`20.97 MB`** INT8 | **`19.5 ms` E2E** *(Spider `p50`; `57.4 ms` BIRD · `0` DB calls)* | **`66.0%` CPU** / **`77.7%` T1** *(ties `104 MB` UltraBERT CPU!)* | **`55.8%` CPU** / **`57.1%` (`H12_KD`, > `5.1B` Gemma 4!)** | **`100.0%`** | **`98% / 87%`** *(at unified `tau=0.50`)* | **Flagship embedded CPU / browser WASM (`20.1%` BIRD CPU; `82.6%` accepted Spider EX @ `57%` cov)** |
 | **Base** *(Desktop CPU · v1.2)* | **`M4_UltraBERT_v12_150M_GRPO`** | `163.40M` | **`104.29 MB`** `W4A32+Emb4` | **`108.2 ms` E2E** *(Spider `p50`; `279.9 ms` BIRD)* | **`66.0%` CPU** / `68.9%` B8 (`73.8%` v1.2-sup) | **`51.4%` CPU** / `54.1%` B8 (`65.3%` T1) | **`100.0%`** | **`100% / 94%`** *(at unified `tau=0.50`)* | **Local desktop CPU (`22.6%` BIRD CPU / `45.7%` v1.2-sup; `86.2%` accepted Spider EX @ `54.6%` cov)** |
 | *Reference LLM* | *`Inkling-2-Mini`* | *`26.4B`* | *`16,845 MB` NVFP4 (GPU)* | *`10,716 ms`* | *`78.0%` (p150)* | *`75.3%` (p150)* | *`77.8%`* | — | *Upper-bound general LLM comparator* |
 

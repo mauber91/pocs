@@ -326,3 +326,30 @@ Measured the **exact shipped ONNX CPU bundles** (`4` intra-op CPU threads, Greed
 - **Fail-Closed Split Guard & Provenance Manifest (`A3`, `split_provenance_manifest.json`):** Centralized `tiny_text_to_sql/split_guard.py` (tested by `3/3` fixture tests in `tests/test_split_guard.py`) wired into both `build_h11_v12_corpus.py` and `build_e9a_t5gemma_corpus.py`, confirming **`0` overlaps with `test_sealed.jsonl` (`sha256: 66c70643...`), `0` overlaps with BIRD Dev / Spider 2.0 / synthetic unseen splits**, and `0` dev DB/table-set leakage across all `68,702` audited rows.
 
 ![Phase 11 P0 Credibility Audit — Risk-Coverage & Grammar Decomposition](../results/charts/16_phase11_p0_credibility_audit.png)
+
+---
+
+## Addendum — Phase 11b (`E8a` + `E8c` + Adaptive ONNX CPU): Upgrading the Flagship `21 MB` Browser Model at `0 MB` Extra Size (`2027-01-02`)
+
+*Closing `P3a_H11_v12`'s synonym gap, Greedy compile-error loss, and `UltraBERT` distillation gap BEFORE Phase 12 OSS Beta packaging — adding **`0.00 MB`** to the deployed `20.97 MB` ONNX INT8 bundle and keeping **`0` DB calls during translation** (`test_sealed.jsonl` remains permanently frozen).*
+
+1. **High-Precision `E8c` Synonym Augmentation (`build_e8c_synonym_corpus.py`):** First-pass `Qwen3.5-2B` rewrites revealed prompt-example leakage (`"vocalist"` leaking into unrelated schemas) and occasional entity swaps (`album → artist`). Upgrading to offline `google/gemma-4-E2B-it` (`5.1B`) with a zero-example-leakage schema-conditioned prompt, exact `LIT_SPAN(s,e)` re-alignment, fail-closed `split_guard.py` (`5` blocked), and a frozen `M4_UltraBERT_v12` round-trip semantic NLL filter (rejecting `215` drifted rewrites like `youngest → lowest hire date`) produced **`9,723` clean, compile-verified synonym paraphrases** (`4,396` Spider + `2,786` BIRD + `2,541` Gretel, `93.6%` keep rate).
+2. **Cross-Architecture `E8a` Soft-Logit KD (`UltraBERT_v12 → P3a_H12`) + Orig/Synonym GRPO (`train_h12_e8a_e8c_browser_champion.py`):** Leveraging Pointer-IR's tokenizer-invariant dynamic action space (`54,817/54,817` exact 1-to-1 aligned steps across ModernBERT BPE and ELECTRA WordPiece), we cached frozen `M4_UltraBERT_v12` top-8 logits, distilled into `18.88M` `P3a_H12_v12_KD` (`kd_alpha=0.35`, `T=1.5`, `rat_lex_drop=0.15`, `val_unseen_schema=80.67%`, `val_unseen_paraphrase=72.01%` `+5.46 pp`), and ran Stage 2 SQLite GRPO (`5,135` contrastive groups across original + synonym Spider Train, `kl_k3=0.0337`).
+3. **Zero-DB-Call Adaptive Compile-Verified ONNX CPU (`tiny_text_to_sql/onnx_runner.py`):** Runs fast Greedy first (`0 ms` overhead on `97–98%` of Spider queries) and ONLY triggers pure-CPU Beam-4 over the already-computed encoder memory when Greedy raises `CompileError`, plus in-memory `DBValueIndex` literal snapping (`0` SQLite execution calls).
+
+| Exact Shipped `20.97 MB` Pure-CPU ONNX INT8 Configuration (`0` DB Calls) | Spider 1.0 Full (`1,034`) / T1 (`583`) | Spider 1.0 E2E `p50` | Spider-Syn Full (`1,034`) / T1 (`570`) | BIRD With-Ev (`1,534`) *(Mini-500)* | BIRD Mini-500 No-Ev | Valid SQL (Sp / Syn / BIRD) | Unified `tau=0.50` Safety (`xSy`/`xSp`) |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `P3a_H11_v12` Greedy *(Phase 11 baseline)* | `63.44%` / `75.13%` | `19.93 ms` | `53.97%` / `65.61%` | `17.28%` *(`9.2%`)* | `7.20%` | `92.2% / 90.2% / 75.1%` | `94% / 86%` |
+| `P3a_H11_v12` + Adaptive B4 & Snap *(runtime-only)* | `64.41%` / `75.81%` | `19.50 ms` | `55.22%` / `66.32%` | `18.77%` *(`10.4%`)* | `8.20%` | `94.0% / 92.9% / 81.6%` | `94% / 86%` |
+| `P3a_H12_v12_KD` Greedy *(training-only)* | `64.22%` / `75.99%` | `17.94 ms` | `55.51%` / `66.49%` | `18.51%` *(`11.4%`)* | `8.40%` | `92.0% / 91.2% / 75.8%` | `97% / 82%` |
+| **`P3a_H12_v12_KD` + Adaptive B4 & Snap** | **`65.38%`** / `76.67%` | **`19.28 ms`** | **`57.06%`** / **`67.37%`** | **`20.01%`** *(`12.6%`)* | **`9.60%`** | **`95.0%` / `94.2%` / `82.5%`** | `97% / 82%` |
+| `P3a_H12_v12_KD_GRPO` Greedy | `65.09%` / `76.84%` | `18.13 ms` | `54.74%` / `66.14%` | `18.32%` *(`10.2%`)* | `8.40%` | `92.2% / 91.5% / 75.2%` | **`98% / 87%`** |
+| **`P3a_H12_v12_KD_GRPO` + Adaptive B4 & Snap** | **`65.96%`** / **`77.70%`** | **`19.45 ms`** | **`55.80%`** / `67.19%` | **`20.14%`** *(`11.4%`)* | `9.00%` | `93.9% / 93.8% / 81.8%` | **`98% / 87%`** |
+| *Ref: `M4_UltraBERT_v12` (`104.3 MB` ONNX CPU Greedy)* | *`65.96%` / `79.25%`* | *`108.15 ms`* | *`51.35%` / `65.26%`* | *`22.62%` (`14.0%`)* | *`10.60%`* | *`92.1% / 91.2% / 74.3%`* | *`100% / 94%`* |
+| *Ref: `Gemma4_E2B_ZeroShot` (`5.10B` / `~2.73 GB` GPU)* | *`70.02%` / `74.10%`* | *`875 ms` GPU* | *`56.58%` / `57.89%`* | *`40.16%` (`29.2%`)* | *`17.60%`* | *`96.1% / 94.9% / 79.8%`* | — |
+
+![Phase 11b H12 Browser Flagship Zero-Byte Upgrade](../results/charts/17_phase11b_h12_e8a_e8c_browser_flagship.png)
+
+- **Standout Results ([Journal Entry `#024`](../journal/024-phase11b-e8a-e8c-ultrabert-kd-synonyms-and-adaptive-onnx-cpu.md)):**
+  - **`20.97 MB` `P3a_H12_v12_KD_GRPO` + Adaptive (`19.45 ms` CPU) ties `104.29 MB` `UltraBERT_v12` ONNX CPU on Full Spider (`65.96%` vs `65.96%`) at `5.0×` smaller size and `5.6×` faster CPU latency**, sets a new `21 MB` Tier-1 record (`77.70%`), lifts BIRD With-Ev `+2.86 pp` to `20.14%`, and boosts unified `tau=0.50` refusal safety to **`98% / 87%`** (`82.6%` accepted Spider EX at `56.7%` cov under `c≥0.95`).
+  - **`20.97 MB` `P3a_H12_v12_KD` + Adaptive (`19.28 ms` CPU) beats `5.10B` `Gemma 4 E2B` on Full Spider-Syn (`57.06%` vs `56.58%`) at `270×` fewer parameters**, sets a new Track A CPU Tier-1 Spider-Syn record (`67.37%`), and ties `2.21B` `Qwen3.5-2B` on BIRD Mini-500 No-Ev (`9.60%`) — revealing a clean KD-vs-GRPO trade-off (pure KD maximizes unseen synonym/paraphrase generalization, while Spider GRPO boosts Spider EX and cross-Spider refusal `+5 pp`).

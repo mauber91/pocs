@@ -2256,6 +2256,138 @@ def chart_15_phase11_p0_audit(a2_a5: Dict[str, Any], a4: Dict[str, Any]) -> Path
     return out
 
 
+def chart_16_phase11b_h12_browser_flagship(
+    a2_a5: Dict[str, Any],
+    h12: Dict[str, Any],
+    four_suite: Dict[str, Any],
+) -> Path:
+    """Phase 11b (E8a UltraBERT KD + E8c Synonyms + Adaptive Compile-Verified ONNX CPU): Zero-Byte Upgrade."""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(17.6, 6.9), dpi=300, gridspec_kw={"width_ratios": [1.38, 1.0]})
+
+    h11_g = a2_a5["models"]["P3a_H11_v12_19M_GRPO"]["suites"]
+    ub_g = a2_a5["models"]["M4_UltraBERT_v12_150M_GRPO"]["suites"]
+    r = h12["runs"]
+    h11_a = r["P3a_H11_v12_adaptive_b4_snap"]["suites"]
+    kd_a = r["P3a_H12_v12_KD_adaptive_b4_snap"]["suites"]
+    gr_a = r["P3a_H12_v12_GRPO_adaptive_b4_snap"]["suites"]
+    g4 = four_suite["models"]["Gemma4_E2B_ZeroShot"]
+
+    cats = [
+        "Full Spider 1.0\n(n=1,034)",
+        "Spider 1.0 Tier-1\n(n=583)",
+        "Full Spider-Syn\n(n=1,034)",
+        "BIRD Dev With-Ev\n(n=1,534)",
+    ]
+    def _v_cpu(s):
+        return [s["spider_dev"]["full_ex_pct"], s["spider_dev"]["tier1_ex_pct"], s["spider_syn"]["full_ex_pct"], s["bird_with_evidence"]["ex_pct"]]
+
+    v_h11g = _v_cpu(h11_g)
+    v_h11a = _v_cpu(h11_a)
+    v_kda = _v_cpu(kd_a)
+    v_gra = _v_cpu(gr_a)
+    v_ubg = _v_cpu(ub_g)
+    v_g4 = [g4["spider_dev"]["full_ex_pct"], g4["spider_dev"]["tier1_ex_pct"], g4["spider_syn"]["full_ex_pct"], g4["bird_dev"]["with_evidence"]["ex_pct"]]
+
+    x = np.arange(len(cats))
+    w = 0.135
+    ax1.bar(x - 2.5 * w, v_h11g, width=w, color="#A7F3D0", edgecolor="#059669", lw=0.7, label="P3a H11 Greedy (21.0 MB · 19.9 ms CPU)", zorder=3)
+    ax1.bar(x - 1.5 * w, v_h11a, width=w, color="#34D399", edgecolor="#059669", lw=0.7, label="P3a H11 + Adaptive B4 & Snap (21.0 MB · 19.5 ms)", zorder=3)
+    bk = ax1.bar(x - 0.5 * w, v_kda, width=w, color="#0D9488", edgecolor="#134E4A", lw=0.9, label="P3a H12 KD + Adaptive (21.0 MB · 19.3 ms CPU)", zorder=3)
+    bg_p = ax1.bar(x + 0.5 * w, v_gra, width=w, color="#059669", edgecolor="#064E3B", lw=1.0, label="P3a H12 KD+GRPO + Adaptive (21.0 MB · 19.5 ms CPU)", zorder=3)
+    bu = ax1.bar(x + 1.5 * w, v_ubg, width=w, color="#1D4ED8", edgecolor="#1E3A8A", lw=0.8, label="UltraBERT v1.2 Greedy (104.3 MB · 108.2 ms CPU)", zorder=3)
+    bg4 = ax1.bar(x + 2.5 * w, v_g4, width=w, color="#1E293B", hatch="//", edgecolor="#000000", lw=0.8, label="Gemma 4 E2B Zero-Shot (5.1B / ~2.73 GB GPU)", zorder=3)
+
+    for bars, col, yoff in [(bk, "#115E59", 1.0), (bg_p, "#064E3B", 3.4), (bu, "#1E3A8A", 1.0), (bg4, "#0F172A", 1.0)]:
+        for bi, bar in enumerate(bars):
+            h = bar.get_height()
+            extra = yoff if (col == "#064E3B" and bi in (0, 3)) else 1.0
+            ax1.text(bar.get_x() + bar.get_width() / 2, h + extra, f"{h:.1f}%", ha="center", va="bottom", fontsize=6.2, fontweight="bold", color=col)
+
+    ax1.annotate(
+        "21 MB Ties 104 MB CPU!\n(66.0% at 5.6x faster CPU!)",
+        xy=(0 + 0.5 * w, v_gra[0] + 6.5), xytext=(0.10, 96.0),
+        ha="center", fontsize=7.4, fontweight="bold", color="#065F46",
+        bbox=dict(boxstyle="round,pad=0.24", fc="#ECFDF5", ec="#059669", lw=1.0),
+        arrowprops=dict(arrowstyle="->", color="#065F46", lw=1.1),
+    )
+    ax1.annotate(
+        "21 MB BEATS 5.1B Gemma 4!\n(57.1% vs 56.6% Full Syn!)",
+        xy=(2 - 0.5 * w, v_kda[2] + 5.0), xytext=(2.02, 92.0),
+        ha="center", fontsize=7.5, fontweight="bold", color="#115E59",
+        bbox=dict(boxstyle="round,pad=0.24", fc="#F0FDFA", ec="#0D9488", lw=1.0),
+        arrowprops=dict(arrowstyle="->", color="#115E59", lw=1.1),
+    )
+    ax1.annotate(
+        "BIRD CPU: +2.9 pp!\n(17.3% -> 20.1%, 0 DB calls)",
+        xy=(3 + 0.5 * w, v_gra[3] + 6.5), xytext=(2.95, 68.0),
+        ha="center", fontsize=7.2, fontweight="bold", color="#065F46",
+        bbox=dict(boxstyle="round,pad=0.24", fc="#ECFDF5", ec="#059669", lw=1.0),
+        arrowprops=dict(arrowstyle="->", color="#065F46", lw=1.1),
+    )
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(cats, fontsize=8.3, fontweight="bold")
+    ax1.set_ylabel("Official Real SQLite Execution Accuracy (%)")
+    ax1.set_ylim(0, 110)
+    ax1.set_title("Phase 11b (E8a UltraBERT KD + E8c Synonyms + Adaptive B4): Zero-Byte Upgrade\n(Exact 20.97 MB ONNX INT8 Pure CPU · 0 DB Calls · Unified tau=0.50 Safety: 98% / 87%)", fontsize=10.0)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=2, fontsize=7.2)
+    ax1.set_axisbelow(True)
+
+    # --- Right Panel: Pure-CPU End-to-End Latency vs Full Spider & Spider-Syn EX ---
+    # Compare pure-CPU deployed artifacts on exact E2E p50 latency!
+    t5s = four_suite["models"]["T5Gemma2_270M_SFT"]
+    pts_sp = [
+        ("P3a H11 Greedy\n(21.0 MB)", 19.93, h11_g["spider_dev"]["full_ex_pct"], "#6EE7B7", "o", (10, -14)),
+        ("P3a H12 GRPO+Adp\n(21.0 MB · 19.5 ms)", 19.45, gr_a["spider_dev"]["full_ex_pct"], "#059669", "*", (10, 8)),
+        ("UltraBERT v1.2\n(104.3 MB · 108 ms)", 108.15, ub_g["spider_dev"]["full_ex_pct"], "#1D4ED8", "s", (9, -8)),
+        ("T5Gemma2 SFT\n(737 MB BF16 · 1.11 s)", 1107.9, t5s["spider_dev"]["full_ex_pct"], "#7C3AED", "D", (-102, 8)),
+    ]
+    pts_syn = [
+        ("P3a H12 KD+Adp\n(21.0 MB · 19.0 ms)", 18.97, kd_a["spider_syn"]["full_ex_pct"], "#0D9488", "*", (10, -18)),
+        ("UltraBERT v1.2 Syn\n(104.3 MB · 106 ms)", 105.54, ub_g["spider_syn"]["full_ex_pct"], "#60A5FA", "s", (9, -12)),
+        ("T5Gemma2 SFT Syn\n(1.11 s CPU)", 1107.9, t5s["spider_syn"]["full_ex_pct"], "#C4B5FD", "D", (-92, -30)),
+    ]
+
+    ax2.plot([19.45, 1107.9], [gr_a["spider_dev"]["full_ex_pct"], t5s["spider_dev"]["full_ex_pct"]],
+             linestyle="--", color="#065F46", lw=1.4, alpha=0.65, label="Full Spider 1.0 Pure-CPU Frontier", zorder=2)
+    ax2.plot([18.97, 1107.9], [kd_a["spider_syn"]["full_ex_pct"], t5s["spider_syn"]["full_ex_pct"]],
+             linestyle=":", color="#0D9488", lw=1.4, alpha=0.75, label="Full Spider-Syn Pure-CPU Frontier", zorder=2)
+    ax2.axhline(g4["spider_syn"]["full_ex_pct"], color="#1E293B", linestyle="-.", lw=1.0, alpha=0.55, label="5.1B Gemma 4 E2B Full Syn (56.6% GPU)")
+
+    for lbl, ms, ex, col, mk, (dx, dy) in pts_sp + pts_syn:
+        sz = 230 if mk == "*" else 90
+        ax2.scatter([ms], [ex], s=sz, c=col, marker=mk, edgecolors="#0F172A", linewidths=1.0, zorder=4)
+        ax2.annotate(f"{lbl}\n{ex:.1f}%", xy=(ms, ex), xytext=(dx, dy), textcoords="offset points",
+                     fontsize=7.0, fontweight="bold" if mk == "*" else "normal", color="#0F172A")
+
+    summary_box = (
+        "Phase 11b Takeaway (Exact 20.97 MB Bundle · 0 MB Added):\n"
+        "• P3a_H12_GRPO+Adaptive: 66.0% Full Spider (ties 104 MB UltraBERT at 5.6x faster CPU!)\n"
+        "• P3a_H12_KD+Adaptive: 57.1% Full Syn (beats 5.1B Gemma 4!), 80.7% accepted Spider EX @ 66.7% cov"
+    )
+    ax2.text(
+        0.50, -0.32, summary_box, transform=ax2.transAxes, ha="center", va="top",
+        fontsize=6.6, fontweight="bold", color="#1E293B",
+        bbox=dict(boxstyle="round,pad=0.28", fc="#F8FAFC", ec="#94A3B8", lw=0.9),
+    )
+
+    ax2.set_xscale("log")
+    ax2.set_xlim(10, 2600)
+    ax2.set_ylim(45, 81)
+    ax2.xaxis.set_major_formatter(mticker.FuncFormatter(lambda v, _: f"{int(v):,} ms"))
+    ax2.set_xlabel("Measured Pure-CPU End-to-End p50 Latency (ms, Log Scale)")
+    ax2.set_ylabel("Full Official Execution Accuracy (n=1,034, %)")
+    ax2.set_title("Pure-CPU Speed vs. Accuracy Frontier (Full Spider & Spider-Syn)\n(21 MB Flagship Runs 5.6x Faster Than UltraBERT & 57x Faster Than T5Gemma 2)", fontsize=10.0)
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15), ncol=1, fontsize=7.2)
+    ax2.set_axisbelow(True)
+
+    fig.tight_layout()
+    out = OUT_DIR / "17_phase11b_h12_e8a_e8c_browser_flagship.png"
+    fig.savefig(out, bbox_inches="tight")
+    plt.close(fig)
+    return out
+
+
 def main() -> None:
     _setup_style()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -2283,6 +2415,7 @@ def main() -> None:
     four_suite = _load("four_suite_benchmark_results.json")
     a2_a5 = _load("a2_a5_shipped_onnx_cpu_report.json")
     a4 = _load("a4_grammar_coverage_decomposition.json")
+    h12 = _load("h12_e8a_e8c_onnx_cpu_report.json")
 
     paths = [
         chart_01_synthetic_before_after(p0, pilot, h6, h6_onnx, inkling),
@@ -2300,6 +2433,7 @@ def main() -> None:
         chart_13_h11_pointer_ir_v12(four_suite),
         chart_14_e9a_t5gemma2_frontier(four_suite),
         chart_15_phase11_p0_audit(a2_a5, a4),
+        chart_16_phase11b_h12_browser_flagship(a2_a5, h12, four_suite),
     ]
     print(f"Generated {len(paths)} publication-grade charts:")
     for p in paths:

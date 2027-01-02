@@ -20,6 +20,8 @@ tiny-text-to-sql/data/h11_v12_corpus/*
 !tiny-text-to-sql/data/h11_v12_corpus/build_report.json
 tiny-text-to-sql/data/e9a_t5gemma2/*
 !tiny-text-to-sql/data/e9a_t5gemma2/build_report.json
+tiny-text-to-sql/data/e8c_synonyms/*
+!tiny-text-to-sql/data/e8c_synonyms/build_report.json
 tiny-text-to-sql/data/results/four_suite_preds/
 tiny-text-to-sql/data/results/a2_shipped_onnx_preds/
 !tiny-text-to-sql/data/raw/spider/PROVENANCE.json

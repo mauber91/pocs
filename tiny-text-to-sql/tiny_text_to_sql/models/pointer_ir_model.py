@@ -429,9 +429,14 @@ class PointerIRModel(nn.Module):
         encoded_list: Sequence[EncodedInput],
         action_spaces: Sequence[ActionSpace],
         target_action_seqs: Sequence[List[int]],
+        rat_lex_drop_prob: float = 0.0,
     ) -> List[torch.Tensor]:
         """Return per-example step logit tensors `(L_b, A_b)` for soft-logit KL knowledge distillation."""
         device = input_ids.device
+        if self.training and rat_lex_drop_prob > 0.0:
+            is_lex = (rel_ids >= 7) & (rel_ids <= 13)
+            drop_mask = is_lex & (torch.rand_like(rel_ids.float()) < rat_lex_drop_prob)
+            rel_ids = rel_ids.masked_fill(drop_mask, 0)
         enc_memory = self.encoder(input_ids, rel_ids, attention_mask)
         B = enc_memory.size(0)
 
