@@ -65,3 +65,12 @@ the manifest while preserving historical artifacts in the journal.
 
 Stage new images and run `python3 .github/build-index.py > /tmp/index.json` from the repo
 root. Verify the affected entries before finishing. Never edit the published index by hand.
+
+## Experiment telemetry (Trackio)
+
+For new training, distillation, RLVR, and sweep scripts across any POC project, wire live
+local telemetry via [`tools/trackio_helper.py`](tools/trackio_helper.py) (`init_tracking(project="<project-folder>", name="...", group="...", config=...)`),
+logging key train/validation/reward metrics per step or eval interval so the user can monitor
+active runs live via `.\tools\dashboard.ps1`. Keep `TRACKIO_DISABLED=1` for unit tests, and
+install `trackio nvidia-ml-py psutil` when bootstrapping any new project `.venv`.
+
